@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // اختبارات: العلامة المائية + حد الفتحات + جهاز واحد في نفس الوقت
 const puppeteer = require('puppeteer-core');
 const bcrypt = require('bcryptjs');

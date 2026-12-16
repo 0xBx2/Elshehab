@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // اختبارات الصف الدراسي: الصف مطلوب في التسجيل، والطالب بيشوف دروس صفه بس
 const puppeteer = require('puppeteer-core');
 const bcrypt = require('bcryptjs');

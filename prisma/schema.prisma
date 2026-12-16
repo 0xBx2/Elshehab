@@ -38,6 +38,7 @@ model User {
   notificationPref NotificationPref?
   grade        String?
   isActive     Boolean  @default(true)
+  mustChangePassword Boolean @default(false) // باسورد مؤقت (من الإعداد الأولي) لازم يتغير قبل أي استخدام
   createdAt    DateTime @default(now())
   lastLoginAt  DateTime?
   deviceKey    String? // الجهاز الحالي المسموح له (جهاز واحد في نفس الوقت)

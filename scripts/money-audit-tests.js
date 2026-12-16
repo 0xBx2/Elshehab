@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // تدقيق الفلوس: كل متجه ليه اختبار انحدار
 const fs = require('node:fs');
 const path = require('node:path');

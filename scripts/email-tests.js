@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // اختبارات توكنات البريد: استخدام واحد، انتهاء الصلاحية، وتوكن غلط.
 const bcrypt = require('bcryptjs');
 const { PrismaClient } = require('@prisma/client');

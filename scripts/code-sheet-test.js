@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // يولّد أكواد من الواجهة (وضع PDF)، يلتقط الورقة كصورة و PDF، ويتأكد إن الكروت مقروءة
 const fs = require('node:fs');
 const path = require('node:path');

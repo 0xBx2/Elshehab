@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // اختبارات: الزائر ميشوفش أعداد + الطالب القديم من غير صف بيتوقف على خطوة اختيار الصف
 const puppeteer = require('puppeteer-core');
 const bcrypt = require('bcryptjs');

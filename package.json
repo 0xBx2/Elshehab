@@ -32,7 +32,9 @@
     "test:reminders": "node scripts/reminder-tests.js",
     "test:wallet-report": "node scripts/wallet-report-tests.js",
     "test:reconcile": "node scripts/reconcile-tests.js",
-    "test:students-filter": "node scripts/students-filter-tests.js"
+    "test:students-filter": "node scripts/students-filter-tests.js",
+    "test:run": "node scripts/test-runner.js",
+    "test:admin-bootstrap": "node scripts/admin-bootstrap-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

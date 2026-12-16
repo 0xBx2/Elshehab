@@ -1,7 +1,11 @@
+
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
 const p = require('puppeteer-core');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
-const B = 'http://127.0.0.1:3112';
+const B = process.env.BASE_URL || 'http://127.0.0.1:3112';
 const s = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass++; console.log('✔ ' + n); } else { fail++; console.log('✘ ' + n + ' ' + extra); } };

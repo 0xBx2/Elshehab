@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 /** اختبار فلاتر صفحة الطلاب: الصف، حالة الحساب، وجود اشتراك، الترتيب، والبحث. */
 
 const puppeteer = require('puppeteer-core');

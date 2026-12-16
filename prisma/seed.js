@@ -65,7 +65,7 @@ async function main() {
           role: 'admin',
           isActive: true,
           name: process.env.ADMIN_NAME || existing.name,
-          ...(changePassword && process.env.ADMIN_PASSWORD ? { passwordHash: await bcrypt.hash(password, 10) } : {}),
+          ...(changePassword ? { passwordHash: await bcrypt.hash(password, 10), mustChangePassword: true } : {}),
         },
       })
     : await prisma.user.create({
@@ -75,6 +75,7 @@ async function main() {
           email: process.env.ADMIN_EMAIL || null,
           role: 'admin',
           passwordHash: await bcrypt.hash(password, 10),
+          mustChangePassword: true,
         },
       });
 
@@ -93,6 +94,9 @@ async function main() {
 
   console.log('');
   console.log(`  [seed] admin account: ${admin.phone} (${existing ? 'existing user promoted/updated' : 'created now'})`);
+  if (changePassword) {
+    console.log('  [seed] ده باسورد مؤقت: أول دخول للوحة هيطلب منه يختار باسورد خاص بيه، وبعدها الباسورد ده مابيبقاش شغال.');
+  }
   if (generated && changePassword) {
     console.log(`  [seed] generated password: ${password}`);
     console.log('  [seed] shown once - save it now, or set ADMIN_PASSWORD and rerun with --reset-password');

@@ -7,6 +7,3 @@ CREATE TABLE "LawYear" (
     "updatedBy" TEXT
 );
 CREATE UNIQUE INDEX "LawYear_lawId_key" ON "LawYear"("lawId");
-
--- إصلاح انحراف: الفهرس ده موجود في تاريخ الهجرات بس مش في قاعدة البيانات الحالية
-CREATE INDEX "Code_year_idx" ON "Code"("year");

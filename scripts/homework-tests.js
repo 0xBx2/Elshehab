@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 /**
  * اختبار الواجبات من الأول للآخر: الأستاذ ينزّل واجب، الطالب يسلّم، الأستاذ يصحح،
  * والطالب يشوف الدرجة والملاحظة.
@@ -52,6 +56,7 @@ async function login(browser, who) {
 
     const admin = await login(browser, ADMIN);
     await admin.goto(`${BASE}/admin/homework`, { waitUntil: 'networkidle2' });
+    await admin.waitForSelector('select[name="courseId"]', { timeout: 20000 });
     await new Promise((resolve) => setTimeout(resolve, 600));
 
     const before = await admin.evaluate(() => document.querySelectorAll('.hw-admin').length);

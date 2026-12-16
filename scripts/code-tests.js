@@ -1,5 +1,9 @@
 'use strict';
 
+// بوابة الأمان: مفيش كتابة على قاعدة إلا لو دي قاعدة اختبار مؤقتة
+require('./test-guard.js').assertDisposableTestEnv();
+
+
 // اختبارات الأكواد: كود لسنة دراسية، الطالب بيختار الحصة، مرة واحدة، ومحدش من سنة تانية
 const puppeteer = require('puppeteer-core');
 const bcrypt = require('bcryptjs');
