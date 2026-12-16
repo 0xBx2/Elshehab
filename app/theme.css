@@ -15,6 +15,7 @@
   --base-2: #0a1120;
   --base-3: #0f1a2e;
   --line-dark: rgba(255, 255, 255, 0.09);
+  --on-dark: #f7f3ea; /* نص فوق الخلفيات الغامقة في الثيمين */
 
   /* الخلفيات */
   --paper: #f5f7fb;
@@ -32,6 +33,9 @@
   /* الأكسنت الأساسي: أزرق كهربي */
   --accent: #2f6bff;
   --accent-deep: #1c4fd6;
+  --accent-btn: #2b62ee;
+  --accent-btn-hover: #245ae0;
+  --band: rgba(239, 232, 218, 0.5);
   --accent-soft: #e7eeff;
 
   /* أكسنت ثانوي: سماوي */
@@ -42,9 +46,11 @@
   --gold: #f2c14e;
   --gold-deep: #a87b12;
   --gold-soft: #fcf3dc;
+  --gold-ink: #8a6208;
 
   /* حالات */
   --ok: #12a37a;
+  --ok-ink: #0a7052;
   --ok-soft: #e1f6ef;
   --ok-ink: #1f5f55;
   --danger: #d64545;
@@ -79,6 +85,7 @@
   --base-2: #080e1a;
   --base-3: #0c1626;
   --line-dark: rgba(255, 255, 255, 0.1);
+  --on-dark: #f2f6ff;
 
   --paper: #070c17;
   --paper-2: #0e1728;
@@ -93,6 +100,9 @@
 
   --accent: #4d86ff;
   --accent-deep: #9dbdff;
+  --band: rgba(255, 255, 255, 0.035);
+  --accent-btn: #2b62ee;
+  --accent-btn-hover: #245ae0;
   --accent-soft: rgba(77, 134, 255, 0.16);
 
   --cyan: #3fe0f5;
@@ -101,8 +111,10 @@
   --gold: #f5c85c;
   --gold-deep: #f0cf7a;
   --gold-soft: rgba(245, 200, 92, 0.14);
+  --gold-ink: #f5c85c;
 
   --ok: #35d39b;
+  --ok-ink: #35d39b;
   --ok-soft: rgba(53, 211, 155, 0.14);
   --ok-ink: #7fe9c1;
   --danger: #ff6b6b;

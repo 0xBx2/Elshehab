@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Alert, CheckCircle, Ticket } from '@/components/icons';
 import { createTopupRequest, purchaseLesson } from '@/lib/actions/wallet';
+import FileField from '@/components/FileField';
 
 export function TopupForm() {
   const [state, formAction, pending] = useActionState(createTopupRequest, {});
@@ -32,11 +33,10 @@ export function TopupForm() {
         <input className="input" name="reference" placeholder="رقم العملية من فودافون كاش" required dir="ltr" />
       </label>
 
-      <label className="field">
+      <div className="field">
         <span className="label">صورة إثبات التحويل</span>
-        <input className="input" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" required />
-        <span className="hint">JPG أو PNG، بحد أقصى 4 ميجا.</span>
-      </label>
+        <FileField name="screenshot" accept="image/png,image/jpeg,image/webp" required hint="JPG أو PNG، بحد أقصى 4 ميجا" />
+      </div>
 
       <button className="btn btn-primary btn-block" type="submit" disabled={pending} style={{ marginTop: 16 }}>
         <Ticket width={16} height={16} />

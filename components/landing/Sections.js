@@ -99,7 +99,7 @@ export function HowItWorks({ settings, waLink }) {
 
 export function ExamShowcase() {
   return (
-    <section className="section section-tight" style={{ background: 'rgba(239, 232, 218, 0.5)', borderBlock: '1px solid var(--line)' }}>
+    <section className="section section-tight band">
       <div className="wrap about-grid">
         <div>
           <span className="eyebrow">الامتحانات</span>

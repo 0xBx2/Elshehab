@@ -141,9 +141,19 @@ export default async function AdminSettingsPage({ searchParams }) {
                 <span>
                   إلزام تأكيد البريد قبل تفعيل الأكواد والشراء والامتحانات
                   <br />
-                  <span className="small muted">سيبها مقفولة لحد ما يبقى الإرسال شغال، وإلا الطلاب هيتقفلوا.</span>
+                  <span className="small muted">
+                    شغالة افتراضيًا. أي طالب لسه مش متأكد تقدر تأكّده بنفسك من صفحة «الطلاب» بزر واحد،
+                    من غير أي بريد — والحالتين بيتسجلوا في سجل التغييرات.
+                  </span>
                 </span>
               </label>
+
+              {!mailReady ? (
+                <div className="alert alert-info" style={{ marginTop: 14 }}>
+                  الإرسال مش متظبط، فالتأكيد بالبريد مش ممكن دلوقتي. المنصة مش بتقفل الطلاب بسبب ده:
+                  الحسابات بتتأكد يدويًا من صفحة «الطلاب» لحد ما تظبط SMTP.
+                </div>
+              ) : null}
             </div>
 
             <div className="form-card" style={{ marginTop: 18 }}>

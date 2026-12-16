@@ -1,10 +1,11 @@
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { audit } from '@/lib/audit';
-import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate } from '@/lib/actions/admin-people';
+import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate, studentVerify } from '@/lib/actions/admin-people';
+import { verifyState } from '@/lib/verify-gate';
 import { GRADES, fmtDate, fmtDateTime, fmtPhone, gradeLabel, num } from '@/lib/format';
 import Flash from '@/components/Flash';
-import { Search, Trash } from '@/components/icons';
+import { Check, Search, Trash } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +90,9 @@ export default async function AdminStudentsPage({ searchParams }) {
                   <span className="small muted">ولي الأمر: <span className="mono">{fmtPhone(student.guardianPhone)}</span></span>
                 ) : null}
                 {student.grade ? <span className="chip">{gradeLabel(student.grade)}</span> : null}
+                {verifyState(student) === 'email' ? <span className="chip chip-teal">متأكد بالبريد</span> : null}
+                {verifyState(student) === 'admin' ? <span className="chip chip-gold">متأكد بواسطة الأدمن</span> : null}
+                {verifyState(student) === 'none' ? <span className="chip chip-danger">مش متأكد</span> : null}
                 <span className="chip chip-teal">{student.enrollments.length} كورس</span>
                 {!student.isActive ? <span className="chip chip-danger">موقوف</span> : null}
                 <span className="small muted" style={{ marginInlineStart: 'auto' }}>
@@ -97,6 +101,33 @@ export default async function AdminStudentsPage({ searchParams }) {
               </summary>
 
               <div style={{ padding: '0 18px 18px', borderTop: '1px solid var(--line)' }}>
+                <div className="verify-row">
+                  <div>
+                    <b style={{ fontSize: 14 }}>تأكيد الحساب</b>
+                    <p className="small muted" style={{ marginTop: 4 }}>
+                      {verifyState(student) === 'email'
+                        ? 'الحساب متأكد إنه فتح لينك التأكيد اللي اتبعت على بريده.'
+                        : verifyState(student) === 'admin'
+                          ? `الحساب متأكد يدويًا من الأدمن${student.verifiedAt ? ' في ' + fmtDateTime(student.verifiedAt) : ''}. مفيش بريد اتأكد.`
+                          : 'الحساب لسه مش متأكد — مش هيقدر يفعّل كود أو يشتري لحد ما يتأكد.'}
+                    </p>
+                  </div>
+                  <form action={studentVerify}>
+                    <input type="hidden" name="id" value={student.id} />
+                    {verifyState(student) === 'none' ? (
+                      <button className="btn btn-primary btn-sm" type="submit">
+                        <Check width={15} height={15} />
+                        أكّد الحساب يدويًا
+                      </button>
+                    ) : (
+                      <>
+                        <input type="hidden" name="mode" value="clear" />
+                        <button className="btn btn-ghost btn-sm" type="submit">إلغاء التأكيد</button>
+                      </>
+                    )}
+                  </form>
+                </div>
+
                 <div className="admin-split" style={{ marginTop: 16 }}>
                   <div>
                     <h3 style={{ fontSize: 14, marginBottom: 10 }}>بيانات الحساب</h3>

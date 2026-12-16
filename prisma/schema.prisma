@@ -20,6 +20,9 @@ model User {
   email        String?  @unique
   passwordHash String
   emailVerified Boolean @default(false)
+  verifyMethod String? // email | admin — إزاي الحساب اتأكد
+  verifiedBy   String? // الأدمن اللي أكّد الحساب يدويًا
+  verifiedAt   DateTime?
   phoneVerified Boolean @default(false)
   otpHash      String? // هاش كود التحقق (الكود نفسه مش بيتخزن)
   otpExpires   DateTime?
