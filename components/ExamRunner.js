@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Clock } from '@/components/icons';
 import { submitAttempt } from '@/lib/actions/exams';
+import FormulaText from '@/components/lab/FormulaText';
 
 function formatClock(seconds) {
   const s = Math.max(0, seconds);
@@ -113,7 +114,7 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
             <span className="q-num">سؤال {String(index + 1).padStart(2, '0')}</span>
             <span className="q-points">{question.points} درجة</span>
           </div>
-          <div className="q-text">{question.text}</div>
+          <div className="q-text"><FormulaText text={question.text} /></div>
 
           <div className="opts">
             {question.options.map((option, optionIndex) => {
@@ -130,7 +131,7 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
                     onChange={() => setPicked((prev) => ({ ...prev, [question.id]: optionIndex }))}
                   />
                   <span className="opt-key">{KEYS[optionIndex] || optionIndex + 1}</span>
-                  <span>{option}</span>
+                  <span><FormulaText text={option} /></span>
                 </label>
               );
             })}

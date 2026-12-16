@@ -7,6 +7,8 @@ const { REACTIONS, REACTION_TYPES } = require('../lib/lab/reactions.js');
 const { FLASHCARDS, CARD_TOPICS } = require('../lib/lab/flashcards.js');
 const { LAWS, LAW_GROUPS } = require('../lib/lab/laws.js');
 const { QUESTION_BANK, QUESTION_TOPICS } = require('../lib/lab/question-bank.js');
+const { DICTIONARY, DICTIONARY_GROUPS } = require('../lib/lab/dictionary.js');
+const { searchLab } = require('../lib/lab/search.js');
 
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };
@@ -181,6 +183,21 @@ check('مفيش سؤال مكرر', new Set(QUESTION_BANK.map((q) => q.text)).si
 check('كل سؤال تابع لموضوع معروف', QUESTION_BANK.every((q) => QUESTION_TOPICS[q.topic]));
 check('كل موضوع فيه سؤال', Object.keys(QUESTION_TOPICS).every((key) => QUESTION_BANK.some((q) => q.topic === key)));
 check('كل سؤال ليه درجة وصف دراسي', QUESTION_BANK.every((q) => q.points > 0 && ['1', '2', '3'].includes(q.grade)));
+
+/* ------------------------- القاموس والبحث ------------------------- */
+
+check('القاموس فيه 45 مصطلح على الأقل', DICTIONARY.length >= 45, String(DICTIONARY.length));
+check('كل مصطلح ليه عربي وإنجليزي وتعريف ومثال', DICTIONARY.every((t) => t.ar && t.en && t.def && t.example));
+check('مفيش مصطلح مكرر', new Set(DICTIONARY.map((t) => t.id)).size === DICTIONARY.length);
+check('كل مصطلح تابع لقسم معروف', DICTIONARY.every((t) => DICTIONARY_GROUPS[t.group]));
+check('كل الأقسام فيها مصطلحات', Object.keys(DICTIONARY_GROUPS).every((key) => DICTIONARY.some((t) => t.group === key)));
+
+check('بحث المعمل بيلاقي عنصر', searchLab('نحاس').some((r) => r.type === 'element'));
+check('بحث المعمل بيلاقي تفاعل', searchLab('احتراق').some((r) => r.type === 'reaction'));
+check('بحث المعمل بيلاقي كارت', searchLab('تكافؤ').some((r) => r.type === 'card'));
+check('بحث المعمل بيلاقي قانون', searchLab('بويل').some((r) => r.type === 'law'));
+check('بحث المعمل بيلاقي مصطلح', searchLab('نظير').some((r) => r.type === 'term'));
+check('الرمز القصير بيرجّع العنصر الصح الأول', (searchLab('Na')[0] || {}).title?.includes('صوديوم'), JSON.stringify(searchLab('Na')[0]));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

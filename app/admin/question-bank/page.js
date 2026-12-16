@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { addBankQuestions } from '@/lib/actions/exams';
 import { QUESTION_BANK, QUESTION_TOPICS } from '@/lib/lab/question-bank';
 import { num } from '@/lib/format';
+import FormulaText from '@/components/lab/FormulaText';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,15 +75,18 @@ export default async function QuestionBankPage({ searchParams }) {
               <label className="bank-card" key={question.id}>
                 <input type="checkbox" name="bankIds" value={question.id} />
                 <span className="bank-body">
-                  <b>{question.text}</b>
+                  <b><FormulaText text={question.text} /></b>
                   <span className="bank-opts">
                     {question.options.map((option, index) => (
                       <span key={index} className={index === question.correctIndex ? 'is-correct' : ''}>
-                        {option}
+                        <FormulaText text={option} />
                       </span>
                     ))}
                   </span>
-                  <span className="small muted">{QUESTION_TOPICS[question.topic]} · {question.explanation}</span>
+                  <span className="bank-meta">
+                    <span className="chip chip-teal">{QUESTION_TOPICS[question.topic]}</span>
+                    <span className="small muted"><FormulaText text={question.explanation} /></span>
+                  </span>
                 </span>
               </label>
             ))}
