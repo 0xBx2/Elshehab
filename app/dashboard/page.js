@@ -136,13 +136,22 @@ export default async function DashboardPage() {
             <div className="panel" style={{ marginTop: 22 }}>
               <div className="panel-head">
                 <h2>أداؤك في الامتحانات</h2>
-                <span className="mono">{attempts.length ? `متوسط ${Math.round(attempts.reduce((sum, a) => sum + a.score, 0) / attempts.length)}٪` : ''}</span>
+                <span className="mono">
+                  {attempts.length ? (
+                    <>
+                      متوسط <bdi>{Math.round(attempts.reduce((sum, a) => sum + a.score, 0) / attempts.length)}%</bdi>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                </span>
               </div>
               <div className="panel-body">
                 {attempts.length ? (
                   <>
                     <BarChart
-                      height={130}
+                      height={150}
+                      scaleMax={100}
                       data={[...attempts].reverse().map((attempt) => ({
                         label: attempt.exam.title,
                         short: attempt.submittedAt ? `${new Date(attempt.submittedAt).getDate()}/${new Date(attempt.submittedAt).getMonth() + 1}` : '',
