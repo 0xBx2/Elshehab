@@ -137,6 +137,10 @@ async function login(browser, who) {
     await prisma.assignment.delete({ where: { id: row.id } });
     const gone = await prisma.assignment.findUnique({ where: { id: row.id } });
     check('حذف الواجب بيحذف تسليماته', gone === null);
+
+    // الإشعار اللي اتبعت مع الواجب بيتشال معاه، عشان الاختبار ميسيبش أثر في بيانات حقيقية
+    await prisma.notification.deleteMany({ where: { title: { contains: TITLE } } });
+    check('مفيش إشعار واجب سايب', (await prisma.notification.count({ where: { title: { contains: TITLE } } })) === 0);
   } catch (error) {
     console.error('FAILED', error);
     fail += 1;
