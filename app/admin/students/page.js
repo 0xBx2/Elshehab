@@ -13,20 +13,35 @@ export default async function AdminStudentsPage({ searchParams }) {
   const term = String(params?.q || '').trim();
   const viewer = await getCurrentUser();
 
+  // فلاتر إضافية على البحث: الصف، حالة الحساب، وجود اشتراك ساري، والترتيب
+  const grade = GRADES.some((row) => row.value === String(params?.grade || '')) ? String(params.grade) : '';
+  const status = ['active', 'inactive'].includes(String(params?.status || '')) ? String(params.status) : '';
+  const enrolled = ['yes', 'no'].includes(String(params?.enrolled || '')) ? String(params.enrolled) : '';
+  const sort = ['newest', 'oldest', 'name', 'lastLogin'].includes(String(params?.sort || '')) ? String(params.sort) : 'newest';
+  const now = new Date();
+  const activeEnrollment = { some: { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } };
+
+  const orderBy = sort === 'name'
+    ? { name: 'asc' }
+    : sort === 'oldest'
+      ? { createdAt: 'asc' }
+      : sort === 'lastLogin'
+        ? { lastLoginAt: 'desc' }
+        : { createdAt: 'desc' };
+
+  const filters = [];
+  if (term) {
+    filters.push({ OR: [{ name: { contains: term } }, { phone: { contains: term } }, { email: { contains: term } }] });
+  }
+  if (grade) filters.push({ grade });
+  if (status === 'active') filters.push({ isActive: true });
+  if (status === 'inactive') filters.push({ isActive: false });
+  if (enrolled === 'yes') filters.push({ enrollments: activeEnrollment });
+  if (enrolled === 'no') filters.push({ NOT: { enrollments: activeEnrollment } });
+
   const students = await prisma.user.findMany({
-    where: {
-      role: 'student',
-      ...(term
-        ? {
-            OR: [
-              { name: { contains: term } },
-              { phone: { contains: term } },
-              { email: { contains: term } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: { createdAt: 'desc' },
+    where: { role: 'student', ...(filters.length ? { AND: filters } : {}) },
+    orderBy,
     take: 200,
     include: {
       enrollments: { include: { course: { select: { id: true, title: true } } } },
@@ -56,19 +71,49 @@ export default async function AdminStudentsPage({ searchParams }) {
       <div className="admin-head">
         <div>
           <h1>الطلاب</h1>
-          <p>{num(students.length)} طالب{term ? ` مطابق لـ «${term}»` : ''}.</p>
+          <p>
+            {num(students.length)} طالب
+            {term ? ` مطابق لـ «${term}»` : ''}
+            {grade ? ` · ${gradeLabel(grade)}` : ''}
+            {status ? ` · ${status === 'active' ? 'حساب نشط' : 'حساب موقوف'}` : ''}
+            {enrolled ? ` · ${enrolled === 'yes' ? 'عليه اشتراك ساري' : 'من غير اشتراك ساري'}` : ''}
+          </p>
         </div>
         <div className="row" style={{ gap: 8 }}>
           <a className="btn btn-quiet btn-sm" href="/api/admin/students">تصدير CSV</a>
-          <form action="/admin/students" method="get" className="row">
-            <input className="input" name="q" defaultValue={term} placeholder="اسم أو رقم أو بريد" style={{ width: 240 }} />
-            <button className="btn btn-ghost btn-sm" type="submit">
-              <Search width={15} height={15} />
-              بحث
-            </button>
-          </form>
         </div>
       </div>
+
+      <form action="/admin/students" method="get" className="students-filter">
+        <input className="input" name="q" defaultValue={term} placeholder="اسم أو رقم أو بريد" />
+        <select className="select" name="grade" defaultValue={grade}>
+          <option value="">كل الصفوف</option>
+          {GRADES.map((row) => (<option key={row.value} value={row.value}>{row.short}</option>))}
+        </select>
+        <select className="select" name="status" defaultValue={status}>
+          <option value="">كل الحسابات</option>
+          <option value="active">نشط</option>
+          <option value="inactive">موقوف</option>
+        </select>
+        <select className="select" name="enrolled" defaultValue={enrolled}>
+          <option value="">اشتراك أو بدون</option>
+          <option value="yes">عليه اشتراك ساري</option>
+          <option value="no">من غير اشتراك ساري</option>
+        </select>
+        <select className="select" name="sort" defaultValue={sort}>
+          <option value="newest">الأحدث تسجيلًا</option>
+          <option value="oldest">الأقدم تسجيلًا</option>
+          <option value="name">بالاسم</option>
+          <option value="lastLogin">آخر دخول</option>
+        </select>
+        <button className="btn btn-ghost btn-sm" type="submit">
+          <Search width={15} height={15} />
+          طبّق
+        </button>
+        {term || grade || status || enrolled || sort !== 'newest' ? (
+          <a className="btn btn-quiet btn-sm" href="/admin/students">مسح الفلاتر</a>
+        ) : null}
+      </form>
 
       <div className="stack-12">
         {students.length ? (

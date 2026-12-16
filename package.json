@@ -30,7 +30,9 @@
     "backup:compare": "node scripts/backup.js compare",
     "test:backup": "node scripts/backup-tests.js",
     "test:reminders": "node scripts/reminder-tests.js",
-    "test:wallet-report": "node scripts/wallet-report-tests.js"
+    "test:wallet-report": "node scripts/wallet-report-tests.js",
+    "test:reconcile": "node scripts/reconcile-tests.js",
+    "test:students-filter": "node scripts/students-filter-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

@@ -3,7 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { adminAdjustBalance, approveTopup, rejectTopup } from '@/lib/actions/wallet';
 import { balanceOf } from '@/lib/actions/wallet';
 import { audit } from '@/lib/audit';
-import { fmtDateTime, fmtPhone, normalizePhone, num } from '@/lib/format';
+import { fmtDateTime, fmtPhone, num } from '@/lib/format';
 import { Check, Close, Plus } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +38,7 @@ export default async function AdminWalletPage({ searchParams }) {
       <div className="row" style={{ gap: 8, marginBottom: 16 }}>
         <a className="btn btn-quiet btn-sm" href="/admin/wallet/report">تقرير المحفظة بفترة</a>
         <a className="btn btn-quiet btn-sm" href="/api/admin/students">تصدير الطلاب CSV</a>
+        <a className="btn btn-quiet btn-sm" href="/admin/wallet/reconcile">مطابقة المحفظة</a>
       </div>
 
       <div className="panel" style={{ marginBottom: 22 }}>
@@ -130,7 +131,7 @@ export default async function AdminWalletPage({ searchParams }) {
               <select className="select" name="userId" required>
                 {balances.map((student) => (
                   <option key={student.id} value={student.id}>
-                    {`${student.name} — \u2066${normalizePhone(student.phone)}\u2069`}
+                    {`${student.name} — ${fmtPhone(student.phone)}`}
                   </option>
                 ))}
               </select>
