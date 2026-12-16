@@ -43,7 +43,7 @@ export default async function HomePage() {
       <Stats stats={stats} />
       <FeatureGrid />
 
-      <section className="section section-tight" id="courses">
+      <section className="section section-tight chem-bg" id="courses">
         <div className="wrap">
           <div className="section-head">
             <div>

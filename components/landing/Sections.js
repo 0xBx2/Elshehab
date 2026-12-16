@@ -12,8 +12,9 @@ export function Stats({ stats }) {
   return (
     <section className="stat-band" aria-label="أرقام المنصة">
       <div className="wrap stat-band-grid">
-        {cells.map((cell) => (
+        {cells.map((cell, index) => (
           <div className="stat-cell" key={cell.label}>
+            <span className="stat-z" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <div className="stat-num">
               {num(cell.value)}
               <em>.</em>
@@ -99,7 +100,7 @@ export function HowItWorks({ settings, waLink }) {
 
 export function ExamShowcase() {
   return (
-    <section className="section section-tight band">
+    <section className="section section-tight band chem-bg">
       <div className="wrap about-grid">
         <div>
           <span className="eyebrow">الامتحانات</span>

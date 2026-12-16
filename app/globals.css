@@ -2576,3 +2576,54 @@ a.lesson-row:hover { background: var(--paper-2); }
   .chem-orbit-c { display: none; }
   .chem-lattice { opacity: 0.35; }
 }
+
+/* ============================================================
+   معالجة «خانة الجدول الدوري» للأرقام
+   ============================================================ */
+
+.stat-cell { position: relative; padding-top: 26px; }
+
+.stat-z {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 20px;
+  font-family: var(--font-mono-stack);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  opacity: 0.75;
+}
+
+.stat-cell::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 20px;
+  top: 32px;
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  opacity: 0.55;
+}
+
+/* ============================================================
+   نسيج كيميائي خفيف لأقسام الصفحة
+   ============================================================ */
+
+.chem-bg {
+  position: relative;
+  isolation: isolate;
+}
+
+.chem-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%232f6bff' stroke-width='1'%3E%3Cg opacity='0.16'%3E%3Cpath d='M40 60 70 42l30 18v36L70 114 40 96Z'/%3E%3Ccircle cx='70' cy='78' r='10'/%3E%3Cpath d='M170 90h34M170 90v28l28 16M204 90l26 15'/%3E%3Cpath d='M210 220l16-9 16 9v18l-16 9-16-9Z'/%3E%3Cpath d='M262 214h22v22h-22Z'/%3E%3Cpath d='M30 210c14-16 30-16 44 0s30 16 44 0'/%3E%3C/g%3E%3Cg opacity='0.09'%3E%3Cpath d='M120 160h60M120 160l-14 24M180 160l14 24'/%3E%3Ccircle cx='120' cy='160' r='3'/%3E%3Ccircle cx='180' cy='160' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 320px 320px;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+:root[data-theme='light'] .chem-bg::before { opacity: 0.35; }
