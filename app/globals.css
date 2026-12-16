@@ -3443,3 +3443,41 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 @media (max-width: 860px) {
   .mol-layout { grid-template-columns: 1fr; }
 }
+
+/* الرسومات التوضيحية */
+.dg-layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dg-stage { border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: var(--card); }
+.dg-svg { width: 100%; height: auto; display: block; }
+.dg-part { opacity: 0.42; transition: opacity 0.18s ease; }
+.dg-part.is-on { opacity: 1; }
+.dg-glass { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+.dg-liquid { fill: var(--cyan); opacity: 0.55; }
+.dg-liquid-2 { fill: var(--accent); opacity: 0.5; }
+.dg-thermo { stroke: var(--ink); stroke-width: 2; }
+.dg-flame { fill: var(--gold); opacity: 0.9; }
+.dg-tube { stroke: var(--line-strong); stroke-width: 2.4; fill: none; }
+.dg-water { stroke: var(--cyan); stroke-width: 2; }
+.dg-bench { stroke: var(--line-strong); stroke-width: 2; }
+.dg-cap { font-size: 8.5px; fill: var(--muted); text-anchor: middle; }
+.dg-cap-on { fill: var(--ink); }
+.dg-stand { fill: var(--line-strong); stroke: var(--line-strong); }
+.dg-stream { stroke: var(--cyan); stroke-width: 2; fill: none; }
+.dg-residue { fill: var(--gold); opacity: 0.75; }
+.dg-battery { fill: var(--ink); }
+.dg-wire { stroke: var(--line-strong); stroke-width: 2; }
+.dg-electrode { fill: var(--ink-2); }
+.dg-gas-1 { fill: var(--gold); opacity: 0.6; }
+.dg-gas-2 { fill: var(--cyan); opacity: 0.55; }
+.dg-box { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.dg-dot { fill: var(--accent); }
+.dg-summary { font-size: 13.5px; margin: 0 0 12px; }
+.dg-steps { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.dg-steps li { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+.dg-steps li.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.dg-steps a { display: grid; gap: 3px; text-decoration: none; }
+.dg-steps b { font-size: 13.5px; color: var(--ink); }
+.dg-steps span { font-size: 12.5px; color: var(--muted); }
+.dg-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .dg-layout { grid-template-columns: 1fr; }
+}
