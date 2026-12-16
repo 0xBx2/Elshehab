@@ -217,6 +217,9 @@ check('الكتلة المولية لكبريتات النحاس الخماسي�
 check('الكتلة المولية لحمض الكبريتيك 98.07', molarMass('H2SO4') === 98.07, String(molarMass('H2SO4')));
 check('مفيش مادة درجة انصهارها أكبر من درجة غليانها', SUBSTANCES.every((s) => s.melting === null || s.boiling === null || s.melting < s.boiling), JSON.stringify(SUBSTANCES.filter((s) => s.melting !== null && s.boiling !== null && s.melting >= s.boiling).map((s) => s.id)));
 check('بحث المعمل بيلاقي مادة', searchLab('كبريتات').some((r) => r.type === 'substance'));
+check('مفيش نص فيه نقط متتالية أو مسافة مزدوجة', SUBSTANCES.every((s) => ![s.ar, s.en, s.color, s.smell, s.solubility, s.uses, s.note].some((v) => typeof v === 'string' && (v.includes('...') || v.includes('  ')))), JSON.stringify(SUBSTANCES.filter((s) => [s.ar, s.en, s.color, s.smell, s.solubility, s.uses, s.note].some((v) => typeof v === 'string' && (v.includes('...') || v.includes('  ')))).map((s) => s.id)));
+check('أي مادة من غير درجة غليان ليها سبب مكتوب', SUBSTANCES.filter((s) => s.boiling === null).every((s) => /يتحلل|بيتسامى|يتسامى/.test(s.note)), JSON.stringify(SUBSTANCES.filter((s) => s.boiling === null && !/يتحلل|بيتسامى|يتسامى/.test(s.note)).map((s) => s.id)));
+check('أكسيد الحديد III بينصهر عند 1565 ومش بيغلي', (SUBSTANCES.find((s) => s.id === 'fe2o3') || {}).melting === 1565 && (SUBSTANCES.find((s) => s.id === 'fe2o3') || {}).boiling === null);
 check('بحث المعمل بيلاقي مادة بالصيغة', searchLab('KMnO4').some((r) => r.type === 'substance'));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
