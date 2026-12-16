@@ -231,7 +231,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .btn-danger {
   --btn-bg: var(--danger-soft);
-  --btn-fg: var(--danger);
+  --btn-fg: var(--danger-ink);
   --btn-border: rgba(178, 58, 46, 0.2);
 }
 
@@ -2185,6 +2185,7 @@ a.lesson-row:hover { background: var(--paper-2); }
   }
   .admin-side .side-title { display: none; }
   .side-link { white-space: nowrap; }
+  .admin-side { flex-wrap: wrap; overflow-x: visible; }
   .section-head { flex-direction: column; align-items: flex-start; }
 }
 
@@ -2429,3 +2430,38 @@ a.lesson-row:hover { background: var(--paper-2); }
   border-radius: var(--radius-xs);
   background: var(--field);
 }
+
+/* ============================================================
+   أهداف اللمس على الموبايل — 44px على الأقل
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .btn { min-height: 44px; padding-block: 11px; }
+  .btn-sm { min-height: 40px; }
+  .theme-toggle { width: 44px; height: 44px; }
+  .menu-btn { width: 44px; height: 44px; }
+  .site-head .brand { min-height: 44px; }
+  .chip { min-height: 42px; }
+  .link-arrow { padding-block: 8px; }
+  .mobile-nav a { min-height: 46px; display: flex; align-items: center; padding-block: 0; }
+  .site-foot a { min-height: 44px; display: flex; align-items: center; }
+  .site-foot .foot-bottom a { min-height: 36px; }
+  .auth-card a, .form-card a, .auth-foot a, .course-title a { display: inline-flex; align-items: center; min-height: 40px; }
+  .site-foot a { display: inline-block; padding-block: 6px; }
+  .admin-side .side-link { min-height: 42px; }
+  .table .actions .btn { min-height: 38px; }
+}
+
+/* صفحة «مفيش اتصال» */
+.offline-mark {
+  width: 84px;
+  height: 84px;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--gold);
+}
+.offline-mark svg { width: 42px; height: 42px; }

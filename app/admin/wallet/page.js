@@ -101,7 +101,7 @@ export default async function AdminWalletPage({ searchParams }) {
                   recent.map((entry) => (
                     <tr key={entry.id}>
                       <td className="small">{entry.user.name}</td>
-                      <td className="num" style={{ color: entry.amount >= 0 ? 'var(--ok)' : 'var(--danger)' }}>
+                      <td className="num" style={{ color: entry.amount >= 0 ? 'var(--ok-ink)' : 'var(--danger-ink)' }}>
                         {entry.amount > 0 ? '+' : ''}{num(entry.amount)}
                       </td>
                       <td className="small muted">{entry.reason || entry.kind}</td>

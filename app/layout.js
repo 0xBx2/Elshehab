@@ -5,6 +5,7 @@ import { getSettings } from '@/lib/settings';
 import { getCurrentUser } from '@/lib/auth';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import ServiceWorker from '@/components/ServiceWorker';
 
 // بيتنفّذ قبل رسم الصفحة: بيقرا اختيار الثيم من الجهاز عشان مفيش وميض
 const THEME_BOOT = `(function(){try{var t=localStorage.getItem('elshehab-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();`;
@@ -70,7 +71,17 @@ export async function generateMetadata() {
     },
     description: settings.tagline,
     applicationName: settings.siteName,
-    icons: { icon: '/img/favicon.svg' },
+    manifest: '/manifest.webmanifest',
+    icons: {
+      icon: '/img/favicon.svg',
+      apple: '/icons/apple-touch-icon.png',
+    },
+    appleWebApp: {
+      capable: true,
+      title: settings.siteName,
+      statusBarStyle: 'black-translucent',
+    },
+    formatDetection: { telephone: false },
     openGraph: {
       type: 'website',
       locale: 'ar_EG',
@@ -82,9 +93,13 @@ export async function generateMetadata() {
 }
 
 export const viewport = {
-  themeColor: '#080A11',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#080a11' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f3ea' },
+  ],
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default async function RootLayout({ children }) {
@@ -103,6 +118,7 @@ export default async function RootLayout({ children }) {
         <SiteHeader settings={settings} user={user} />
         <main className="site-main">{children}</main>
         <SiteFooter settings={settings} />
+        <ServiceWorker />
       </body>
     </html>
   );
