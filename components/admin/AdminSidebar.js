@@ -33,6 +33,7 @@ const GROUPS = [
   {
     title: 'الموقع',
     items: [
+      { href: '/admin/health', label: 'صحة النظام', icon: Chart },
       { href: '/admin/settings', label: 'الإعدادات', icon: Grid },
       { href: '/', label: 'فتح الموقع', icon: Home, external: true },
     ],

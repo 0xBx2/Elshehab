@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import Busboy from 'busboy';
 import { prisma, uploadDir, uploadPath } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { logError } from '@/lib/error-log';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -98,6 +99,7 @@ function receiveFile(request, kind) {
 }
 
 export async function POST(request) {
+  try {
   const user = await getCurrentUser();
   if (!user || user.role !== 'admin') return fail('مش مسموح', 403);
 
@@ -143,5 +145,9 @@ export async function POST(request) {
     return Response.redirect(new URL(`${back}?ok=${encodeURIComponent('تم رفع الملف')}`, url.origin), 303);
   } catch (error) {
     return Response.redirect(new URL(`${back}?err=${encodeURIComponent(error.message || 'فشل رفع الملف')}`, url.origin), 303);
+  }
+  } catch (error) {
+    logError({ scope: 'api/upload', message: error.message, detail: error.stack });
+    return fail('حصل خطأ في الرفع. جرّب تاني.', 500);
   }
 }

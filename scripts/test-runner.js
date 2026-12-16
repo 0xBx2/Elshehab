@@ -28,6 +28,7 @@ const DEFAULT_TESTS = [
   'scripts/reconcile-tests.js',
   'scripts/students-filter-tests.js',
   'scripts/lab-tests.js',
+  'scripts/log-tests.js',
   'scripts/report-tests.js',
   'scripts/backup-tests.js',
 ];
@@ -141,7 +142,9 @@ async function waitForServer(url, timeoutMs = 60000) {
       console.log(`\n── ${test}`);
       const result = spawnSync(process.execPath, [file], { cwd: ROOT, env: { ...env, NODE_ENV: 'test' }, encoding: 'utf8' });
       const output = `${result.stdout || ''}${result.stderr || ''}`.trim();
-      console.log(output.split('\n').slice(-4).join('\n'));
+      const lines = output.split('\n');
+      const failures = lines.filter((line) => line.startsWith('✘'));
+      console.log((failures.length ? failures.concat(lines.slice(-2)) : lines.slice(-3)).join('\n'));
       if (result.status !== 0) failures += 1;
     }
   } finally {

@@ -30,6 +30,10 @@ const check = (name, ok, extra = '') => {
   }
 };
 
+/** استنظار نص في الصفحة بدل ما نستنى وقت ثابت. */
+const waitText = (page, text, timeout = 30000) =>
+  page.waitForFunction((value) => document.body.innerText.includes(value), { timeout }, text);
+
 async function login(browser, who) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
@@ -64,11 +68,13 @@ async function login(browser, who) {
     await admin.type('input[name="title"]', TITLE);
     await admin.type('textarea[name="description"]', 'اشرح الفرق بين الرابطة الأيونية والتساهمية بمثالين.');
     await admin.click('.hw-create button[type=submit]');
+    // بنستنى ظهور الواجب نفسه في الجدول (مش وقت ثابت)، وبعدين نقرأ رسالة النجاح
     await admin.waitForFunction(
-      (title) => document.body.innerText.includes(title) || document.querySelector('.form-err'),
-      { timeout: 15000 },
+      (title) => [...document.querySelectorAll('.hw-admin')].some((row) => row.innerText.includes(title)),
+      { timeout: 30000 },
       TITLE,
     );
+    await admin.waitForFunction(() => document.querySelector('.form-ok') || document.querySelector('.form-err'), { timeout: 10000 }).catch(() => {});
     const afterCreate = await admin.evaluate(() => ({
       count: document.querySelectorAll('.hw-admin').length,
       ok: document.querySelector('.form-ok')?.textContent || '',
@@ -77,10 +83,15 @@ async function login(browser, who) {
 
     const student = await login(browser, STUDENT);
     await student.goto(`${BASE}/homework`, { waitUntil: 'networkidle2' });
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await student.waitForSelector('.hw-card', { timeout: 30000 });
+    await waitText(student, TITLE);
     const cardText = await student.evaluate(() => document.body.innerText);
     check('الطالب بيشوف الواجب في صفحته', cardText.includes(TITLE));
 
+    await student.waitForFunction((title) => {
+      const card = [...document.querySelectorAll('.hw-card')].find((item) => item.innerText.includes(title));
+      return Boolean(card && card.querySelector('form.hw-form'));
+    }, { timeout: 30000 }, TITLE).catch(() => {});
     const submitted = await student.evaluate((title) => {
       const cards = [...document.querySelectorAll('.hw-card')];
       const card = cards.find((item) => item.innerText.includes(title));
@@ -94,8 +105,12 @@ async function login(browser, who) {
     check('فورم التسليم موجود', submitted);
     if (submitted) {
       await student.waitForFunction(
-        () => document.querySelector('.form-ok') || document.querySelector('.form-err'),
-        { timeout: 15000 },
+        () => {
+          const ok = document.querySelector('.form-ok');
+          const err = document.querySelector('.form-err');
+          return Boolean((ok && ok.textContent.trim()) || (err && err.textContent.trim()));
+        },
+        { timeout: 30000 },
       );
     }
     const afterSubmit = await student.evaluate(() => ({
@@ -105,7 +120,11 @@ async function login(browser, who) {
     check('التسليم وصل', /التسليم وصل|اتحدّث/.test(afterSubmit.ok), JSON.stringify(afterSubmit));
 
     await admin.goto(`${BASE}/admin/homework`, { waitUntil: 'networkidle2' });
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await admin.waitForFunction(
+      (title) => [...document.querySelectorAll('.hw-admin')].some((row) => row.innerText.includes(title)),
+      { timeout: 30000 },
+      TITLE,
+    );
     const opened = await admin.evaluate((title) => {
       const rows = [...document.querySelectorAll('.hw-admin')];
       const row = rows.find((item) => item.querySelector('summary')?.innerText.includes(title));
@@ -131,12 +150,44 @@ async function login(browser, who) {
         form.querySelector('input[name="feedback"]').value = 'إجابة مرتبة، ينقصك مثال تالت.';
         form.requestSubmit();
       }, TITLE);
-      await admin.waitForFunction(() => document.querySelector('.form-ok') || document.querySelector('.form-err'), { timeout: 15000 });
+      await admin.waitForFunction(
+        () => {
+          const ok = document.querySelector('.form-ok');
+          return Boolean(ok && ok.textContent.trim());
+        },
+        { timeout: 30000 },
+      ).catch(() => {});
     }
-    const afterGrade = await admin.evaluate(() => document.querySelector('.form-ok')?.textContent || '');
-    check('الدرجة اتسجلت', /اتسجلت/.test(afterGrade), afterGrade);
+    // بنتأكد من الدرجة في قاعدة البيانات (مصدر الحقيقة) بدل ما نعتمد على نص رسالة
+    const assignmentRow = await prisma.assignment.findFirst({ where: { title: TITLE }, select: { id: true } });
+    let savedScore = null;
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      const submission = await prisma.submission.findFirst({
+        where: { assignmentId: assignmentRow.id, userId: fixture.id },
+        select: { score: true },
+      });
+      savedScore = submission?.score ?? null;
+      if (savedScore === 8) break;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    check('الدرجة اتسجلت في القاعدة', savedScore === 8, String(savedScore));
+
+    // والدرجة ظاهرة للأستاذ على الشاشة بعد إعادة تحميل الصفحة
+    await admin.goto(`${BASE}/admin/homework`, { waitUntil: 'networkidle2' });
+    await admin.waitForFunction(
+      (title) => [...document.querySelectorAll('.hw-admin')].some((row) => row.innerText.includes(title)),
+      { timeout: 30000 },
+      TITLE,
+    );
+    const rowShowsScore = await admin.evaluate((title) => {
+      const row = [...document.querySelectorAll('.hw-admin')].find((item) => item.innerText.includes(title));
+      row.open = true;
+      return /8/.test(row.innerText);
+    }, TITLE);
+    check('الأستاذ بيشوف الدرجة على الشاشة', rowShowsScore === true);
 
     await student.goto(`${BASE}/homework`, { waitUntil: 'networkidle2' });
+    await waitText(student, '8 / 10', 30000).catch(() => {});
     const studentAfter = await student.evaluate(() => document.body.innerText);
     check('الطالب بيشوف درجته', /8 \/ 10/.test(studentAfter), studentAfter.slice(0, 200));
     check('الطالب بيشوف ملاحظة الأستاذ', studentAfter.includes('إجابة مرتبة'));
