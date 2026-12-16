@@ -39,7 +39,7 @@ const PROBE = () => {
     if (el.closest('.chem-scene, .lab-decor, .hero-bg, [data-decor]')) return;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
-    if (cs.position === 'fixed' || cs.position === 'sticky') return;
+    if (cs.position === "fixed") return;
     if (r.right > vw + 1 || r.left < -1) {
       problems.overflow.push({
         tag: el.tagName.toLowerCase(),

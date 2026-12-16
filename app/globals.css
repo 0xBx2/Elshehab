@@ -2938,3 +2938,31 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .balancer-table { margin-top: 16px; }
 
 .balancer-sample { font-family: var(--font-mono-stack); font-size: 11.5px; direction: ltr; }
+
+@media (max-width: 430px) {
+  .head-inner { gap: 8px; height: 64px; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand .mark { width: 32px; height: 32px; }
+  .brand-ar { font-size: 15.5px; }
+  .brand-en { font-size: 8px; letter-spacing: 0.16em; }
+  .brand-text { min-width: 0; }
+  .brand-ar, .brand-en { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head-actions { gap: 6px; }
+  .head-actions .btn-sm { padding-inline: 12px; }
+  .balancer-eq { font-size: 17px; }
+}
+
+/* عرض المعادلة الموزونة زي الكتاب: أرقام صغيرة وسهم حقيقي */
+.balancer-eq {
+  display: block;
+  text-align: center;
+  line-height: 2;
+  font-size: 19px;
+}
+
+.eq-side { display: inline; }
+.eq-term { display: inline; }
+.eq-coef { font-weight: 700; }
+.formula sub { font-size: 0.7em; line-height: 0; position: relative; bottom: -0.22em; }
+.eq-arrow { color: var(--gold); font-weight: 700; font-size: 1.08em; padding-inline: 6px; }
+.pt-use b { font-size: 13.5px; }

@@ -10,6 +10,43 @@ const SAMPLES = [
   'Cu + HNO3 -> Cu(NO3)2 + NO2 + H2O',
 ];
 
+/** صيغة مركّب بأرقام صغيرة حقيقية (sub) زي الكتاب. */
+function Formula({ text }) {
+  const parts = String(text).match(/([A-Z][a-z]?|\(|\))(\d*)/g) || [text];
+  return (
+    <span className="formula" dir="ltr">
+      {parts.map((part, index) => {
+        const match = part.match(/^([A-Z][a-z]?|\(|\))(\d*)$/);
+        if (!match) return <span key={index}>{part}</span>;
+        const [, symbol, digits] = match;
+        return (
+          <span key={index}>
+            {symbol}
+            {digits ? <sub>{digits}</sub> : null}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function EquationSide({ species, startIndex, coefficients }) {
+  return (
+    <span className="eq-side">
+      {species.map((item, index) => {
+        const coefficient = coefficients[startIndex + index];
+        return (
+          <span className="eq-term" key={item.formula + index}>
+            {index > 0 ? ' + ' : null}
+            {coefficient === 1 ? null : <span className="eq-coef">{coefficient}</span>}
+            <Formula text={item.formula} />
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 /** موازنة المعادلات: الطالب بيكتب، والموقع بيوازن ويوري الخطوات. */
 export default function Balancer() {
   const [value, setValue] = useState('C3H8 + O2 -> CO2 + H2O');
@@ -65,7 +102,19 @@ export default function Balancer() {
           <div className="alert alert-error" style={{ marginTop: 18 }}>{result.error}</div>
         ) : (
           <div className="balancer-result" style={{ marginTop: 18 }}>
-            <div className="balancer-eq" dir="ltr">{result.balanced}</div>
+            <div className="balancer-eq" dir="ltr" title={result.balanced}>
+              <EquationSide
+                species={result.species.slice(0, result.leftCount)}
+                startIndex={0}
+                coefficients={result.coefficients}
+              />
+              <span className="eq-arrow" aria-label="يعطي">{' \u2192 '}</span>
+              <EquationSide
+                species={result.species.slice(result.leftCount)}
+                startIndex={result.leftCount}
+                coefficients={result.coefficients}
+              />
+            </div>
 
             <table className="table balancer-table">
               <thead>
