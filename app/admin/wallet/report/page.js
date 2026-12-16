@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { fmtDate, fmtDateTime, fmtPhone, money, num } from '@/lib/format';
+import { fmtDate, fmtDateTime, fmtPhone, num } from '@/lib/format';
 import { refundPurchase } from '@/lib/actions/wallet';
-import { WALLET_KINDS, cairoStart, periodFromQuery } from '@/lib/wallet-report';
+import DateTimeField from '@/components/admin/DateTimeField';
+import { WALLET_KINDS, moneyAmount, periodFromQuery } from '@/lib/wallet-report';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'تقرير المحفظة — لوحة الإدارة' };
@@ -65,14 +66,8 @@ export default async function WalletReportPage({ searchParams }) {
       <section className="panel" style={{ marginBottom: 18 }}>
         <div className="panel-body">
           <form className="report-range" action="/admin/wallet/report">
-            <label className="field">
-              <span className="label">من</span>
-              <input className="input" type="date" name="from" defaultValue={period.from} dir="ltr" />
-            </label>
-            <label className="field">
-              <span className="label">إلى</span>
-              <input className="input" type="date" name="to" defaultValue={period.to} dir="ltr" />
-            </label>
+            <DateTimeField name="from" label="من" mode="date" hideToggle defaultValue={period.from} />
+            <DateTimeField name="to" label="إلى" mode="date" hideToggle defaultValue={period.to} />
             <button className="btn btn-sm" type="submit">اعرض الفترة</button>
           </form>
           <div className="report-range-quick">
@@ -92,13 +87,13 @@ export default async function WalletReportPage({ searchParams }) {
           const row = byKind[kind] || { count: 0, total: 0 };
           return (
             <div className="report-stat" key={kind}>
-              <b>{money(row.total)}</b>
+              <b>{moneyAmount(row.total)}</b>
               <span>{WALLET_KINDS[kind]} ({num(row.count)})</span>
             </div>
           );
         })}
         <div className="report-stat">
-          <b>{money(net)}</b>
+          <b>{moneyAmount(net)}</b>
           <span>الصافي ({net >= 0 ? 'زيادة' : 'نقص'})</span>
         </div>
       </div>
@@ -117,9 +112,9 @@ export default async function WalletReportPage({ searchParams }) {
                     <tr key={row.day}>
                       <td className="num">{row.day}</td>
                       <td className="num">{num(row.count)}</td>
-                      <td className="num">{money(row.in)}</td>
-                      <td className="num">{money(row.out)}</td>
-                      <td className="num">{money(row.in + row.out)}</td>
+                      <td className="num">{moneyAmount(row.in)}</td>
+                      <td className="num">{moneyAmount(row.out)}</td>
+                      <td className="num">{moneyAmount(row.in + row.out)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -151,7 +146,7 @@ export default async function WalletReportPage({ searchParams }) {
                         <div className="small muted mono">{fmtPhone(entry.user.phone)}</div>
                       </td>
                       <td className="small">{WALLET_KINDS[entry.kind] || entry.kind}</td>
-                      <td className="num">{money(entry.amount)}</td>
+                      <td className="num">{moneyAmount(entry.amount)}</td>
                       <td className="small muted">{entry.reason || '—'}</td>
                       <td className="small muted">{fmtDateTime(entry.createdAt)}</td>
                       <td>

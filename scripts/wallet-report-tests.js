@@ -136,12 +136,17 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       check('فيه زر استرداد للشراء اللي لسه ماتردش', pageData.refundForms > 0, String(pageData.refundForms));
       await page.screenshot({ path: '/downloads/wallet-report.png', fullPage: false });
 
-      // الاسترداد من الواجهة نفسها
-      await page.evaluate(() => {
-        const form = document.querySelector('.refund-form');
+      // الاسترداد من الواجهة نفسها — على صف الطالب الاختباري بالتحديد مش أول صف في الجدول
+      const targeted = await page.evaluate((name) => {
+        const rows = [...document.querySelectorAll('tbody tr')];
+        const row = rows.find((tr) => tr.innerText.includes(name) && tr.querySelector('.refund-form'));
+        if (!row) return false;
+        const form = row.querySelector('.refund-form');
         form.querySelector('input[name="reason"]').value = 'استرداد من الاختبار';
         form.requestSubmit();
-      });
+        return true;
+      }, student.name);
+      check('زر الاسترداد موجود على صف الطالب الاختباري', targeted === true);
       await sleep(2500);
       const afterRefund = await page.evaluate(() => ({
         url: location.href,
