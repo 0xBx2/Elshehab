@@ -39,6 +39,35 @@ cd /home/container && node scripts/backup.js export --out /home/container/backup
 
 النسخ بتتحفظ في `/home/container/backups` — ومجلد `backups/` متجاهَل في git، فمش هيتعمله كوميت.
 
+## التقارير المجدولة (نفس مجلد النسخ الاحتياطي)
+
+التقرير الأسبوعي بيتكتب ملف Markdown في `reports/`، واسمه بيقول نوعه والفترة اللي بيغطيها:
+
+```
+reports/elshehab-report-weekly-2026-12-10_to_2026-12-16.md
+```
+
+نفس فكرة الاحتفاظ: بيحتفظ بآخر 14 تقرير وبيمسح الأقدم (`--keep`).
+
+من لوحة Pterodactyl، **Schedules** → جدول جديد اسمه `reports`، Cron `20 3 * * *`، Task نوعه **Command**:
+
+```
+cd /home/container && node scripts/report.js weekly --out /home/container/reports --keep 14
+```
+
+ولو بتفضّل crontab جوه الكونتينر:
+
+```
+20 3 * * * cd /home/container && node scripts/report.js weekly --out /home/container/reports --keep 14 >> /home/container/reports/cron.log 2>&1
+```
+
+تقرير فوري في أي وقت:
+
+```bash
+npm run report:weekly                        # آخر 7 أيام
+npm run report:weekly -- --to 2026-12-16     # فترة تنتهي في تاريخ معيّن
+```
+
 **مهم:** النسخ دي جوه نفس السيرفر. لو السيرفر اتمسح أو المساحة اتلغت، النسخ بتتمسح معاه.
 لأي حاجة مش قادر تخسرها، نزّل النسخة على جهازك أو على مساحة تانية برّه السيرفر (مثلاً من
 مدير الملفات في اللوحة: تنزيل آخر ملف من `backups/` كل أسبوع).

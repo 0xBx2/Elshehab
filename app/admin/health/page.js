@@ -79,7 +79,7 @@ export default async function HealthPage() {
             <table className="table">
               <tbody>
                 <tr><td>ملف قاعدة البيانات</td><td className="num">{health.db.exists ? mb(health.db.bytes) : 'مش موجود'}</td></tr>
-                <tr><td>ملف WAL (كتابة مؤقتة)</td><td className="num">{health.db.walBytes ? mb(health.db.walBytes) : 'مفيش'}</td></tr>
+                <tr><td>ملف WAL (كتابة مؤقتة)</td><td className="num">{health.db.walBytes ? mb(health.db.walBytes) : 'مفيش ملف WAL دلوقتي — ده طبيعي لما مفيش كتابة معلّقة'}</td></tr>
                 <tr><td>المستخدمون</td><td className="num">{num(health.counts.users)} ({num(health.counts.students)} طالب)</td></tr>
                 <tr><td>الدروس والحصص</td><td className="num">{num(health.counts.courses)} درس · {num(health.counts.lessons)} حصة</td></tr>
                 <tr><td>المحاولات والتسليمات</td><td className="num">{num(health.counts.attempts)} · {num(health.counts.submissions)}</td></tr>

@@ -29,6 +29,7 @@ const DEFAULT_TESTS = [
   'scripts/students-filter-tests.js',
   'scripts/lab-tests.js',
   'scripts/log-tests.js',
+  'scripts/report-file-tests.js',
   'scripts/report-tests.js',
   'scripts/backup-tests.js',
 ];
