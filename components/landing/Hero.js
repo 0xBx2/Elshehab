@@ -1,5 +1,6 @@
 import { ArrowLeft, Check, Clipboard, Play } from '@/components/icons';
 import { num } from '@/lib/format';
+import ChemScene from '@/components/chem/ChemScene';
 
 function splitTitle(title) {
   const raw = String(title || '').trim();
@@ -36,6 +37,7 @@ export default function Hero({ settings, stats }) {
 
   return (
     <section className="hero">
+      <ChemScene />
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <span className="eyebrow">
