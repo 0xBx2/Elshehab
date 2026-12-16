@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { fmtMinutes, gradeShort, money, num } from '@/lib/format';
 import { BookOpen, Clipboard, Clock, Lock, Play, Unlock } from './icons';
+import { GradeMark } from '@/components/chem/Illustrations';
 
 const ACCENTS = ['blue', 'cyan', 'gold', 'violet'];
 
@@ -21,7 +22,12 @@ export default function CourseCard({ course, enrolled = false, href }) {
       <div className={`course-accent accent-${accent}`} />
       <div className="course-body">
         <div className="course-topline">
-          {course.grade ? <span className="chip">{gradeShort(course.grade)}</span> : null}
+          {course.grade ? (
+            <span className="chip chip-grade">
+              <GradeMark grade={course.grade} />
+              {gradeShort(course.grade)}
+            </span>
+          ) : null}
           {course.track ? <span className="chip">{course.track}</span> : null}
           {enrolled ? (
             <span className="chip chip-teal">

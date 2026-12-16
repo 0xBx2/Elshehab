@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Shield, Ticket, Wallet } from '@/components/icons';
+import { BuretteMark, FlaskMark, TubeMark } from '@/components/chem/Illustrations';
 
 const GROUPS = [
   {
@@ -11,8 +12,8 @@ const GROUPS = [
   {
     title: 'المحتوى',
     items: [
-      { href: '/admin/courses', label: 'الكورسات', icon: BookOpen },
-      { href: '/admin/exams', label: 'الامتحانات', icon: Clipboard },
+      { href: '/admin/courses', label: 'الكورسات', icon: FlaskMark },
+      { href: '/admin/exams', label: 'الامتحانات', icon: TubeMark },
     ],
   },
   {
@@ -21,7 +22,7 @@ const GROUPS = [
       { href: '/admin/students', label: 'الطلاب والاشتراكات', icon: Cap },
       { href: '/admin/codes', label: 'أكواد الاشتراك', icon: Ticket },
       { href: '/admin/admins', label: 'حسابات الإدارة', icon: Shield },
-      { href: '/admin/wallet', label: 'المحفظة', icon: Wallet },
+      { href: '/admin/wallet', label: 'المحفظة', icon: BuretteMark },
     ],
   },
   {

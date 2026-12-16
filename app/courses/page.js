@@ -2,6 +2,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { GRADES, gradeLabel } from '@/lib/format';
+import { EmptyCoursesArt, GradeMark, MoleculeMark } from '@/components/chem/Illustrations';
 import CourseCard from '@/components/CourseCard';
 import { BookOpen } from '@/components/icons';
 
@@ -46,6 +47,7 @@ export default async function CoursesPage({ searchParams }) {
 
           <div className="row" style={{ marginTop: 20 }}>
             <a className={`chip${activeGrade ? '' : ' chip-ember'}`} href="/courses">
+              <MoleculeMark />
               كل الصفوف
             </a>
             {GRADES.map((row) => (
@@ -54,6 +56,7 @@ export default async function CoursesPage({ searchParams }) {
                 className={`chip${activeGrade === row.value ? ' chip-ember' : ''}`}
                 href={`/courses?grade=${row.value}`}
               >
+                <GradeMark grade={row.value} />
                 {row.label}
               </a>
             ))}
@@ -71,7 +74,7 @@ export default async function CoursesPage({ searchParams }) {
             </div>
           ) : (
             <div className="empty">
-              <BookOpen />
+              <EmptyCoursesArt />
               <p>{activeGrade ? 'مفيش كورسات منشورة للصف ده لحد الآن.' : 'مفيش كورسات منشورة لحد الآن.'}</p>
             </div>
           )}

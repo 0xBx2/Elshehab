@@ -52,9 +52,10 @@ const BUILD_ID = path.join(ROOT, '.next', 'BUILD_ID');
 // المجلدات والملفات اللي تغييرها معناه إن البناء لازم يتعمل تاني
 const SOURCES = ['app', 'components', 'lib', 'prisma', 'public', 'next.config.js', 'jsconfig.json', 'package.json'];
 
+/* رسائل الكونسول كلها إنجليزي ASCII — البانل بيعرض الكونسول خام، والعربي بيطلع مشوّه */
 function fail(message) {
   console.error('');
-  console.error('  ✖ ' + message);
+  console.error('[ERROR] ' + message);
   console.error('');
   process.exit(1);
 }
@@ -65,25 +66,39 @@ function log(message) {
 
 /* ---------------------------- 1) متغيّرات البيئة ---------------------------- */
 
-const PORT = Number(process.env.PORT);
-
-if (!process.env.PORT || !Number.isFinite(PORT) || PORT <= 0) {
-  fail('متغيّر PORT مش متظبط. البانل بيحدد البورت تلقائيًا — تأكد إنه موجود في متغيّرات البيئة.');
+function resolvePort() {
+  const candidates = ['PORT', 'SERVER_PORT'];
+  for (const name of candidates) {
+    const raw = String(process.env[name] || '').trim();
+    if (!raw) continue;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value > 0 && value < 65536) return { port: value, name };
+    fail(`Environment variable ${name} is set to "${raw}", which is not a valid port (1-65535). Fix ${name} or remove it.`);
+  }
+  fail(
+    'No port configured. Set the PORT environment variable, or SERVER_PORT if your panel provides that one.\n' +
+      '      Checked: PORT, SERVER_PORT. Pterodactyl eggs usually pass SERVER_PORT; a plain Docker/VPS setup usually passes PORT.'
+  );
+  return null;
 }
+
+const resolved = resolvePort();
+const PORT = resolved.port;
+const PORT_SOURCE = resolved.name;
 
 if (!process.env.DATABASE_URL) {
   fail(
-    'متغيّر DATABASE_URL مش متظبط. لازم يكون مسار ملف SQLite، مثال:\n' +
+    'Environment variable DATABASE_URL is not set. It must point at the SQLite file, for example:\n' +
       '      DATABASE_URL="file:/home/container/elshehab-data/elshehab.db"'
   );
 }
 
 if (!process.env.UPLOAD_DIR) {
-  log('تنبيه: UPLOAD_DIR مش متظبط — هستخدم ./elshehab-data/uploads');
+  log('WARN: UPLOAD_DIR is not set - using ./elshehab-data/uploads');
 }
 
 if (!process.env.BASE_URL) {
-  log('تنبيه: BASE_URL مش متظبط — هستخدم http://localhost:' + PORT);
+  log('WARN: BASE_URL is not set - using http://localhost:' + PORT);
 }
 
 // في الإنتاج دايمًا
@@ -119,7 +134,7 @@ function newestSourceMtime(dirPath) {
 
 function needsBuild() {
   if (!fs.existsSync(BUILD_ID)) {
-    return { build: true, reason: 'مفيش نسخة بناء موجودة (.next/BUILD_ID مش موجود)' };
+    return { build: true, reason: 'no build yet (.next/BUILD_ID is missing)' };
   }
 
   const builtAt = fs.statSync(BUILD_ID).mtimeMs;
@@ -132,10 +147,10 @@ function needsBuild() {
   }
 
   if (newest > builtAt) {
-    return { build: true, reason: 'المصدر اتغيّر بعد آخر بناء' };
+    return { build: true, reason: 'sources changed since the last build' };
   }
 
-  return { build: false, reason: 'البناء الموجود محدّث' };
+  return { build: false, reason: 'existing build is up to date' };
 }
 
 /* ------------------------------- 3) التنفيذ ------------------------------- */
@@ -144,31 +159,40 @@ function run(command, args, label) {
   log(label);
   const result = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit', env: process.env });
   if (result.status !== 0) {
-    fail(`فشل: ${label} (كود الخروج ${result.status}). شوف الرسالة اللي فوق.`);
+    fail(`Step failed: ${label} (exit code ${result.status}). Read the output above this line.`);
   }
 }
 
 function main() {
   console.log('');
-  log(`منصة الشهاب — بدء التشغيل على البورت ${PORT}`);
+  log(`Elshehab platform starting on port ${PORT} (from ${PORT_SOURCE})`);
   console.log('');
 
   // قاعدة البيانات: ترقية المخطط لو فيه migrations (آمنة ومتكررة)
   if (fs.existsSync(path.join(ROOT, 'prisma', 'migrations'))) {
-    run(process.execPath, [path.join(ROOT, 'node_modules', 'prisma', 'build', 'index.js'), 'migrate', 'deploy'], 'تحديث قاعدة البيانات (prisma migrate deploy)');
+    run(process.execPath, [path.join(ROOT, 'node_modules', 'prisma', 'build', 'index.js'), 'migrate', 'deploy'], 'step 1/3: prisma migrate deploy (database schema)');
+  }
+
+  // أول أدمن: بيشتغل بس لو ADMIN_PHONE متظبط، وهو آمن على كل تشغيل
+  if (String(process.env.ADMIN_PHONE || '').trim()) {
+    run(
+      process.execPath,
+      [path.join(ROOT, 'prisma', 'seed.js')],
+      'step 1b/3: seed admin account (idempotent, no demo content)'
+    );
   }
 
   const decision = needsBuild();
   if (decision.build) {
-    log(`بناء جديد مطلوب: ${decision.reason}`);
-    run(process.execPath, [NEXT_BIN, 'build'], 'بناء المشروع (next build) — بياخد دقيقة أو دقيقتين');
-    log('خلص البناء.');
+    log(`step 2/3: next build required (${decision.reason}) - this takes a minute or two`);
+    run(process.execPath, [NEXT_BIN, 'build'], 'step 2/3: next build');
+    log('Build finished.');
   } else {
-    log(`هستخدم البناء الموجود: ${decision.reason}.`);
+    log(`step 2/3: reusing the existing build (${decision.reason})`);
   }
 
   console.log('');
-  log(`تشغيل السيرفر على 0.0.0.0:${PORT}`);
+  log(`step 3/3: next start on 0.0.0.0:${PORT}`);
 
   // next start في نفس العملية الجذرية، وبيفوّر إشارات الإيقاف
   const server = spawn(process.execPath, [NEXT_BIN, 'start', '-H', '0.0.0.0', '-p', String(PORT)], {
@@ -178,7 +202,7 @@ function main() {
   });
 
   const stop = (signal) => {
-    log(`استلمت ${signal} — بقفل السيرفر.`);
+    log(`Received ${signal} - shutting down.`);
     if (!server.killed) server.kill(signal);
   };
 
@@ -186,7 +210,7 @@ function main() {
   process.on('SIGINT', () => stop('SIGINT'));
 
   server.on('exit', (code) => {
-    log(`السيرفر قفل (كود ${code}).`);
+    log(`Server exited (code ${code}).`);
     process.exit(code === null ? 0 : code);
   });
 }

@@ -1598,9 +1598,9 @@ a.lesson-row:hover { background: var(--paper-2); }
 .lesson-row .ico.done { background: var(--ok-soft); color: var(--ok); }
 .lesson-row .ico.locked { background: rgba(20, 24, 33, 0.05); color: var(--muted); }
 
-.lesson-row-main { flex: 1; min-width: 0; }
-.lesson-row-title { font-weight: 600; font-size: 15px; }
-.lesson-row-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.lesson-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lesson-row-title { font-weight: 600; font-size: 15px; display: block; }
+.lesson-row-sub { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 .lesson-row .chip { flex: none; }
 
@@ -2627,3 +2627,21 @@ a.lesson-row:hover { background: var(--paper-2); }
 }
 
 :root[data-theme='light'] .chem-bg::before { opacity: 0.35; }
+
+/* ============================================================
+   الرسومات: مقاسات ومواضع
+   ============================================================ */
+
+.chip-grade { gap: 6px; }
+
+.empty .art {
+  width: min(240px, 72%);
+  height: auto;
+  margin: 0 auto 6px;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+:root[data-theme='light'] .empty .art { color: var(--accent-deep); opacity: 0.7; }
+
+.empty svg.mark { width: 34px; height: 34px; }

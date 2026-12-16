@@ -1,4 +1,5 @@
 import { requireUser } from '@/lib/auth';
+import { EmptyCoursesArt } from '@/components/chem/Illustrations';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { fmtDate, fmtDateTime, fmtPhone, gradeLabel, money, num } from '@/lib/format';
@@ -115,7 +116,7 @@ export default async function DashboardPage() {
               ) : (
                 <div className="panel-body">
                   <div className="empty">
-                    <BookOpen />
+                    <EmptyCoursesArt />
                     <p style={{ marginBottom: 14 }}>مفيش كورس مفتوح لسه.</p>
                     <a className="btn btn-primary btn-sm" href="/courses">
                       تصفح الكورسات

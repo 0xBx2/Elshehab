@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { EmptyCoursesArt } from '@/components/chem/Illustrations';
 import { getSettings } from '@/lib/settings';
 import { intlPhone } from '@/lib/format';
 import Hero from '@/components/landing/Hero';
@@ -67,7 +68,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="empty">
-              <BookOpen />
+              <EmptyCoursesArt />
               <p>الكورسات بتتنزل هنا أول ما الأستاذ ينشرها.</p>
             </div>
           )}

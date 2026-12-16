@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
+import { BeakerMark, EmptyLessonsArt, FlaskMark } from '@/components/chem/Illustrations';
 import { prisma } from '@/lib/db';
 import { activeEnrollments, completedLessonIds, courseAccess } from '@/lib/access';
 import { getSettings } from '@/lib/settings';
@@ -141,7 +142,7 @@ export default async function CoursePage({ params }) {
                   >
                     <span className="lesson-n">{String(index + 1).padStart(2, '0')}</span>
                     <span className={`ico${isDone ? ' done' : unlocked ? '' : ' locked'}`}>
-                      {isDone ? <Check /> : unlocked ? <Play /> : <Lock />}
+                      {isDone ? <Check /> : unlocked ? <FlaskMark /> : <Lock />}
                     </span>
                     <span className="lesson-row-main">
                       <span className="lesson-row-title">{lesson.title}</span>
@@ -170,7 +171,7 @@ export default async function CoursePage({ params }) {
             </div>
           ) : (
             <div className="empty">
-              <Video />
+              <EmptyLessonsArt />
               <p>الدروس هتتنزل هنا قريب.</p>
             </div>
           )}
@@ -182,7 +183,7 @@ export default async function CoursePage({ params }) {
                 {course.materials.map((material) => (
                   <div className="note-row" key={material.id}>
                     <span className="note-ico">
-                      <FileText />
+                      <BeakerMark />
                     </span>
                     <span className="note-main">
                       <b>{material.title}</b>

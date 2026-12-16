@@ -18,6 +18,8 @@ require('dotenv').config();
 
 const prisma = new PrismaClient();
 const DEMO = process.argv.includes('--demo');
+// --reset-password: يعيد ضبط باسورد الأدمن الموجود من ADMIN_PASSWORD (افتراضيًا مش بيلمسه)
+const RESET_PASSWORD = process.argv.includes('--reset-password');
 
 function normalizePhone(value) {
   let d = String(value || '').replace(/\D/g, '');
@@ -41,7 +43,7 @@ async function main() {
 
   const phone = normalizePhone(process.env.ADMIN_PHONE || '');
   if (!phone) {
-    console.error('لازم تحدد ADMIN_PHONE في .env (رقم موبايل الأستاذ) عشان حساب الأدمن.');
+    console.error('[seed] ADMIN_PHONE is not set. Set it to the teacher phone number to create the admin account.');
     process.exit(1);
   }
 
@@ -52,6 +54,10 @@ async function main() {
     where: { OR: [{ phone }, ...(process.env.ADMIN_EMAIL ? [{ email: process.env.ADMIN_EMAIL }] : [])] },
   });
 
+  // آمن على كل تشغيل: لو الحساب موجود وأدمن بالفعل، مش بنلمس الباسورد
+  // إلا لو اتبعت --reset-password صريح.
+  const changePassword = !existing || RESET_PASSWORD || existing.role !== 'admin';
+
   const admin = existing
     ? await prisma.user.update({
         where: { id: existing.id },
@@ -59,7 +65,7 @@ async function main() {
           role: 'admin',
           isActive: true,
           name: process.env.ADMIN_NAME || existing.name,
-          ...(process.env.ADMIN_PASSWORD ? { passwordHash: await bcrypt.hash(password, 10) } : {}),
+          ...(changePassword && process.env.ADMIN_PASSWORD ? { passwordHash: await bcrypt.hash(password, 10) } : {}),
         },
       })
     : await prisma.user.create({
@@ -86,18 +92,20 @@ async function main() {
   }
 
   console.log('');
-  console.log(`  ✔ حساب الأستاذ: ${admin.name} — ${admin.phone}`);
-  if (generated) {
-    console.log(`  ✔ كلمة السر: ${password}`);
-    console.log('    (دي المرة الوحيدة اللي بتظهر — سجّلها أو غيّرها بعد أول دخول)');
+  console.log(`  [seed] admin account: ${admin.phone} (${existing ? 'existing user promoted/updated' : 'created now'})`);
+  if (generated && changePassword) {
+    console.log(`  [seed] generated password: ${password}`);
+    console.log('  [seed] shown once - save it now, or set ADMIN_PASSWORD and rerun with --reset-password');
+  } else if (changePassword) {
+    console.log('  [seed] password: taken from ADMIN_PASSWORD');
   } else {
-    console.log('  ✔ كلمة السر: من ADMIN_PASSWORD في .env');
+    console.log('  [seed] password: unchanged (account already an admin; use --reset-password to force)');
   }
 
   if (DEMO) {
     const count = await prisma.course.count();
     if (count > 0) {
-      console.log('  ℹ فيه كورسات موجودة بالفعل — المحتوى التجريبي اتخطى.');
+      console.log('  [seed] demo skipped: courses already exist');
     } else {
       const course = await prisma.course.create({
         data: {
@@ -180,7 +188,7 @@ async function main() {
         },
       });
 
-      console.log('  ✔ محتوى تجريبي: كورس + درس + امتحان (3 أسئلة)');
+      console.log('  [seed] demo created: 1 course, 1 lesson, 1 exam (3 questions)');
     }
   }
 
@@ -189,7 +197,7 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error('فشل التهيئة:', error);
+    console.error('[seed] failed:', error);
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());

@@ -1,4 +1,5 @@
 import { requireParent } from '@/lib/auth';
+import { EmptyParentArt } from '@/components/chem/Illustrations';
 import { prisma } from '@/lib/db';
 import { fmtDate, fmtDateTime, gradeLabel, num } from '@/lib/format';
 import { unlinkChildAction } from '@/lib/actions/parent';
@@ -128,7 +129,7 @@ export default async function ParentPage() {
               <div className="panel">
                 <div className="panel-body">
                   <div className="empty">
-                    <Clipboard />
+                    <EmptyParentArt />
                     <p>لسه مفيش طالب مربوط. استخدم الفورم اللي جنب.</p>
                   </div>
                 </div>
