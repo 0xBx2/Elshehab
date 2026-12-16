@@ -20,6 +20,8 @@ export async function POST(request) {
   const lessonId = String(body?.lessonId || '');
   const position = Math.max(0, Math.min(60 * 60 * 12, Number(body?.position) || 0));
   const watched = Math.max(0, Math.min(60 * 60 * 12, Number(body?.watched) || 0));
+  const duration = Math.max(0, Math.min(60 * 60 * 12, Number(body?.duration) || 0));
+  const finished = Boolean(body?.finished);
   if (!lessonId) return NextResponse.json({ ok: false }, { status: 400 });
 
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true, courseId: true } });
@@ -32,8 +34,22 @@ export async function POST(request) {
 
   await prisma.lessonView.upsert({
     where: { userId_lessonId: { userId: user.id, lessonId } },
-    create: { userId: user.id, lessonId, opens: 0, lastPosition: position, watchSeconds: watched },
-    update: { lastPosition: position, watchSeconds: watched, lastAt: new Date() },
+    create: {
+      userId: user.id,
+      lessonId,
+      opens: 0,
+      lastPosition: position,
+      watchSeconds: watched,
+      durationSeconds: duration,
+      finished,
+    },
+    update: {
+      lastPosition: position,
+      watchSeconds: watched,
+      lastAt: new Date(),
+      ...(duration ? { durationSeconds: duration } : {}),
+      ...(finished ? { finished: true } : {}),
+    },
   });
 
   return NextResponse.json({ ok: true });

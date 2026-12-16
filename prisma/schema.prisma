@@ -123,6 +123,8 @@ model LessonView {
   opens        Int      @default(0)
   watchSeconds Int      @default(0)
   lastPosition Int      @default(0) // آخر ثانية وقف عندها
+  durationSeconds Int   @default(0) // طول الفيديو اللي المتصفح شافه
+  finished     Boolean  @default(false) // خلّص الفيديو لآخره
   firstAt      DateTime @default(now())
   lastAt       DateTime @default(now())
 

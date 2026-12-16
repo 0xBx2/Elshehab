@@ -6,6 +6,7 @@ import { fmtMinutes, fmtPhone, isDirectVideo, num, videoEmbed } from '@/lib/form
 import { markLessonComplete } from '@/lib/actions/progress';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
 import VideoWatermark from '@/components/lesson/VideoWatermark';
+import ResumePlayer from '@/components/lesson/ResumePlayer';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,6 +94,8 @@ export default async function LessonPage({ params }) {
   const admin = isAdmin(user);
   let opensBlocked = false;
   let watermarkLabel = '';
+  let resumeAt = 0;
+  let videoFinished = false;
   if (user && user.role === 'student' && access.allowed) {
     const view = await prisma.lessonView.findUnique({
       where: { userId_lessonId: { userId: user.id, lessonId: lesson.id } },
@@ -108,6 +111,8 @@ export default async function LessonPage({ params }) {
       });
     }
     watermarkLabel = `${user.name} · ${fmtPhone(user.phone)}`;
+    resumeAt = view?.lastPosition ?? 0;
+    videoFinished = Boolean(view?.finished);
   }
 
   return (
@@ -149,11 +154,9 @@ export default async function LessonPage({ params }) {
         <VideoWatermark label={watermarkLabel} lessonId={lesson.id} enabled={Boolean(lesson.videoFile || embed)} />
         {lesson.videoFile ? (
           // الفيديو المرفوع بيتبعت من راوت محمي بيتأكد من الاشتراك
-          // eslint-disable-next-line jsx-a11y/media-has-caption
-          <video controls controlsList="nodownload" preload="metadata" src={`/api/media/video/${lesson.id}`} />
+          <ResumePlayer src={`/api/media/video/${lesson.id}`} resumeAt={resumeAt} finished={videoFinished} />
         ) : embed && isDirect ? (
-          // eslint-disable-next-line jsx-a11y/media-has-caption
-          <video controls controlsList="nodownload" preload="metadata" src={embed} />
+          <ResumePlayer src={embed} resumeAt={resumeAt} finished={videoFinished} />
         ) : embed ? (
           <iframe
             src={embed}
