@@ -25,14 +25,14 @@ export function ParentSignupForm() {
         <span className="label">
           اسمك <span className="req">*</span>
         </span>
-        <input className="input" name="name" autoComplete="name" required />
+        <input className="input" name="name" autoComplete="name" defaultValue={state?.values?.name || ''} required />
       </label>
 
       <label className="field">
         <span className="label">
           رقم موبايلك <span className="req">*</span>
         </span>
-        <input className="input" name="phone" type="tel" inputMode="numeric" dir="ltr" placeholder="01xxxxxxxxx" required />
+        <input className="input" name="phone" type="tel" inputMode="numeric" dir="ltr" placeholder="01xxxxxxxxx" defaultValue={state?.values?.phone || ''} required />
       </label>
 
       <label className="field">
@@ -48,7 +48,7 @@ export function ParentSignupForm() {
         <span className="label">
           رقم موبايل ابنك <span className="req">*</span>
         </span>
-        <input className="input" name="studentPhone" type="tel" inputMode="numeric" dir="ltr" placeholder="01xxxxxxxxx" required />
+        <input className="input" name="studentPhone" type="tel" inputMode="numeric" dir="ltr" placeholder="01xxxxxxxxx" defaultValue={state?.values?.studentPhone || ''} required />
       </label>
 
       <label className="field">
@@ -59,6 +59,7 @@ export function ParentSignupForm() {
           className="input code-input"
           name="parentCode"
           dir="ltr"
+          defaultValue={state?.values?.parentCode || ''}
           placeholder="ABCD2345"
           autoComplete="off"
           spellCheck="false"
@@ -90,7 +91,7 @@ export function LinkChildForm() {
 
       <label className="field">
         <span className="label">رقم موبايل الطالب</span>
-        <input className="input" name="studentPhone" type="tel" inputMode="numeric" dir="ltr" placeholder="01xxxxxxxxx" required />
+        <input className="input" name="studentPhone" type="tel" inputMode="numeric" dir="ltr" placeholder="01xxxxxxxxx" defaultValue={state?.values?.studentPhone || ''} required />
       </label>
 
       <label className="field">

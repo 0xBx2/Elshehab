@@ -84,7 +84,7 @@ export function SignupForm({ next = '' }) {
         <span className="label">
           الاسم بالكامل <span className="req">*</span>
         </span>
-        <input className="input" name="name" type="text" autoComplete="name" placeholder="محمد أحمد" required />
+        <input className="input" name="name" type="text" autoComplete="name" placeholder="محمد أحمد" defaultValue={state?.values?.name || ''} required />
       </label>
 
       <label className="field">
@@ -94,6 +94,7 @@ export function SignupForm({ next = '' }) {
         <input
           className="input"
           name="phone"
+          defaultValue={state?.values?.phone || ''}
           type="tel"
           inputMode="numeric"
           autoComplete="tel"
@@ -112,6 +113,7 @@ export function SignupForm({ next = '' }) {
         <input
           className="input"
           name="guardianPhone"
+          defaultValue={state?.values?.guardianPhone || ''}
           type="tel"
           inputMode="numeric"
           placeholder="01xxxxxxxxx"
@@ -127,6 +129,7 @@ export function SignupForm({ next = '' }) {
         <input
           className="input"
           name="email"
+          defaultValue={state?.values?.email || ''}
           type="email"
           autoComplete="email"
           placeholder="name@example.com"
@@ -137,7 +140,7 @@ export function SignupForm({ next = '' }) {
 
       <label className="field">
         <span className="label">الصف الدراسي</span>
-        <select className="select" name="grade" defaultValue="3">
+        <select className="select" name="grade" defaultValue={state?.values?.grade || '3'}>
           {GRADES.map((grade) => (
             <option key={grade.value} value={grade.value}>
               {grade.label}

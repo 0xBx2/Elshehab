@@ -201,6 +201,14 @@ async function main() {
     // ولي أمر: كود غلط ميربطش، وكود صح بيربط ويشوف ابنه بس
     const parentContext = await browser.createBrowserContext();
     const parentPage = await parentContext.newPage();
+    parentPage.on('response', async (response) => {
+      if (response.request().method() !== 'POST') return;
+      let body = '';
+      try { body = (await response.text()).slice(0, 400); } catch {}
+      if (body.includes('error') || response.status() >= 400) {
+        console.log('   [parent POST]', response.status(), decodeURIComponent(body).replace(/\s+/g, ' ').slice(0, 300));
+      }
+    });
     parentPhone = `015${Math.floor(10000000 + Math.random() * 89999999)}`;
     await parentPage.goto(`${BASE}/signup/parent`, { waitUntil: 'networkidle2' });
     await parentPage.type('input[name="name"]', 'ولي أمر تجريبي');
@@ -208,20 +216,37 @@ async function main() {
     await parentPage.type('input[name="password"]', 'parent12345');
     await parentPage.type('input[name="studentPhone"]', phone);
     await parentPage.type('input[name="parentCode"]', 'WRONGCODE');
-    await parentPage.$eval('form', (form) => form.requestSubmit());
+    await parentPage.$eval('form button[type="submit"]', (el) => el.scrollIntoView({ block: 'center' }));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await parentPage.click('form button[type="submit"]');
     await parentPage.waitForFunction(() => document.body.innerText.includes('الكود مش مطابق'), { timeout: 15000 });
     check('كود ولي أمر غلط ميربطش', new URL(parentPage.url()).pathname === '/signup/parent');
 
     await parentPage.$eval('input[name="parentCode"]', (el) => { el.value = ''; });
-    await parentPage.$eval('input[name="parentCode"]', (el) => { el.value = ''; });
-    await parentPage.type('input[name="parentCode"]', createdStudent.parentCode);
+    // نكتب الكود الصح بطريقة React بيشوفها (setter الأصلي + حدث input)
+    await parentPage.$eval(
+      'input[name="parentCode"]',
+      (el, value) => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        setter.call(el, value);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      createdStudent.parentCode
+    );
+    // كلمة السر مش بترجع في الفورم (صح) — بنكتبها تاني زي أي مستخدم حقيقي
+    await parentPage.type('input[name="password"]', 'parent12345');
+
+    const codeValue = await parentPage.$eval('input[name="parentCode"]', (el) => el.value);
+    check('كود ولي الأمر اتكتب صح في الفورم', codeValue === createdStudent.parentCode, codeValue);
+    await parentPage.$eval('form button[type="submit"]', (el) => el.scrollIntoView({ block: 'center' }));
+    await new Promise((resolve) => setTimeout(resolve, 250));
     await Promise.all([
       parentPage.waitForFunction(() => location.pathname === '/parent', { timeout: 20000 }),
-      parentPage.$eval('form', (form) => form.requestSubmit()),
+      parentPage.click('form button[type="submit"]'),
     ]);
     const parentText = await parentPage.$eval('body', (el) => el.innerText);
     check('ولي الأمر اتاربط وشاف ابنه', parentText.includes('طالب تجريبي'));
-    check('ولي الأمر مش شايف طالب تاني', !parentText.includes('طالب تاني'));
+    check('ولي الأمر مش شايف طالب تاني', !parentText.includes(otherPhone) && !parentText.includes('ZZZZ'));
 
     const parentAdmin = await parentPage.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
     check('ولي الأمر ممنوع من لوحة التحكم', new URL(parentPage.url()).pathname === '/dashboard', parentPage.url());
