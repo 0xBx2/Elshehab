@@ -36,6 +36,16 @@ for (const file of ROOTS.flatMap((root) => walk(path.join(process.cwd(), root)))
     findings.push({ file: relative, line: lineAt(source, match.index), text });
   }
 
+  // نص إنجليزي ملزوق في تعبير JSX: {num(x)} RESULTS
+  for (const match of source.matchAll(/[}>]\s*([A-Z][A-Za-z0-9 &/'’.-]{1,40}?)\s*[<{]/g)) {
+    const text = match[1].trim();
+    if (!/[A-Za-z]{2,}/.test(text)) continue;
+    const words = text.split(/\s+/).filter(Boolean);
+    if (!words.every((word) => /^[A-Z0-9][A-Z0-9 &/'’.-]*$/.test(word))) continue;
+    if (words.every((word) => ALLOWED.has(word))) continue;
+    findings.push({ file: relative, line: lineAt(source, match.index), text });
+  }
+
   for (const match of source.matchAll(/\{\s*['"]([A-Za-z][A-Za-z0-9 &/'’.-]{2,40})['"]\s*\}/g)) {
     const text = match[1].trim();
     const words = text.split(/\s+/).filter(Boolean);

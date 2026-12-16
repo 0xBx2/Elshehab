@@ -3128,17 +3128,12 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 
 /* تنقل بين أسئلة الامتحان + تأكيد التسليم */
 .exam-nav {
-  position: sticky;
-  top: 64px;
-  z-index: 6;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface, rgba(255, 255, 255, 0.03));
-  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
-.exam-nav-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.exam-nav-label { white-space: nowrap; }
 .exam-nav-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .exam-nav-chip {
   min-width: 36px;
@@ -3175,7 +3170,25 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 .confirm-card b { font-size: 16px; }
-@media (max-width: 640px) {
-  .exam-nav { top: 60px; padding: 8px 10px; }
+@media (max-width: 860px) {
+  /* شريط الامتحان بقى عمود: العنوان والعداد فوق، والأسئلة تحت — كله في نفس الشريط اللاصق */
+  .exam-bar { flex-wrap: wrap; gap: 10px; padding: 11px 14px; }
+  .exam-nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 2px; }
+  .exam-nav-label { display: none; }
+  .exam-nav-chips { flex-wrap: nowrap; }
   .exam-nav-chip { min-width: 34px; min-height: 34px; }
 }
+
+/* قارئ PDF: كل صفحة مرسومة على canvas */
+.pdf-reader { height: 100%; overflow-y: auto; background: #e9edf3; padding: 10px; }
+.pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pdf-pages canvas.pdf-page {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.pdf-status { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; color: #33415c; }

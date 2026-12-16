@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { FileText } from '@/components/icons';
+import PdfReader from '@/components/lesson/PdfReader';
 
 /**
  * فتح المذكرة جوه المنصة بدل ما تتحمّل على الموبايل وتفتح في تطبيق تاني.
@@ -67,11 +68,8 @@ export default function MaterialOpen({ material }) {
               </div>
             </div>
             <div className="reader-body">
-              <iframe src={url} title={material.title} />
+              <PdfReader url={url} title={material.title} />
             </div>
-            <p className="reader-hint small">
-              لو الملف مش ظاهر (بيحصل على بعض متصفحات الموبايل)، اضغط «تاب جديد».
-            </p>
           </div>
         </div>
       ) : null}

@@ -120,7 +120,7 @@ export default async function ExamPage({ params, searchParams }) {
         <div className="panel" style={{ marginTop: 22 }}>
           <div className="panel-head">
             <h2>محاولاتك</h2>
-            <span className="mono">{num(attempts.length)} ATTEMPTS</span>
+            <span className="mono">{num(attempts.length)} محاولات</span>
           </div>
           <div className="panel-body">
             {attempts.map((attempt) => (

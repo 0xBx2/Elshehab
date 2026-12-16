@@ -123,7 +123,7 @@ export default async function AdminExamPage({ params, searchParams }) {
           <div className="panel">
             <div className="panel-head">
               <h2>الأسئلة</h2>
-              <span className="mono">{num(exam.questions.length)} QUESTIONS</span>
+              <span className="mono">{num(exam.questions.length)} أسئلة</span>
             </div>
             <div className="panel-body">
               {exam.questions.length ? (

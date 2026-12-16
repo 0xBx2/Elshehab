@@ -135,7 +135,7 @@ export default async function DashboardPage() {
             <div className="panel" style={{ marginTop: 22 }}>
               <div className="panel-head">
                 <h2>آخر نتايج الامتحانات</h2>
-                <span className="mono">{num(attempts.length)} RESULTS</span>
+                <span className="mono">{num(attempts.length)} نتيجة</span>
               </div>
               <div className="panel-body">
                 {attempts.length ? (

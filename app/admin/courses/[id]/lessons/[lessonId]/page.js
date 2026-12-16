@@ -118,7 +118,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
           <div className="panel" style={{ marginTop: 18 }}>
             <div className="panel-head">
               <h2>امتحان الحصة</h2>
-              <span className="mono">{lesson.exams.length} EXAMS</span>
+              <span className="mono">{lesson.exams.length} امتحانات</span>
             </div>
             <div className="panel-body">
               {lesson.exams.length ? (

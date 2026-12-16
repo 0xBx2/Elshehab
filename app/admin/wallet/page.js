@@ -41,7 +41,7 @@ export default async function AdminWalletPage({ searchParams }) {
       <div className="panel" style={{ marginBottom: 22 }}>
         <div className="panel-head">
           <h2>طلبات شحن معلّقة</h2>
-          <span className="mono">{num(pending.length)} PENDING</span>
+          <span className="mono">{num(pending.length)} مستنية</span>
         </div>
         <div className="panel-body">
           {pending.length ? (

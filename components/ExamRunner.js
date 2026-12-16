@@ -78,28 +78,25 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
           <Clock />
           {formatClock(remaining)}
         </div>
-      </div>
 
-      <div className="exam-nav" aria-label="تنقل بين الأسئلة">
-        <div className="exam-nav-head">
-          <span className="small muted">انتقل لأي سؤال</span>
-          <span className="small muted">{answered}/{questions.length}</span>
-        </div>
-        <div className="exam-nav-chips">
-          {questions.map((question, index) => {
-            const isAnswered = picked[question.id] !== undefined;
-            return (
-              <button
-                key={question.id}
-                type="button"
-                className={`exam-nav-chip${isAnswered ? ' is-answered' : ''}${index === current ? ' is-current' : ''}`}
-                onClick={() => goTo(index)}
-                aria-label={`سؤال ${index + 1}${isAnswered ? ' (متجاوب)' : ' (فاضي)'}`}
-              >
-                {index + 1}
-              </button>
-            );
-          })}
+        <div className="exam-nav" aria-label="تنقل بين الأسئلة">
+          <span className="exam-nav-label small muted">جاوبت {answered}/{questions.length}</span>
+          <div className="exam-nav-chips">
+            {questions.map((question, index) => {
+              const isAnswered = picked[question.id] !== undefined;
+              return (
+                <button
+                  key={question.id}
+                  type="button"
+                  className={`exam-nav-chip${isAnswered ? ' is-answered' : ''}${index === current ? ' is-current' : ''}`}
+                  onClick={() => goTo(index)}
+                  aria-label={`سؤال ${index + 1}${isAnswered ? ' (متجاوب)' : ' (فاضي)'}`}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

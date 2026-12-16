@@ -143,7 +143,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
           <div className="panel" style={{ marginTop: 22 }}>
             <div className="panel-head">
               <h2>امتحانات الدرس</h2>
-              <span className="mono">{num(course.exams.length)} EXAMS</span>
+              <span className="mono">{num(course.exams.length)} امتحانات</span>
             </div>
             <div className="table-wrap" style={{ border: 0, borderRadius: 0 }}>
               <table className="table">
