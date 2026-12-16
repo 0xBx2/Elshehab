@@ -3317,8 +3317,36 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   font-size: 14.5px;
   text-align: center;
   overflow-x: auto;
+  /* القانون كله في سطر واحد — مفيش قسمة في نص تعبير */
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+@media (max-width: 640px) {
+  .law-formula { font-size: 13px; padding: 9px 10px; }
 }
 .law-line { font-size: 13px; color: var(--muted); margin: 4px 0; }
 @media (max-width: 640px) {
   .law-grid { grid-template-columns: 1fr; }
+}
+
+/* بحث المعمل */
+.lab-search { display: flex; gap: 10px; max-width: 640px; }
+.lab-search .input { flex: 1 1 auto; }
+.search-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: inherit;
+}
+.search-row:hover { border-color: var(--accent, #2f6bff); }
+.search-title { font-weight: 600; font-size: 14px; }
+.search-sub { font-size: 12.5px; }
+@media (max-width: 640px) {
+  .lab-search { flex-direction: column; }
+  .search-list { grid-template-columns: 1fr; }
 }
