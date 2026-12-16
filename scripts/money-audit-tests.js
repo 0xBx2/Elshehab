@@ -8,6 +8,15 @@ const { PrismaClient } = require('@prisma/client');
 const { purchaseLessonTx, approveTopupTx, balanceOf } = require('../lib/wallet-core.js');
 
 require('dotenv').config();
+
+// اختبارات الفلوس بتحمّل lib/wallet-core.js وهو ESM؛
+// Node 22+ بيكتشف الـ ESM تلقائيًا ويسمح بـ require له. على نسخة أقدم بتفشل، فبنقولها بوضوح.
+const nodeMajor = Number(process.versions.node.split('.')[0]);
+if (nodeMajor < 22) {
+  console.error('[tests] Node 22 or newer is required to run this suite (loads ESM logic from lib/wallet-core.js).');
+  process.exit(1);
+}
+
 const prisma = new PrismaClient();
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };
@@ -97,7 +106,42 @@ async function makeStudent(tag) {
     check('أكشنز الأكواد مبتقراش userId من الفورم', !/get\(['"]userId['"]\)/.test(codeActions));
     check('أكشنز المحفظة بتاخد المستخدم من الجلسة', /getCurrentUser|requireUser/.test(walletActions));
 
-    // 6) الكود: استخدام مزدوج في نفس اللحظة
+    // 6) قفل المحفظة بيتنضف (مفيش تراكم مفاتيح)
+    const { lockKeysForTests } = require('../lib/wallet-core.js');
+    if (typeof lockKeysForTests === 'function') {
+      await new Promise((r) => setTimeout(r, 50));
+      check('مفاتيح القفل بتتنضف بعد العملية', lockKeysForTests() === 0, String(lockKeysForTests()));
+    }
+
+    // 7) قراءة المبالغ صارمة
+    const { parseMoneyAmount } = require('../lib/format.js');
+    check('مبلغ صحيح مقبول', parseMoneyAmount('150', { min: 10, max: 20000 }).value === 150);
+    check('«100abc» مرفوض', Boolean(parseMoneyAmount('100abc').error));
+    check('«1e5» مرفوض', Boolean(parseMoneyAmount('1e5').error));
+    check('«12.5» مرفوض', Boolean(parseMoneyAmount('12.5').error));
+    check('صفر مرفوض في الشحن', Boolean(parseMoneyAmount('0', { min: 10, max: 20000 }).error));
+    check('أكبر من الحد مرفوض', Boolean(parseMoneyAmount('999999', { min: 10, max: 20000 }).error));
+
+    // 9) رفض الطلب: لازم يتأكد إن الصف اتغيّر فعلًا
+    const rejectTwice = async () => {
+      const t = await prisma.topupRequest.create({
+        data: { userId: s4.id, amount: 60, reference: 'REJ-' + Date.now(), status: 'pending' },
+      });
+      created.topups.push(t.id);
+      const first = await prisma.topupRequest.updateMany({ where: { id: t.id, status: 'pending' }, data: { status: 'rejected' } });
+      const second = await prisma.topupRequest.updateMany({ where: { id: t.id, status: 'pending' }, data: { status: 'rejected' } });
+      return [first.count, second.count];
+    };
+    const [rej1, rej2] = await rejectTwice();
+    check('الرفض مرة واحدة بس بيعدّل الصف', rej1 === 1 && rej2 === 0, `${rej1},${rej2}`);
+
+    // 10) رسالة عربية لو التريجر رفض الخصم + تنضيف صورة الشحن الفاشل
+    const walletSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'actions', 'wallet.js'), 'utf8');
+    check('خصم الأدمن بيعالج رفض التريجر برسالة عربية', /NEGATIVE_BALANCE/.test(walletSrc) && /الرصيد مش كفاية للخصم/.test(walletSrc));
+    check('صورة الشحن بتتشال لو الحفظ فشل', /unlinkSync/.test(walletSrc));
+    check('قراءة المبالغ في المحفظة صارمة', /parseMoneyAmount/.test(walletSrc) && !/safeInt\(formData.get\('amount'\)\)/.test(walletSrc));
+
+    // 8) الكود: استخدام مزدوج في نفس اللحظة
     const s5 = await makeStudent('code1'); created.users.push(s5.id);
     const s6 = await makeStudent('code2'); created.users.push(s6.id);
     const code = await prisma.code.create({

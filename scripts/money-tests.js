@@ -11,6 +11,15 @@ const { approveTopupTx, balanceOf, purchaseLessonTx } = require('../lib/wallet-c
 
 require('dotenv').config();
 
+// اختبارات الفلوس بتحمّل lib/wallet-core.js وهو ESM؛
+// Node 22+ بيكتشف الـ ESM تلقائيًا ويسمح بـ require له. على نسخة أقدم بتفشل، فبنقولها بوضوح.
+const nodeMajor = Number(process.versions.node.split('.')[0]);
+if (nodeMajor < 22) {
+  console.error('[tests] Node 22 or newer is required to run this suite (loads ESM logic from lib/wallet-core.js).');
+  process.exit(1);
+}
+
+
 const prisma = new PrismaClient();
 const results = [];
 

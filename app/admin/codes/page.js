@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db';
 import { codeCreate, codeDelete, codeToggle } from '@/lib/actions/admin-people';
 import { MAX_PER_PAGE } from '@/lib/code-sheet';
-import { fmtDate, gradeLabel, num } from '@/lib/format';
+import { GRADES, fmtDate, fmtPhone, formatCode, gradeLabel, num } from '@/lib/format';
 import Flash from '@/components/Flash';
 import { Plus, Ticket, Trash } from '@/components/icons';
 
@@ -11,7 +11,7 @@ export default async function AdminCodesPage({ searchParams }) {
   const params = await searchParams;
   const newCodes = params?.new ? String(params.new).split(' ').filter(Boolean) : [];
 
-  const [codes, courses] = await Promise.all([
+  const [codes] = await Promise.all([
     prisma.code.findMany({
       orderBy: { createdAt: 'desc' },
       take: 200,
@@ -20,15 +20,28 @@ export default async function AdminCodesPage({ searchParams }) {
         _count: { select: { redemptions: true } },
       },
     }),
-    prisma.course.findMany({ orderBy: { title: 'asc' }, select: { id: true, title: true, grade: true } }),
   ]);
+
+  // أسماء الطلاب والحصص اللي الأكواد اتصرفت عليها (بدون علاقات في المخطط)
+  const usedByIds = [...new Set(codes.map((code) => code.usedByUserId).filter(Boolean))];
+  const usedLessonIds = [...new Set(codes.map((code) => code.usedOnLessonId).filter(Boolean))];
+  const [usedUsers, usedLessons] = await Promise.all([
+    usedByIds.length
+      ? prisma.user.findMany({ where: { id: { in: usedByIds } }, select: { id: true, name: true, phone: true } })
+      : Promise.resolve([]),
+    usedLessonIds.length
+      ? prisma.lesson.findMany({ where: { id: { in: usedLessonIds } }, select: { id: true, title: true } })
+      : Promise.resolve([]),
+  ]);
+  const userById = new Map(usedUsers.map((row) => [row.id, row]));
+  const lessonById = new Map(usedLessons.map((row) => [row.id, row]));
 
   return (
     <>
       <div className="admin-head">
         <div>
           <h1>أكواد الاشتراك</h1>
-          <p>الكود بيفتح درس للطالب لما يكتبه في صفحة التفعيل.</p>
+          <p>الكود مربوط بسنة دراسية، والطالب بيختار الحصة اللي يفتحها بيه. الكود بيتصرف مرة واحدة.</p>
         </div>
       </div>
 
@@ -52,9 +65,8 @@ export default async function AdminCodesPage({ searchParams }) {
             <thead>
               <tr>
                 <th>الكود</th>
-                <th>الدرس</th>
-                <th>استخدام</th>
-                <th>المدة</th>
+                <th>السنة</th>
+                <th>الاستخدام</th>
                 <th>انتهاء</th>
                 <th>الحالة</th>
                 <th />
@@ -67,18 +79,28 @@ export default async function AdminCodesPage({ searchParams }) {
                   const expired = code.expiresAt && code.expiresAt.getTime() < Date.now();
                   return (
                     <tr key={code.id}>
-                      <td className="mono" style={{ fontWeight: 600, letterSpacing: '0.04em' }}>
-                        {code.code}
-                        {code.note ? <div className="small muted">{code.note}</div> : null}
+                      <td className="mono" style={{ fontWeight: 600, letterSpacing: '0.04em' }} dir="ltr">
+                        {formatCode(code.code)}
+                        {code.note ? <div className="small muted" dir="rtl">{code.note}</div> : null}
                       </td>
                       <td className="small">
-                        {code.course.title}
-                        <div className="muted">{code.course.grade ? gradeLabel(code.course.grade) : ''}</div>
+                        {code.year ? gradeLabel(code.year) : code.course?.grade ? gradeLabel(code.course.grade) : '—'}
+                        <div className="muted">
+                          {code.scope === 'year' ? 'حصة من اختيار الطالب' : `درس كامل: ${code.course?.title || '—'}`}
+                        </div>
                       </td>
-                      <td className="num">
-                        {code.uses}/{code.maxUses}
+                      <td className="small">
+                        {userById.get(code.usedByUserId) ? (
+                          <>
+                            <b>{userById.get(code.usedByUserId).name}</b>
+                            <div className="muted mono" dir="ltr">{fmtPhone(userById.get(code.usedByUserId).phone)}</div>
+                            {lessonById.get(code.usedOnLessonId) ? <div className="muted">{lessonById.get(code.usedOnLessonId).title}</div> : null}
+                            {code.usedAt ? <div className="muted">{fmtDate(code.usedAt)}</div> : null}
+                          </>
+                        ) : (
+                          <span className="muted">لسه ما استخدمش</span>
+                        )}
                       </td>
-                      <td className="num">{code.durationDays ? `${code.durationDays} يوم` : 'مفتوح'}</td>
                       <td className="small">{code.expiresAt ? fmtDate(code.expiresAt) : '—'}</td>
                       <td>
                         {!code.isActive ? (
@@ -113,7 +135,7 @@ export default async function AdminCodesPage({ searchParams }) {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="small muted">
+                  <td colSpan={6} className="small muted">
                     مفيش أكواد لسه.
                   </td>
                 </tr>
@@ -130,19 +152,19 @@ export default async function AdminCodesPage({ searchParams }) {
             <div className="form-grid">
               <label className="field full">
                 <span className="label">
-                  الدرس <span className="req">*</span>
+                  السنة الدراسية <span className="req">*</span>
                 </span>
-                <select className="select" name="courseId" required>
-                  {courses.length ? (
-                    courses.map((course) => (
-                      <option key={course.id} value={course.id}>
-                        {course.title} {course.grade ? `— ${gradeLabel(course.grade)}` : ''}
-                      </option>
-                    ))
-                  ) : (
-                    <option value="">مفيش دروس — اعمل درس الأول</option>
-                  )}
+                <select className="select" name="year" required defaultValue="">
+                  <option value="" disabled>
+                    اختار السنة
+                  </option>
+                  {GRADES.map((grade) => (
+                    <option key={grade.value} value={grade.value}>
+                      {grade.label}
+                    </option>
+                  ))}
                 </select>
+                <span className="hint">الكود بيفتح حصة واحدة من اختيار الطالب، ومحدش من سنة تانية يقدر يستخدمه.</span>
               </label>
 
               <label className="field">
@@ -165,21 +187,11 @@ export default async function AdminCodesPage({ searchParams }) {
                     <input type="radio" name="output" value="pdf" />
                     <span>
                       <b>ورقة PDF للطباعة</b>
-                      <small>كروت صغيرة جاهزة للقص، كل كود مع اسم الدرس ومدة الاشتراك</small>
+                      <small>كروت صغيرة جاهزة للقص، الكود واللوجو بس</small>
                     </span>
                   </label>
                 </div>
               </div>
-
-              <label className="field">
-                <span className="label">استخدامات كل كود</span>
-                <input className="input" name="maxUses" type="number" min="1" defaultValue="1" dir="ltr" />
-              </label>
-
-              <label className="field">
-                <span className="label">مدة الاشتراك (أيام)</span>
-                <input className="input" name="durationDays" type="number" min="0" placeholder="فاضي = مفتوح" dir="ltr" />
-              </label>
 
               <label className="field">
                 <span className="label">ينتهي الكود في</span>

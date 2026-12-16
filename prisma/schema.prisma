@@ -222,8 +222,15 @@ model Enrollment {
 model Code {
   id           String    @id @default(cuid())
   code         String    @unique
-  courseId     String
-  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  // scope = year: كود لسنة دراسية، الطالب بيختار الحصة اللي يفتحها
+  // scope = course: الأكواد القديمة اللي اتباعت على درس كامل (لسه شغالة زي ما هي)
+  scope        String    @default("course")
+  year         String? // السنة الدراسية للكود الجديد
+  courseId     String?
+  course       Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  usedByUserId String? // الطالب اللي استخدم الكود
+  usedOnLessonId String? // الحصة اللي اتفتحت بالكود
+  usedAt       DateTime?
   durationDays Int? // مدة الاشتراك بالأيام (فاضي = مفتوح)
   maxUses      Int       @default(1)
   uses         Int       @default(0)
