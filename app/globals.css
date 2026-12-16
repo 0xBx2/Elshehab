@@ -1967,6 +1967,32 @@ a.lesson-row:hover { background: var(--paper-2); }
   overflow-y: auto;
 }
 
+.admin-menu-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line-dark);
+  background: var(--base);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.admin-menu-btn svg { width: 17px; height: 17px; opacity: 0.8; }
+.admin-menu-chevron { margin-inline-start: auto; transition: transform 0.16s ease; }
+.admin-menu-chevron.is-open { transform: rotate(180deg); }
+
+@media (max-width: 860px) {
+  .admin-menu-btn { display: flex; }
+}
+
 .side-title {
   font-family: var(--font-mono-stack);
   font-size: 10px;
@@ -2176,18 +2202,19 @@ a.lesson-row:hover { background: var(--paper-2); }
   .head-inner { gap: 12px; }
   .section { padding-block: 54px; }
   .admin-shell { grid-template-columns: 1fr; }
+  /* على الموبايل: القائمة مقفولة افتراضيًا والأرقام هي اللي تبان الأول */
   .admin-side {
     position: static;
     height: auto;
-    display: flex;
+    display: none;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    padding: 12px;
+    padding: 10px 12px 14px;
     border-bottom: 1px solid var(--line-dark);
   }
+  .admin-side.is-open { display: flex; }
   .admin-side .side-title { display: none; }
   .side-link { white-space: nowrap; }
-  .admin-side { flex-wrap: wrap; overflow-x: visible; }
   .section-head { flex-direction: column; align-items: flex-start; }
 }
 

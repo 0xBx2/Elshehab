@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Shield, Ticket, Wallet } from '@/components/icons';
 import { BuretteMark, FlaskMark, TubeMark } from '@/components/chem/Illustrations';
@@ -37,6 +38,12 @@ const GROUPS = [
 
 export default function AdminSidebar() {
   const pathname = usePathname() || '/admin';
+  const [open, setOpen] = useState(false);
+
+  // أي انتقال بين صفحة وصفحة بيقفل القائمة على الموبايل
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   const isActive = (item) => {
     if (item.external) return false;
@@ -45,7 +52,20 @@ export default function AdminSidebar() {
   };
 
   return (
-    <nav className="admin-side" aria-label="لوحة التحكم">
+    <>
+    <button
+      className="admin-menu-btn"
+      type="button"
+      aria-expanded={open}
+      aria-controls="admin-side-nav"
+      onClick={() => setOpen((value) => !value)}
+    >
+      <Grid />
+      قائمة اللوحة
+      <span className={`admin-menu-chevron${open ? ' is-open' : ''}`} aria-hidden="true">▾</span>
+    </button>
+
+    <nav id="admin-side-nav" className={`admin-side${open ? ' is-open' : ''}`} aria-label="لوحة التحكم">
       {GROUPS.map((group) => (
         <div key={group.title}>
           <div className="side-title">{group.title}</div>
@@ -67,5 +87,6 @@ export default function AdminSidebar() {
         </div>
       ))}
     </nav>
+    </>
   );
 }
