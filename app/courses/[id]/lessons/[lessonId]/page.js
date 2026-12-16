@@ -7,6 +7,7 @@ import { markLessonComplete } from '@/lib/actions/progress';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
 import VideoWatermark from '@/components/lesson/VideoWatermark';
 import ResumePlayer from '@/components/lesson/ResumePlayer';
+import MaterialOpen from '@/components/lesson/MaterialOpen';
 
 export const dynamic = 'force-dynamic';
 
@@ -229,24 +230,7 @@ export default async function LessonPage({ params }) {
             <div className="panel-body">
               {lesson.materials.length ? (
                 lesson.materials.map((material) => (
-                  <div className="note-row" key={material.id}>
-                    <span className="note-ico">
-                      <FileText />
-                    </span>
-                    <span className="note-main">
-                      <b>{material.title}</b>
-                      <span>{material.fileName ? 'PDF' : 'لينك خارجي'}</span>
-                    </span>
-                    <a
-                      className="btn btn-ghost btn-sm"
-                      href={material.fileName ? `/api/media/material/${material.id}` : material.externalUrl || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Download width={14} height={14} />
-                      فتح
-                    </a>
-                  </div>
+                  <MaterialOpen key={material.id} material={{ id: material.id, title: material.title, fileName: material.fileName, externalUrl: material.externalUrl }} />
                 ))
               ) : (
                 <p className="small muted">مفيش مذكرات على الحصة ده.</p>

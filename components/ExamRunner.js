@@ -17,8 +17,11 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
   const [state, formAction, pending] = useActionState(submitAttempt, {});
   const [remaining, setRemaining] = useState(() => Math.max(0, Math.round((endsAt - Date.now()) / 1000)));
   const [picked, setPicked] = useState({});
+  const [confirming, setConfirming] = useState(false);
+  const [current, setCurrent] = useState(0);
   const formRef = useRef(null);
   const submittedRef = useRef(false);
+  const questionRefs = useRef([]);
 
   const answered = useMemo(() => Object.keys(picked).length, [picked]);
 
@@ -35,16 +38,27 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
     return () => clearInterval(timer);
   }, [endsAt]);
 
+  const missingList = questions
+    .map((question, index) => (picked[question.id] === undefined ? index + 1 : null))
+    .filter(Boolean);
+
   function handleSubmit(event) {
-    const missing = questions.length - answered;
-    if (missing > 0 && !submittedRef.current) {
-      const ok = window.confirm(`فاضل ${missing} سؤال من غير إجابة. تسلّم برضه؟`);
-      if (!ok) {
-        event.preventDefault();
-        return;
-      }
-    }
+    if (submittedRef.current) return;
+    event.preventDefault();
+    setConfirming(true);
+  }
+
+  function goTo(index) {
+    const target = Math.max(0, Math.min(questions.length - 1, index));
+    setCurrent(target);
+    const node = questionRefs.current[target];
+    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function confirmSubmit() {
     submittedRef.current = true;
+    setConfirming(false);
+    formRef.current?.requestSubmit();
   }
 
   const warn = remaining <= 60;
@@ -66,6 +80,29 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
         </div>
       </div>
 
+      <div className="exam-nav" aria-label="تنقل بين الأسئلة">
+        <div className="exam-nav-head">
+          <span className="small muted">انتقل لأي سؤال</span>
+          <span className="small muted">{answered}/{questions.length}</span>
+        </div>
+        <div className="exam-nav-chips">
+          {questions.map((question, index) => {
+            const isAnswered = picked[question.id] !== undefined;
+            return (
+              <button
+                key={question.id}
+                type="button"
+                className={`exam-nav-chip${isAnswered ? ' is-answered' : ''}${index === current ? ' is-current' : ''}`}
+                onClick={() => goTo(index)}
+                aria-label={`سؤال ${index + 1}${isAnswered ? ' (متجاوب)' : ' (فاضي)'}`}
+              >
+                {index + 1}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {state?.error ? (
         <div className="alert alert-error row" style={{ marginBottom: 16 }}>
           <Alert width={18} height={18} />
@@ -74,7 +111,7 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
       ) : null}
 
       {questions.map((question, index) => (
-        <div className="q-block" key={question.id}>
+        <div className="q-block" key={question.id} ref={(node) => { questionRefs.current[index] = node; }} id={`q-${index + 1}`}>
           <div className="q-head">
             <span className="q-num">سؤال {String(index + 1).padStart(2, '0')}</span>
             <span className="q-points">{question.points} درجة</span>
@@ -108,10 +145,56 @@ export default function ExamRunner({ attemptId, questions, endsAt }) {
         <div className="small muted">
           جاوبت {answered} من {questions.length}. التسليم نهائي ومش هتقدر تعدّل بعدها.
         </div>
-        <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? 'بيتصحح…' : 'تسليم الامتحان'}
-        </button>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn btn-ghost" type="button" onClick={() => goTo(current - 1)} disabled={current === 0}>
+            السؤال السابق
+          </button>
+          <button
+            className="btn btn-ghost"
+            type="button"
+            onClick={() => goTo(current + 1)}
+            disabled={current === questions.length - 1}
+          >
+            السؤال التالي
+          </button>
+          <button className="btn btn-primary" type="submit" disabled={pending}>
+            {pending ? 'بيتصحح…' : 'تسليم الامتحان'}
+          </button>
+        </div>
       </div>
+
+      {confirming ? (
+        <div className="confirm-overlay" role="dialog" aria-modal="true" aria-label="تأكيد التسليم">
+          <div className="confirm-card">
+            <b>{missingList.length ? `فاضل ${missingList.length} سؤال من غير إجابة` : 'كل الأسئلة متجاوبة'}</b>
+            <p className="small muted">
+              {missingList.length
+                ? `الأسئلة الفاضية: ${missingList.join('، ')}. تقدر ترجع تجاوبها قبل التسليم.`
+                : 'راجع إجاباتك قبل ما تسلّم — مفيش تعديل بعد التسليم.'}
+            </p>
+            <div className="row" style={{ gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+              <button className="btn btn-ghost" type="button" onClick={() => setConfirming(false)}>
+                رجع أكمل
+              </button>
+              {missingList.length ? (
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => {
+                    setConfirming(false);
+                    goTo(missingList[0] - 1);
+                  }}
+                >
+                  ودّيني لأول سؤال فاضي
+                </button>
+              ) : null}
+              <button className="btn btn-primary" type="button" onClick={confirmSubmit} disabled={pending}>
+                سلّم الامتحان
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </form>
   );
 }
