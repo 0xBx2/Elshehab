@@ -621,6 +621,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero-title .hl {
   color: var(--gold);
   position: relative;
+  display: inline-block;
   white-space: nowrap;
 }
 

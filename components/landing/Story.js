@@ -13,9 +13,9 @@ export function About({ settings, waLink }) {
     <section className="section" id="about">
       <div className="wrap about-grid">
         <div className="portrait">
-          {settings.teacherPhoto ? (
+          {(settings.teacherPhoto || '/img/teacher.png') ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={settings.teacherPhoto} alt={settings.teacherName} />
+            <img src={settings.teacherPhoto || '/img/teacher.png'} alt={settings.teacherName} />
           ) : (
             <>
               <svg className="portrait-orbit" viewBox="0 0 400 500" fill="none" aria-hidden="true">
