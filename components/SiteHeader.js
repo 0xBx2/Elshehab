@@ -11,6 +11,7 @@ import { TERMS } from '@/lib/labels';
 const NAV = [
   { href: '/', label: 'الرئيسية' },
   { href: '/courses', label: TERMS.course.theMany },
+  { href: '/lab', label: 'المعمل' },
   { href: '/about', label: 'عن الأستاذ' },
   { href: '/contact', label: 'تواصل' },
 ];

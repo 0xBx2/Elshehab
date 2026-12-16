@@ -1,0 +1,79 @@
+import Link from 'next/link';
+import { TERMS } from '@/lib/labels';
+import { FlaskMark, MoleculeMark, BeakerMark, TubeMark } from '@/components/chem/Illustrations';
+
+export const metadata = {
+  title: 'معمل الشهاب — أدوات الكيمياء التفاعلية',
+  description: 'الجدول الدوري، موازنة المعادلات، التفاعلات الكيميائية، الكروت التعليمية ومراجعة القوانين — كلها مجانًا داخل المنصة.',
+};
+
+const TOOLS = [
+  {
+    href: '/lab/periodic-table',
+    title: 'الجدول الدوري',
+    text: '118 عنصر بالعربي والإنجليزي، بالكتلة والتوزيع الإلكتروني والاستخدامات.',
+    icon: MoleculeMark,
+    ready: true,
+  },
+  {
+    href: '/lab/balancer',
+    title: 'موازنة المعادلات',
+    text: 'اكتب المعادلة والموقع يوازنها ويوريك الخطوات، أو يقولك ليه مش ممكن تتوازن.',
+    icon: BeakerMark,
+    ready: true,
+  },
+  { href: '/lab/reactions', title: 'التفاعلات الكيميائية', text: 'اختار مواد وتشوف الناتج والملاحظة والشروط.', icon: FlaskMark, ready: false },
+  { href: '/lab/flashcards', title: 'الكروت التعليمية', text: 'مراجعة سريعة للرموز والقواعد قبل الامتحان.', icon: TubeMark, ready: false },
+  { href: '/lab/laws', title: 'مراجعة القوانين', text: 'القوانين المهمة في المنهج في صفحة واحدة.', icon: MoleculeMark, ready: false },
+];
+
+export default function LabPage() {
+  return (
+    <>
+      <div className="page-head">
+        <div className="wrap">
+          <span className="eyebrow">معمل الشهاب</span>
+          <h1>معمل الكيمياء التفاعلي</h1>
+          <p>
+            أدوات كيمياء حقيقية تشتغل جوه المنصة، مجانًا، من غير أي تطبيق تاني. ابدأ بالجدول الدوري أو موازنة
+            المعادلات، وكل أداة جديدة بتنزل هنا.
+          </p>
+        </div>
+      </div>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="lab-grid">
+            {TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              const body = (
+                <>
+                  <span className="lab-ico">
+                    <Icon />
+                  </span>
+                  <b>{tool.title}</b>
+                  <p>{tool.text}</p>
+                  <span className="lab-state">{tool.ready ? 'افتح الأداة' : 'قريبًا'}</span>
+                </>
+              );
+              return tool.ready ? (
+                <Link className="lab-card" href={tool.href} key={tool.title}>
+                  {body}
+                </Link>
+              ) : (
+                <div className="lab-card is-soon" key={tool.title}>
+                  {body}
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="small muted" style={{ marginTop: 22 }}>
+            كل أدوات المعمل مجانية ومفتوحة لأي طالب، حتى لو مش مشترك في {TERMS.course.theMany}. الامتحانات
+            والمذكرات بتاعتك هي اللي محتاجة اشتراك.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
