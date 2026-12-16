@@ -34,6 +34,7 @@ model User {
   resetExpires     DateTime?
   role         String   @default("student") // student | parent | admin
   submissions  Submission[]
+  notifications Notification[]
   grade        String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -385,4 +386,18 @@ model Submission {
 
   @@unique([assignmentId, userId])
   @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // homework | lesson | exam | subscription | announcement
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
 }

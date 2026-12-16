@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Brand } from './Logo';
-import { Close, LogOut, Menu } from './icons';
+import { Bell, Close, LogOut, Menu } from './icons';
 import ThemeToggle from '@/components/ThemeToggle';
 import { logoutAction } from '@/lib/actions/auth';
 import { TERMS } from '@/lib/labels';
@@ -17,7 +17,7 @@ const NAV = [
   { href: '/search', label: 'بحث' },
 ];
 
-export default function SiteHeader({ settings, user }) {
+export default function SiteHeader({ settings, user, unread = 0 }) {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
 
@@ -50,9 +50,15 @@ export default function SiteHeader({ settings, user }) {
                 </a>
               )}
               {user.role === 'student' ? (
-                <a className="btn btn-ghost btn-sm" href="/homework">
-                  واجباتي
-                </a>
+                <>
+                  <a className="btn btn-ghost btn-sm" href="/homework">
+                    واجباتي
+                  </a>
+                  <a className="icon-btn" href="/notifications" title="الإشعارات" aria-label="الإشعارات">
+                    <Bell width={18} height={18} />
+                    {unread ? <span className="notif-badge">{unread > 9 ? '9+' : unread}</span> : null}
+                  </a>
+                </>
               ) : null}
               <a className="account-chip" href={homeHref} title={user.name}>
                 <span className="account-initial">{user.name.trim().charAt(0)}</span>
@@ -98,9 +104,14 @@ export default function SiteHeader({ settings, user }) {
               حسابي
             </a>
             {user.role === 'student' ? (
-              <a className="btn btn-ghost btn-sm" href="/homework" onClick={() => setOpen(false)}>
-                واجباتي
-              </a>
+              <>
+                <a className="btn btn-ghost btn-sm" href="/homework" onClick={() => setOpen(false)}>
+                  واجباتي
+                </a>
+                <a className="btn btn-ghost btn-sm" href="/notifications" onClick={() => setOpen(false)}>
+                  الإشعارات{unread ? ` (${unread})` : ''}
+                </a>
+              </>
             ) : null}
             {user.role === 'admin' && (
               <a className="btn btn-ghost btn-sm" href="/admin" onClick={() => setOpen(false)}>

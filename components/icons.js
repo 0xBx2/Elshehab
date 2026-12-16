@@ -12,6 +12,15 @@ const base = {
   focusable: 'false',
 };
 
+export function Bell(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+      <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+    </svg>
+  );
+}
+
 export function Play(props) {
   return (
     <svg {...base} {...props}>

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
+import DateTimeField from '@/components/admin/DateTimeField';
 import { assignmentCreate, assignmentDelete, assignmentToggle, submissionGrade } from '@/lib/actions/homework';
 
 export const metadata = { title: 'الواجبات — لوحة الإدارة' };
@@ -66,10 +67,7 @@ export default async function AdminHomeworkPage({ searchParams }) {
             الدرجة من
             <input name="maxScore" type="number" min="1" max="100" defaultValue="10" />
           </label>
-          <label>
-            آخر ميعاد
-            <input name="dueAt" type="datetime-local" />
-          </label>
+          <DateTimeField name="dueAt" label="آخر ميعاد للتسليم" />
           <label className="span-2">
             المطلوب
             <textarea name="description" rows={3} maxLength={2000} />

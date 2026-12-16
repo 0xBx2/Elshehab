@@ -4,6 +4,7 @@ import './globals.css';
 import './sheet.css';
 import { getSettings } from '@/lib/settings';
 import { getCurrentUser } from '@/lib/auth';
+import { unreadCount } from '@/lib/notify';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import ServiceWorker from '@/components/ServiceWorker';
@@ -106,6 +107,7 @@ export const viewport = {
 
 export default async function RootLayout({ children }) {
   const [settings, user] = await Promise.all([getSettings(), getCurrentUser()]);
+  const unread = user && user.role === 'student' ? await unreadCount(user.id) : 0;
 
   return (
     <html
@@ -117,7 +119,7 @@ export default async function RootLayout({ children }) {
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
-        <SiteHeader settings={settings} user={user} />
+        <SiteHeader settings={settings} user={user} unread={unread} />
         <main className="site-main">{children}</main>
         <SiteFooter settings={settings} />
         <FlashFromQuery />
