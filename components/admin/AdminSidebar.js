@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Ticket } from '@/components/icons';
+import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Shield, Ticket, Wallet } from '@/components/icons';
 
 const GROUPS = [
   {
@@ -20,6 +20,8 @@ const GROUPS = [
     items: [
       { href: '/admin/students', label: 'الطلاب والاشتراكات', icon: Cap },
       { href: '/admin/codes', label: 'أكواد الاشتراك', icon: Ticket },
+      { href: '/admin/admins', label: 'حسابات الإدارة', icon: Shield },
+      { href: '/admin/wallet', label: 'المحفظة', icon: Wallet },
     ],
   },
   {

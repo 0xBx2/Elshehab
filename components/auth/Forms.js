@@ -106,6 +106,23 @@ export function SignupForm({ next = '' }) {
       </label>
 
       <label className="field">
+        <span className="label">
+          رقم ولي الأمر <span className="req">*</span>
+        </span>
+        <input
+          className="input"
+          name="guardianPhone"
+          type="tel"
+          inputMode="numeric"
+          placeholder="01xxxxxxxxx"
+          required
+          dir="ltr"
+          style={{ textAlign: 'right' }}
+        />
+        <span className="hint">بيستخدم للتواصل في حالة أي مشكلة في الحساب.</span>
+      </label>
+
+      <label className="field">
         <span className="label">البريد الإلكتروني (اختياري)</span>
         <input
           className="input"

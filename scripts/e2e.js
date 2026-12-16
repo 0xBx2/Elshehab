@@ -12,6 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const puppeteer = require('puppeteer-core');
+const bcrypt = require('bcryptjs');
 const { PrismaClient } = require('@prisma/client');
 
 require('dotenv').config();
@@ -50,6 +51,8 @@ async function main() {
 
   const page = await browser.newPage();
   const errors = [];
+  let otherPhone = '';
+  let parentPhone = '';
   page.on('pageerror', (error) => errors.push(String(error)));
 
   try {
@@ -69,12 +72,20 @@ async function main() {
     await page.goto(`${BASE}/signup`, { waitUntil: 'networkidle2' });
     await page.type('input[name="name"]', 'طالب تجريبي');
     await page.type('input[name="phone"]', phone);
+    await page.type('input[name="guardianPhone"]', '01098765432');
     await page.type('input[name="password"]', 'student12345');
     await Promise.all([
       page.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }),
       page.click('form button[type="submit"]'),
     ]);
     check('تسجيل حساب جديد ودخول', page.url().endsWith('/dashboard'));
+
+    const createdStudent = await prisma.user.findUnique({ where: { phone } });
+    check('رقم ولي الأمر محفوظ', createdStudent?.guardianPhone === '01098765432', createdStudent?.guardianPhone || 'فاضي');
+
+    // الطالب مش مسموح له يدخل لوحة التحكم
+    await page.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
+    check('الطالب ممنوع من لوحة التحكم', new URL(page.url()).pathname === '/dashboard', page.url());
 
     // 4) تفعيل الكود
     await page.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
@@ -131,6 +142,92 @@ async function main() {
     );
     await page.screenshot({ path: path.join(SHOTS, '06-result.png'), fullPage: true });
 
+    // ===== سيناريوهات أمان =====
+    otherPhone = `012${Math.floor(10000000 + Math.random() * 89999999)}`;
+    const otherStudent = await prisma.user.create({
+      data: {
+        name: 'طالب تاني',
+        phone: otherPhone,
+        role: 'student',
+        passwordHash: await bcrypt.hash('other12345', 10),
+        parentCode: 'E2E' + Math.floor(1000 + Math.random() * 8999),
+      },
+    });
+    const otherAttempt = await prisma.attempt.create({
+      data: {
+        examId: exam.id,
+        userId: otherStudent.id,
+        status: 'submitted',
+        score: 50,
+        total: 3,
+        answers: '{}',
+        submittedAt: new Date(),
+      },
+    });
+
+    // طالب مش بيشوف نتيجة طالب تاني
+    const foreign = await page.goto(`${BASE}/exams/${exam.id}/result/${otherAttempt.id}`, { waitUntil: 'networkidle2' });
+    check('طالب مش بيشوف نتيجة طالب تاني', foreign.status() === 404, `HTTP ${foreign.status()}`);
+
+    // ملف مدفوع من غير جلسة
+    const paidLesson = await prisma.lesson.create({
+      data: { courseId: course.id, title: 'درس مدفوع للاختبار', videoFile: 'not-real.mp4', isFree: false, sortOrder: 99 },
+    });
+    const anonContext = await browser.createBrowserContext();
+    const anonPage = await anonContext.newPage();
+    const mediaResponse = await anonPage.goto(`${BASE}/api/media/video/${paidLesson.id}`, { waitUntil: 'domcontentloaded' });
+    check('ملف مدفوع مرفوض من غير اشتراك', mediaResponse.status() === 403, `HTTP ${mediaResponse.status()}`);
+    await anonContext.close();
+    await prisma.lesson.delete({ where: { id: paidLesson.id } });
+
+    // كود مستخدم ميتفعّلش تاني
+    const reuseContext = await browser.createBrowserContext();
+    const reusePage = await reuseContext.newPage();
+    await reusePage.goto(`${BASE}/login`, { waitUntil: 'networkidle2' });
+    await reusePage.type('input[name="identifier"]', otherPhone);
+    await reusePage.type('input[name="password"]', 'other12345');
+    await Promise.all([
+      reusePage.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }),
+      reusePage.click('.auth-card form button[type="submit"]'),
+    ]);
+    await reusePage.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
+    await reusePage.type('input[name="code"]', code);
+    await reusePage.click('.panel-body form button[type="submit"]');
+    await reusePage.waitForFunction(() => document.body.innerText.includes('اتستخدم'), { timeout: 15000 });
+    const reuseText = await reusePage.$eval('body', (el) => el.innerText);
+    check('الكود مايتفعّلش مرتين', reuseText.includes('اتستخدم'));
+    await reuseContext.close();
+
+    // ولي أمر: كود غلط ميربطش، وكود صح بيربط ويشوف ابنه بس
+    const parentContext = await browser.createBrowserContext();
+    const parentPage = await parentContext.newPage();
+    parentPhone = `015${Math.floor(10000000 + Math.random() * 89999999)}`;
+    await parentPage.goto(`${BASE}/signup/parent`, { waitUntil: 'networkidle2' });
+    await parentPage.type('input[name="name"]', 'ولي أمر تجريبي');
+    await parentPage.type('input[name="phone"]', parentPhone);
+    await parentPage.type('input[name="password"]', 'parent12345');
+    await parentPage.type('input[name="studentPhone"]', phone);
+    await parentPage.type('input[name="parentCode"]', 'WRONGCODE');
+    await parentPage.$eval('form', (form) => form.requestSubmit());
+    await parentPage.waitForFunction(() => document.body.innerText.includes('الكود مش مطابق'), { timeout: 15000 });
+    check('كود ولي أمر غلط ميربطش', new URL(parentPage.url()).pathname === '/signup/parent');
+
+    await parentPage.$eval('input[name="parentCode"]', (el) => { el.value = ''; });
+    await parentPage.$eval('input[name="parentCode"]', (el) => { el.value = ''; });
+    await parentPage.type('input[name="parentCode"]', createdStudent.parentCode);
+    await Promise.all([
+      parentPage.waitForFunction(() => location.pathname === '/parent', { timeout: 20000 }),
+      parentPage.$eval('form', (form) => form.requestSubmit()),
+    ]);
+    const parentText = await parentPage.$eval('body', (el) => el.innerText);
+    check('ولي الأمر اتاربط وشاف ابنه', parentText.includes('طالب تجريبي'));
+    check('ولي الأمر مش شايف طالب تاني', !parentText.includes('طالب تاني'));
+
+    const parentAdmin = await parentPage.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
+    check('ولي الأمر ممنوع من لوحة التحكم', new URL(parentPage.url()).pathname === '/dashboard', parentPage.url());
+    await parentPage.screenshot({ path: path.join(SHOTS, '13-parent.png'), fullPage: true });
+    await parentContext.close();
+
     // 8) لوحة التحكم: أدمن (في جلسة منفصلة عشان الطالب لسه داخل)
     const adminContext = await browser.createBrowserContext();
     const adminPage = await adminContext.newPage();
@@ -151,10 +248,39 @@ async function main() {
     await adminPage.goto(`${BASE}/admin/settings`, { waitUntil: 'networkidle2' });
     await adminPage.screenshot({ path: path.join(SHOTS, '10-admin-settings.png'), fullPage: true });
 
+    // الأدمن بيشوف بيانات الطالب (منها رقم ولي الأمر)
+    await adminPage.goto(`${BASE}/admin/students?q=${phone}`, { waitUntil: 'networkidle2' });
+    const studentsHtml = await adminPage.$eval('body', (el) => el.textContent);
+    check('الأدمن بيشوف رقم ولي الأمر', studentsHtml.includes('01098765432'));
+
+    // إنشاء حساب إداري تاني
+    const adminPhone = `011${Math.floor(10000000 + Math.random() * 89999999)}`;
+    await adminPage.goto(`${BASE}/admin/admins`, { waitUntil: 'networkidle2' });
+    await adminPage.type('input[name="name"]', 'مشرف تجريبي');
+    await adminPage.type('input[name="phone"]', adminPhone);
+    await adminPage.type('input[name="password"]', 'admin12345');
+    await Promise.all([
+      adminPage.waitForFunction(() => document.body.innerText.includes('تم إنشاء حساب'), { timeout: 20000 }),
+      adminPage.click('.form-card form button[type="submit"]'),
+    ]);
+    const secondAdmin = await prisma.user.findUnique({ where: { phone: adminPhone } });
+    check('إنشاء حساب إداري جديد', secondAdmin?.role === 'admin', secondAdmin?.role || 'مش موجود');
+    await adminPage.screenshot({ path: path.join(SHOTS, '11-admin-admins.png'), fullPage: true });
+
+    // درس فيه امتحان: بنشوف لوحة امتحان الدرس في محرر الدرس
+    await adminPage.goto(`${BASE}/admin/courses/${course.id}/lessons/${lesson.id}`, { waitUntil: 'networkidle2' });
+    const lessonHtml = await adminPage.$eval('body', (el) => el.textContent);
+    check('محرر الدرس فيه امتحان الدرس', lessonHtml.includes('امتحان الدرس'));
+    await adminPage.screenshot({ path: path.join(SHOTS, '12-admin-lesson.png'), fullPage: true });
+    await prisma.user.deleteMany({ where: { phone: adminPhone } });
+
     check('مفيش أخطاء جافاسكريبت في المتصفح', errors.length === 0, errors.slice(0, 2).join(' | '));
   } finally {
     await browser.close();
     await prisma.code.deleteMany({ where: { code } });
+    if (otherPhone) await prisma.user.deleteMany({ where: { phone: otherPhone } });
+    if (parentPhone) await prisma.user.deleteMany({ where: { phone: parentPhone } });
+    await prisma.user.deleteMany({ where: { name: 'ولي أمر تجريبي' } });
     await prisma.$disconnect();
   }
 

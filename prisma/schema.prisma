@@ -15,9 +15,11 @@ model User {
   id           String   @id @default(cuid())
   name         String
   phone        String   @unique
+  guardianPhone String? // رقم ولي الأمر (مطلوب عند تسجيل الطالب)
+  parentCode   String?  @unique // كود بيشاركه الطالب مع ولي أمره عشان يربط حسابه
   email        String?  @unique
   passwordHash String
-  role         String   @default("student") // student | admin
+  role         String   @default("student") // student | parent | admin
   grade        String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -28,6 +30,71 @@ model User {
   attempts    Attempt[]
   progress    LessonProgress[]
   redemptions Redemption[]
+  parentLinks ParentLink[] @relation("ParentSide")
+  childLinks  ParentLink[] @relation("StudentSide")
+  wallet      WalletEntry[]
+  topups      TopupRequest[]
+  purchases   LessonPurchase[]
+}
+
+// حركة في محفظة الطالب: كل credit/debit سطر لوحده (مفيش رقم واحد بيتعدّل)
+model WalletEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int // موجب = إيداع، سالب = خصم (بالجنيه)
+  kind      String // topup | admin_credit | purchase | refund
+  reason    String?
+  refType   String?
+  refId     String?
+  actorId   String? // الأدمن اللي عمل الحركة
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// طلب شحن رصيد: الطالب بيرفعه، والأدمن بيراجعه
+model TopupRequest {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount       Int
+  reference    String
+  screenshot   String? // اسم الملف المرفوع في مجلد الرفع
+  status       String    @default("pending") // pending | approved | rejected
+  note         String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status])
+  @@index([userId])
+}
+
+// شراء درس من الرصيد
+model LessonPurchase {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  amount    Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+}
+
+// ربط حساب ولي الأمر بالطالب: بيتعمل بكود من حساب الطالب + رقم موبايله
+model ParentLink {
+  id        String   @id @default(cuid())
+  parentId  String
+  parent    User     @relation("ParentSide", fields: [parentId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User     @relation("StudentSide", fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([parentId, studentId])
+  @@index([studentId])
 }
 
 model Session {
@@ -73,11 +140,13 @@ model Lesson {
   videoFile   String? // اسم الملف المرفوع في مجلد الرفع
   duration    Int? // بالدقايق
   isFree      Boolean  @default(false) // درس مفتوح للجميع كمعاينة
+  price       Int      @default(0) // سعر الدرس لو بيتباع لوحده من رصيد الطالب
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 
   materials Material[]
   progress  LessonProgress[]
+  exams     Exam[]
 
   @@index([courseId])
 }
@@ -150,6 +219,8 @@ model Exam {
   id                String   @id @default(cuid())
   courseId          String
   course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId          String? // لو الامتحان تابع لدرس معيّن
+  lesson            Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
   title             String
   description       String?
   durationMinutes   Int      @default(30)
@@ -163,6 +234,7 @@ model Exam {
   attempts  Attempt[]
 
   @@index([courseId])
+  @@index([lessonId])
 }
 
 model Question {
@@ -205,6 +277,22 @@ model LessonProgress {
   completedAt DateTime @default(now())
 
   @@unique([userId, lessonId])
+}
+
+// سجل عمليات الإدارة: مين عمل إيه وامتى
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorName  String?
+  action     String
+  targetType String?
+  targetId   String?
+  meta       String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
 }
 
 model Setting {

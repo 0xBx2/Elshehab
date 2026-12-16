@@ -6,6 +6,9 @@ import { getCurrentUser } from '@/lib/auth';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 
+// بيتنفّذ قبل رسم الصفحة: بيقرا اختيار الثيم من الجهاز عشان مفيش وميض
+const THEME_BOOT = `(function(){try{var t=localStorage.getItem('elshehab-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();`;
+
 const bodyFont = localFont({
   variable: '--font-body',
   display: 'swap',
@@ -91,9 +94,12 @@ export default async function RootLayout({ children }) {
     <html
       lang="ar"
       dir="rtl"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${bodyFont.variable} ${displayFont.variable} ${accentFont.variable} ${monoFont.variable}`}
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <SiteHeader settings={settings} user={user} />
         <main className="site-main">{children}</main>
         <SiteFooter settings={settings} />

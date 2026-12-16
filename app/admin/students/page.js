@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
+import { getCurrentUser } from '@/lib/auth';
+import { audit } from '@/lib/audit';
 import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate } from '@/lib/actions/admin-people';
-import { GRADES, fmtDate, fmtPhone, gradeLabel, num } from '@/lib/format';
+import { GRADES, fmtDate, fmtDateTime, fmtPhone, gradeLabel, num } from '@/lib/format';
 import Flash from '@/components/Flash';
 import { Search, Trash } from '@/components/icons';
 
@@ -9,6 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminStudentsPage({ searchParams }) {
   const params = await searchParams;
   const term = String(params?.q || '').trim();
+  const viewer = await getCurrentUser();
 
   const students = await prisma.user.findMany({
     where: {
@@ -27,11 +30,26 @@ export default async function AdminStudentsPage({ searchParams }) {
     take: 200,
     include: {
       enrollments: { include: { course: { select: { id: true, title: true } } } },
+      redemptions: { orderBy: { createdAt: 'desc' }, take: 10, include: { code: { select: { code: true } } } },
+      attempts: {
+        where: { status: 'submitted' },
+        orderBy: { submittedAt: 'desc' },
+        take: 10,
+        include: { exam: { select: { id: true, title: true, passScore: true } } },
+      },
       _count: { select: { attempts: true } },
     },
   });
 
   const courses = await prisma.course.findMany({ orderBy: { title: 'asc' }, select: { id: true, title: true } });
+
+  // تسجيل إن الأدمن شاف بيانات طلاب (مين شاف إيه وامتى)
+  await audit({
+    actor: viewer,
+    action: 'admin.view_students',
+    targetType: 'student_list',
+    meta: term ? `بحث: ${term} — ${students.length} نتيجة` : `كل الطلاب — ${students.length}`,
+  });
 
   return (
     <>
@@ -67,6 +85,9 @@ export default async function AdminStudentsPage({ searchParams }) {
               >
                 <b style={{ fontSize: 14.5 }}>{student.name}</b>
                 <span className="mono small muted">{fmtPhone(student.phone)}</span>
+                {student.guardianPhone ? (
+                  <span className="small muted">ولي الأمر: <span className="mono">{fmtPhone(student.guardianPhone)}</span></span>
+                ) : null}
                 {student.grade ? <span className="chip">{gradeLabel(student.grade)}</span> : null}
                 <span className="chip chip-teal">{student.enrollments.length} كورس</span>
                 {!student.isActive ? <span className="chip chip-danger">موقوف</span> : null}
@@ -89,6 +110,14 @@ export default async function AdminStudentsPage({ searchParams }) {
                         <label className="field">
                           <span className="label">الموبايل</span>
                           <input className="input" name="phone" defaultValue={student.phone} dir="ltr" required />
+                        </label>
+                        <label className="field">
+                          <span className="label">كود ولي الأمر</span>
+                          <input className="input mono" value={student.parentCode || '—'} readOnly dir="ltr" />
+                        </label>
+                        <label className="field">
+                          <span className="label">رقم ولي الأمر</span>
+                          <input className="input" name="guardianPhone" defaultValue={student.guardianPhone || ''} dir="ltr" />
                         </label>
                         <label className="field">
                           <span className="label">البريد</span>
@@ -157,6 +186,37 @@ export default async function AdminStudentsPage({ searchParams }) {
                       ))
                     ) : (
                       <p className="small muted">مفيش كورسات مفتوحة.</p>
+                    )}
+
+                    <h3 style={{ fontSize: 14, margin: '18px 0 10px' }}>الأكواد المفعّلة</h3>
+                    {student.redemptions.length ? (
+                      student.redemptions.map((redemption) => (
+                        <div className="file-row" key={redemption.id}>
+                          <span className="meta">
+                            <b className="mono">{redemption.code.code}</b>
+                            <span>{fmtDate(redemption.createdAt)}</span>
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="small muted">مفيش أكواد اتفعّلت.</p>
+                    )}
+
+                    <h3 style={{ fontSize: 14, margin: '18px 0 10px' }}>نتايج الامتحانات</h3>
+                    {student.attempts.length ? (
+                      student.attempts.map((attempt) => (
+                        <div className="result-row" key={attempt.id}>
+                          <span className="name">
+                            <b>{attempt.exam.title}</b>
+                            <span>{fmtDateTime(attempt.submittedAt)}</span>
+                          </span>
+                          <span className={`score-pill ${attempt.score >= attempt.exam.passScore ? 'pass' : 'fail'}`}>
+                            {attempt.score}%
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="small muted">مفيش محاولات مسلّمة.</p>
                     )}
 
                     <form action={studentEnroll} style={{ marginTop: 12 }}>

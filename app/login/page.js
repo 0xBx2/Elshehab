@@ -47,6 +47,8 @@ export default async function LoginPage({ searchParams }) {
           <LoginForm next={next} />
           <div className="auth-foot">
             لسه معندكش حساب؟ <a href="/signup">اعمل حساب جديد</a>
+            <br />
+            <span className="small">ولي أمر؟ <a href="/signup/parent">اعمل حساب ولي أمر</a></span>
           </div>
         </div>
       </div>

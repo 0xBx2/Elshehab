@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Brand } from './Logo';
 import { Close, LogOut, Menu } from './icons';
+import ThemeToggle from '@/components/ThemeToggle';
 import { logoutAction } from '@/lib/actions/auth';
 
 const NAV = [
@@ -20,6 +21,7 @@ export default function SiteHeader({ settings, user }) {
   const isActive = (href) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
+  const homeHref = user?.role === 'admin' ? '/admin' : user?.role === 'parent' ? '/parent' : '/dashboard';
   const links = NAV.map((item) => (
     <a key={item.href} href={item.href} className={`nav-link${isActive(item.href) ? ' is-active' : ''}`}>
       {item.label}
@@ -36,6 +38,7 @@ export default function SiteHeader({ settings, user }) {
         </nav>
 
         <div className="head-actions">
+          <ThemeToggle />
           {user ? (
             <>
               {user.role === 'admin' && (
@@ -43,7 +46,7 @@ export default function SiteHeader({ settings, user }) {
                   لوحة التحكم
                 </a>
               )}
-              <a className="account-chip" href="/dashboard" title={user.name}>
+              <a className="account-chip" href={homeHref} title={user.name}>
                 <span className="account-initial">{user.name.trim().charAt(0)}</span>
                 <span>{user.name.split(' ')[0]}</span>
               </a>
@@ -83,7 +86,7 @@ export default function SiteHeader({ settings, user }) {
         ))}
         {user ? (
           <div className="row">
-            <a className="btn btn-ghost btn-sm" href="/dashboard" onClick={() => setOpen(false)}>
+            <a className="btn btn-ghost btn-sm" href={homeHref} onClick={() => setOpen(false)}>
               حسابي
             </a>
             {user.role === 'admin' && (

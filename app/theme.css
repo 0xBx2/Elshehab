@@ -1,49 +1,60 @@
 /* ============================================================
    ثيم المنصة — كل الألوان والقياسات هنا.
-   عشان تغيّر ألوان الموقع كله، عدّل المتغيّرات اللي تحت بس.
-   (المكوّنات كلها بتستخدم var(--اسم) ومفيش لون ثابت في أي مكان تاني)
+   الثيمين معرّفين بنفس أسماء المتغيّرات:
+     :root               → الفاتح
+     [data-theme=dark]   → الغامق (الافتراضي)
+   عشان تغيّر لون في الثيمين، عدّل المتغيّر هنا وبس.
    ============================================================ */
 
+/* ===================== الفاتح ===================== */
 :root {
-  /* ===== الأساس الغامق (الهيدر، الهيرو، الفوتر) ===== */
-  --base: #060a13;          /* كحلي قريب من الأسود */
+  color-scheme: light;
+
+  /* الأساس الغامق (الهيدر، الهيرو، الفوتر) */
+  --base: #060a13;
   --base-2: #0a1120;
   --base-3: #0f1a2e;
   --line-dark: rgba(255, 255, 255, 0.09);
 
-  /* ===== الخلفيات الفاتحة (المحتوى) ===== */
+  /* الخلفيات */
   --paper: #f5f7fb;
   --paper-2: #eaeff7;
   --card: #ffffff;
+  --field: #ffffff;
 
-  /* ===== النصوص ===== */
+  /* النصوص */
   --ink: #0b1220;
   --ink-2: #24304a;
   --muted: #5c6b85;
   --line: #dfe6f1;
   --line-strong: #c9d4e6;
 
-  /* ===== الأكسنت الأساسي: أزرق كهربي ===== */
+  /* الأكسنت الأساسي: أزرق كهربي */
   --accent: #2f6bff;
   --accent-deep: #1c4fd6;
   --accent-soft: #e7eeff;
 
-  /* ===== أكسنت ثانوي: سماوي ===== */
+  /* أكسنت ثانوي: سماوي */
   --cyan: #22d3ee;
   --cyan-soft: #def7fb;
 
-  /* ===== الذهبي: تمييز وإبراز ===== */
+  /* الذهبي: تمييز وإبراز */
   --gold: #f2c14e;
   --gold-deep: #a87b12;
   --gold-soft: #fcf3dc;
 
-  /* ===== حالات ===== */
+  /* حالات */
   --ok: #12a37a;
   --ok-soft: #e1f6ef;
+  --ok-ink: #1f5f55;
   --danger: #d64545;
   --danger-soft: #fbe9e9;
+  --danger-ink: #8d2b21;
+  --warn: #b06a00;
+  --warn-soft: #fdf1dc;
+  --warn-ink: #7a4a00;
 
-  /* ===== الشكل ===== */
+  /* الشكل */
   --radius: 18px;
   --radius-sm: 12px;
   --radius-xs: 9px;
@@ -51,11 +62,57 @@
   --shadow: 0 1px 2px rgba(11, 18, 32, 0.05), 0 18px 36px -26px rgba(11, 18, 32, 0.35);
   --shadow-lg: 0 30px 70px -40px rgba(6, 10, 19, 0.6);
 
-  /* ===== الخطوط (بتتحمّل من next/font في app/layout.js) ===== */
+  /* الخطوط */
   --font-body-stack: var(--font-body), system-ui, 'Segoe UI', sans-serif;
   --font-head-stack: var(--font-head), var(--font-body), system-ui, sans-serif;
   --font-accent-stack: var(--font-accent), Georgia, serif;
   --font-mono-stack: var(--font-mono), ui-monospace, monospace;
 
   --wrap: 1180px;
+}
+
+/* ===================== الغامق (الافتراضي) ===================== */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --base: #04070f;
+  --base-2: #080e1a;
+  --base-3: #0c1626;
+  --line-dark: rgba(255, 255, 255, 0.1);
+
+  --paper: #070c17;
+  --paper-2: #0e1728;
+  --card: #0d1727;
+  --field: #0a1322;
+
+  --ink: #eaf1ff;
+  --ink-2: #c9d6ec;
+  --muted: #93a5c2;
+  --line: #1b2840;
+  --line-strong: #2a3c58;
+
+  --accent: #4d86ff;
+  --accent-deep: #9dbdff;
+  --accent-soft: rgba(77, 134, 255, 0.16);
+
+  --cyan: #3fe0f5;
+  --cyan-soft: rgba(63, 224, 245, 0.14);
+
+  --gold: #f5c85c;
+  --gold-deep: #f0cf7a;
+  --gold-soft: rgba(245, 200, 92, 0.14);
+
+  --ok: #35d39b;
+  --ok-soft: rgba(53, 211, 155, 0.14);
+  --ok-ink: #7fe9c1;
+  --danger: #ff6b6b;
+  --danger-soft: rgba(255, 107, 107, 0.14);
+  --danger-ink: #ffb3b3;
+  --warn: #f0b64b;
+  --warn-soft: rgba(240, 182, 75, 0.14);
+  --warn-ink: #ffd699;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 36px -26px rgba(0, 0, 0, 0.8);
+  --shadow-lg: 0 30px 70px -40px rgba(0, 0, 0, 0.9);
 }

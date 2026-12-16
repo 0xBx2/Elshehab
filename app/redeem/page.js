@@ -5,7 +5,7 @@ import RedeemForm from '@/components/RedeemForm';
 import { Check, Ticket, WhatsApp } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'تفعيل كود اشتراك' };
+export const metadata = { title: 'تفعيل كود اشتراك', robots: { index: false, follow: false } };
 
 export default async function RedeemPage() {
   const user = await requireUser('/redeem');

@@ -7,7 +7,7 @@ import { ChangePasswordForm } from '@/components/auth/Forms';
 import { ArrowLeft, BookOpen, Check, Clipboard, Clock, Play, Ticket } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'حسابي' };
+export const metadata = { title: 'حسابي', robots: { index: false, follow: false } };
 
 export default async function DashboardPage() {
   const user = await requireUser('/dashboard');
@@ -161,6 +161,24 @@ export default async function DashboardPage() {
               </div>
             </div>
 
+            {user.parentCode ? (
+              <div className="panel" style={{ marginTop: 18 }}>
+                <div className="panel-head">
+                  <h2>كود ولي الأمر</h2>
+                  <span className="mono">PARENT</span>
+                </div>
+                <div className="redeem-box">
+                  <p>
+                    ابعت الكود ده لولي أمرك عشان يربط حسابه بحسابك. الكود ده + رقم موبايلك بس هما اللي
+                    بيفتحوا له متابعة مستواك.
+                  </p>
+                  <div className="alert alert-info mono center" style={{ letterSpacing: '0.2em', fontSize: 18 }}>
+                    {user.parentCode}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
             <div className="card card-pad" style={{ marginTop: 18 }}>
               <div className="mono small muted" style={{ marginBottom: 8 }}>
                 بياناتك
@@ -173,6 +191,12 @@ export default async function DashboardPage() {
                 <span>الموبايل</span>
                 <b className="mono">{fmtPhone(user.phone)}</b>
               </div>
+              {user.guardianPhone ? (
+                <div className="fact">
+                  <span>ولي الأمر</span>
+                  <b className="mono">{fmtPhone(user.guardianPhone)}</b>
+                </div>
+              ) : null}
               {user.email ? (
                 <div className="fact">
                   <span>البريد</span>

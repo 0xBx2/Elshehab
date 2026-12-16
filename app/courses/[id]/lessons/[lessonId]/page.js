@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-import { completedLessonIds, courseAccess } from '@/lib/access';
+import { completedLessonIds, lessonAccess } from '@/lib/access';
 import { fmtMinutes, isDirectVideo, num, videoEmbed } from '@/lib/format';
 import { markLessonComplete } from '@/lib/actions/progress';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
@@ -39,9 +39,43 @@ export default async function LessonPage({ params }) {
   if (!lesson || lesson.courseId !== id) notFound();
   if (!lesson.course.isPublished && !isAdmin(user)) notFound();
 
-  const access = await courseAccess(user, lesson.courseId);
-  if (!access.allowed && !lesson.isFree) {
-    redirect(`/courses/${lesson.courseId}`);
+  const access = await lessonAccess(user, lesson);
+
+  // الدرس مقفول: لو بيتباع لوحده ولسه مش متاح، بنعرضله الشراء من الرصيد
+  if (!access.allowed) {
+    if (!user) redirect(`/login?next=${encodeURIComponent(`/courses/${lesson.courseId}/lessons/${lesson.id}`)}`);
+    if (user.role !== 'student' || !lesson.price) redirect(`/courses/${lesson.courseId}`);
+
+    const { balanceOf } = await import('@/lib/actions/wallet');
+    const { BuyLessonButton } = await import('@/components/wallet/Forms');
+    const balance = await balanceOf(user.id);
+
+    return (
+      <div className="wrap lesson-shell">
+        <div className="breadcrumb small muted" style={{ marginBottom: 14 }}>
+          <a href={`/courses/${lesson.courseId}`}>{lesson.course.title}</a> / درس مقفول
+        </div>
+
+        <div className="card card-pad" style={{ maxWidth: 620, marginInline: 'auto', textAlign: 'center' }}>
+          <span className="eyebrow">درس مقفول</span>
+          <h1 style={{ fontSize: 24, marginBottom: 8 }}>{lesson.title}</h1>
+          <p className="small muted" style={{ marginBottom: 18 }}>
+            الدرس ده مش ضمن اشتراكك في الكورس، وتقدر تشتريه لوحده من رصيدك.
+          </p>
+
+          <div className="side-price" style={{ marginBottom: 16 }}>
+            {lesson.price} ج.م
+            <small>رصيدك الحالي: {balance} ج.م</small>
+          </div>
+
+          <BuyLessonButton lessonId={lesson.id} price={lesson.price} balance={balance} />
+
+          <p className="small muted" style={{ marginTop: 16 }}>
+            أو <a href="/courses" style={{ color: 'var(--accent-deep)' }}>اشترك في الكورس كامل</a>
+          </p>
+        </div>
+      </div>
+    );
   }
 
   const done = user ? await completedLessonIds(user.id, lesson.courseId) : new Set();

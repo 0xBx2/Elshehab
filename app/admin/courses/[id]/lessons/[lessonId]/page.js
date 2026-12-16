@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
-import { lessonDelete, lessonUpdate, materialCreateLink, materialDelete } from '@/lib/actions/admin-content';
+import { examCreate, lessonDelete, lessonUpdate, materialCreateLink, materialDelete } from '@/lib/actions/admin-content';
 import { fmtMinutes, fileSize, videoEmbed } from '@/lib/format';
 import Flash from '@/components/Flash';
-import { ArrowLeft, FileText, Plus, Trash, Upload, Video } from '@/components/icons';
+import { ArrowLeft, Clipboard, FileText, Plus, Trash, Upload, Video } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +16,11 @@ export default async function AdminLessonPage({ params, searchParams }) {
     include: {
       course: { select: { id: true, title: true } },
       materials: { orderBy: { sortOrder: 'asc' } },
+      exams: {
+        where: { lessonId },
+        orderBy: { createdAt: 'asc' },
+        include: { _count: { select: { questions: true, attempts: true } } },
+      },
     },
   });
 
@@ -83,9 +88,15 @@ export default async function AdminLessonPage({ params, searchParams }) {
                   <input className="input" name="sortOrder" type="number" defaultValue={lesson.sortOrder} dir="ltr" />
                 </label>
 
+                <label className="field">
+                  <span className="label">سعر الدرس من الرصيد (ج.م)</span>
+                  <input className="input" name="price" type="number" min="0" defaultValue={lesson.price || 0} dir="ltr" />
+                  <span className="hint">0 = مش متاح للشراء لوحده. الدرس المجاني بيتحدد من الشيك بوكس فوق.</span>
+                </label>
+
                 <label className="check">
                   <input type="checkbox" name="isFree" defaultChecked={lesson.isFree} />
-                  <span>درس مفتوح للجميع (معاينة)</span>
+                  <span>درس مجاني — مفتوح للجميع بدون اشتراك (معاينة)</span>
                 </label>
 
                 {lesson.videoFile ? (
@@ -102,6 +113,68 @@ export default async function AdminLessonPage({ params, searchParams }) {
                 </button>
               </div>
             </form>
+          </div>
+
+          <div className="panel" style={{ marginTop: 18 }}>
+            <div className="panel-head">
+              <h2>امتحان الدرس</h2>
+              <span className="mono">{lesson.exams.length} EXAMS</span>
+            </div>
+            <div className="panel-body">
+              {lesson.exams.length ? (
+                lesson.exams.map((exam) => (
+                  <div className="file-row" key={exam.id}>
+                    <Clipboard width={18} height={18} />
+                    <span className="meta">
+                      <b>{exam.title}</b>
+                      <span>
+                        {exam._count.questions} سؤال · {exam._count.attempts} محاولة · {exam.durationMinutes} دقيقة
+                      </span>
+                    </span>
+                    <a className="btn btn-quiet" href={`/admin/exams/${exam.id}`}>
+                      تعديل الأسئلة
+                    </a>
+                  </div>
+                ))
+              ) : (
+                <p className="small muted">مفيش امتحان على الدرس ده.</p>
+              )}
+
+              <hr className="divider" />
+
+              <form action={examCreate}>
+                <input type="hidden" name="courseId" value={lesson.courseId} />
+                <input type="hidden" name="lessonId" value={lesson.id} />
+                <div className="form-grid">
+                  <label className="field full">
+                    <span className="label">اسم الامتحان</span>
+                    <input className="input" name="title" placeholder={`امتحان: ${lesson.title}`} required />
+                  </label>
+                  <label className="field">
+                    <span className="label">المدة (دقايق)</span>
+                    <input className="input" name="durationMinutes" type="number" min="1" defaultValue="20" dir="ltr" />
+                  </label>
+                  <label className="field">
+                    <span className="label">درجة النجاح ٪</span>
+                    <input className="input" name="passScore" type="number" min="1" max="100" defaultValue="50" dir="ltr" />
+                  </label>
+                  <label className="field">
+                    <span className="label">عدد المحاولات</span>
+                    <input className="input" name="maxAttempts" type="number" min="1" defaultValue="3" dir="ltr" />
+                  </label>
+                  <label className="check" style={{ marginTop: 26 }}>
+                    <input type="checkbox" name="isPublished" defaultChecked />
+                    <span>منشور</span>
+                  </label>
+                </div>
+                <div className="form-actions">
+                  <button className="btn btn-dark btn-sm" type="submit">
+                    <Plus width={15} height={15} />
+                    إنشاء الامتحان وإضافة الأسئلة
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
 
           <div className="form-card" style={{ marginTop: 18 }}>

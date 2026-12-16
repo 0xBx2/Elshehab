@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { prisma, uploadPath } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { courseAccess } from '@/lib/access';
+import { courseAccess, hasLessonPurchase } from '@/lib/access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -102,10 +102,22 @@ export async function GET(request, { params }) {
     if (!lesson || !lesson.videoFile) return notFound();
 
     const access = await courseAccess(user, lesson.courseId);
-    if (!access.allowed && !lesson.isFree) return forbidden();
+    const purchased = access.allowed ? false : await hasLessonPurchase(user?.id, lesson.id);
+    if (!access.allowed && !lesson.isFree && !purchased) return forbidden();
 
     fileName = lesson.videoFile;
     displayName = `${lesson.title}.mp4`;
+  } else if (kind === 'topup') {
+    const request = await prisma.topupRequest.findUnique({
+      where: { id },
+      select: { screenshot: true, userId: true },
+    });
+    if (!request || !request.screenshot) return notFound();
+    if (!user) return forbidden();
+    if (user.role !== 'admin' && user.id !== request.userId) return forbidden();
+
+    fileName = request.screenshot;
+    displayName = 'إثبات التحويل';
   } else if (kind === 'material') {
     const material = await prisma.material.findUnique({
       where: { id },
