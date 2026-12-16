@@ -1,0 +1,40 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { getCurrentUser } from '@/lib/auth';
+import { courseAccess } from '@/lib/access';
+
+export const dynamic = 'force-dynamic';
+
+/** تسجيل موضع الوقوف ووقت المشاهدة — للطالب صاحب الوصول بس. */
+export async function POST(request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ ok: false }, { status: 401 });
+
+  let body = null;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
+
+  const lessonId = String(body?.lessonId || '');
+  const position = Math.max(0, Math.min(60 * 60 * 12, Number(body?.position) || 0));
+  const watched = Math.max(0, Math.min(60 * 60 * 12, Number(body?.watched) || 0));
+  if (!lessonId) return NextResponse.json({ ok: false }, { status: 400 });
+
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true, courseId: true } });
+  if (!lesson) return NextResponse.json({ ok: false }, { status: 404 });
+
+  const access = await courseAccess(user, lesson.courseId);
+  if (!access.allowed && user.role !== 'admin') {
+    return NextResponse.json({ ok: false }, { status: 403 });
+  }
+
+  await prisma.lessonView.upsert({
+    where: { userId_lessonId: { userId: user.id, lessonId } },
+    create: { userId: user.id, lessonId, opens: 0, lastPosition: position, watchSeconds: watched },
+    update: { lastPosition: position, watchSeconds: watched, lastAt: new Date() },
+  });
+
+  return NextResponse.json({ ok: true });
+}

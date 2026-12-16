@@ -2,9 +2,10 @@ import { notFound, redirect } from 'next/navigation';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { completedLessonIds, lessonAccess } from '@/lib/access';
-import { fmtMinutes, isDirectVideo, num, videoEmbed } from '@/lib/format';
+import { fmtMinutes, fmtPhone, isDirectVideo, num, videoEmbed } from '@/lib/format';
 import { markLessonComplete } from '@/lib/actions/progress';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
+import VideoWatermark from '@/components/lesson/VideoWatermark';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,6 +89,27 @@ export default async function LessonPage({ params }) {
   const embed = lesson.videoUrl ? videoEmbed(lesson.videoUrl) : '';
   const isDirect = lesson.videoUrl ? isDirectVideo(lesson.videoUrl) : false;
 
+  // فتحات الفيديو: كل فتحة بتتسجل، والحد من إعداد الحصة
+  const admin = isAdmin(user);
+  let opensBlocked = false;
+  let watermarkLabel = '';
+  if (user && user.role === 'student' && access.allowed) {
+    const view = await prisma.lessonView.findUnique({
+      where: { userId_lessonId: { userId: user.id, lessonId: lesson.id } },
+    });
+    const used = view?.opens ?? 0;
+    if (!admin && used >= lesson.maxOpens) {
+      opensBlocked = true;
+    } else if (!admin) {
+      await prisma.lessonView.upsert({
+        where: { userId_lessonId: { userId: user.id, lessonId: lesson.id } },
+        create: { userId: user.id, lessonId: lesson.id, opens: 1 },
+        update: { opens: { increment: 1 }, lastAt: new Date() },
+      });
+    }
+    watermarkLabel = `${user.name} · ${fmtPhone(user.phone)}`;
+  }
+
   return (
     <div className="wrap lesson-shell">
       <div className="lesson-top">
@@ -115,7 +137,16 @@ export default async function LessonPage({ params }) {
         </div>
       </div>
 
+      {opensBlocked ? (
+        <div className="player-blocked">
+          <b>وصلت للحد الأقصى من فتح الحصة</b>
+          <p>
+            الحصة دي بتتفتح {num(lesson.maxOpens)} مرات لكل طالب. لو محتاج تفتحها تاني كلّم الأستاذ يزوّدلك العدد.
+          </p>
+        </div>
+      ) : (
       <div className="player">
+        <VideoWatermark label={watermarkLabel} lessonId={lesson.id} enabled={Boolean(lesson.videoFile || embed)} />
         {lesson.videoFile ? (
           // الفيديو المرفوع بيتبعت من راوت محمي بيتأكد من الاشتراك
           // eslint-disable-next-line jsx-a11y/media-has-caption
@@ -139,6 +170,7 @@ export default async function LessonPage({ params }) {
           </div>
         )}
       </div>
+      )}
 
       <div className="lesson-body">
         <div>

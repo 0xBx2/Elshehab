@@ -37,11 +37,14 @@ model User {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   lastLoginAt  DateTime?
+  deviceKey    String? // الجهاز الحالي المسموح له (جهاز واحد في نفس الوقت)
+  deviceSeenAt DateTime?
 
   sessions    Session[]
   enrollments Enrollment[]
   attempts    Attempt[]
   progress    LessonProgress[]
+  lessonViews LessonView[]
   redemptions Redemption[]
   parentLinks ParentLink[] @relation("ParentSide")
   childLinks  ParentLink[] @relation("StudentSide")
@@ -110,6 +113,24 @@ model ParentLink {
   @@index([studentId])
 }
 
+// كل فتحة فيديو لطالب: عدد الفتحات + موضع الوقوف + وقت المشاهدة
+model LessonView {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  opens        Int      @default(0)
+  watchSeconds Int      @default(0)
+  lastPosition Int      @default(0) // آخر ثانية وقف عندها
+  firstAt      DateTime @default(now())
+  lastAt       DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+  @@index([userId])
+}
+
 model Session {
   id        String   @id @default(cuid())
   token     String   @unique
@@ -153,6 +174,7 @@ model Lesson {
   videoFile   String? // اسم الملف المرفوع في مجلد الرفع
   duration    Int? // بالدقايق
   isFree      Boolean  @default(false) // درس مفتوح للجميع كمعاينة
+  maxOpens    Int      @default(3) // عدد مرات فتح الفيديو لكل طالب
   price       Int      @default(0) // سعر الدرس لو بيتباع لوحده من رصيد الطالب
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
@@ -160,6 +182,7 @@ model Lesson {
   materials Material[]
   progress  LessonProgress[]
   exams     Exam[]
+  views     LessonView[]
 
   @@index([courseId])
 }
