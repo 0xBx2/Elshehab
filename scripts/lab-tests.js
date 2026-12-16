@@ -9,6 +9,7 @@ const { LAWS, LAW_GROUPS } = require('../lib/lab/laws.js');
 const { QUESTION_BANK, QUESTION_TOPICS } = require('../lib/lab/question-bank.js');
 const { DICTIONARY, DICTIONARY_GROUPS } = require('../lib/lab/dictionary.js');
 const { SUBSTANCES, PROPERTY_CATEGORIES, molarMass } = require('../lib/lab/properties.js');
+const { MOLECULES, GEOMETRIES } = require('../lib/lab/molecules.js');
 const { searchLab } = require('../lib/lab/search.js');
 
 let pass = 0, fail = 0;
@@ -221,6 +222,25 @@ check('مفيش نص فيه نقط متتالية أو مسافة مزدوجة',
 check('أي مادة من غير درجة غليان ليها سبب مكتوب', SUBSTANCES.filter((s) => s.boiling === null).every((s) => /يتحلل|بيتسامى|يتسامى/.test(s.note)), JSON.stringify(SUBSTANCES.filter((s) => s.boiling === null && !/يتحلل|بيتسامى|يتسامى/.test(s.note)).map((s) => s.id)));
 check('أكسيد الحديد III بينصهر عند 1565 ومش بيغلي', (SUBSTANCES.find((s) => s.id === 'fe2o3') || {}).melting === 1565 && (SUBSTANCES.find((s) => s.id === 'fe2o3') || {}).boiling === null);
 check('بحث المعمل بيلاقي مادة بالصيغة', searchLab('KMnO4').some((r) => r.type === 'substance'));
+
+/* ------------------------- بنية الجزيئات ------------------------- */
+
+check('بنية الجزيئات فيها 15 جزيء على الأقل', MOLECULES.length >= 15, String(MOLECULES.length));
+check('مفيش جزيء مكرر', new Set(MOLECULES.map((m) => m.id)).size === MOLECULES.length);
+check('كل جزيء ليه اسم وصيغة وشكل معروف', MOLECULES.every((m) => m.ar && m.formula && GEOMETRIES[m.geometry]));
+check('كل جزيء ليه قطبية ونوع رابطة وملاحظة', MOLECULES.every((m) => m.polarity && m.bondType && m.note));
+check('كل ذرة إحداثياتها في مربع 0..100', MOLECULES.every((m) => m.atoms.every((a) => a.x >= 0 && a.x <= 100 && a.y >= 0 && a.y <= 100)), JSON.stringify(MOLECULES.filter((m) => m.atoms.some((a) => a.x < 0 || a.x > 100 || a.y < 0 || a.y > 100)).map((m) => m.id)));
+check('كل رابطة بتشاور على ذرتين موجودتين', MOLECULES.every((m) => m.bonds.every(([a, b]) => m.atoms[a] && m.atoms[b])));
+check('ترتيب الرابطة بين 1 و3', MOLECULES.every((m) => m.bonds.every(([, , order]) => order >= 1 && order <= 3)));
+check('كل الأزواج غير الرابطة بتشاور على ذرة موجودة', MOLECULES.every((m) => m.lone.every((p) => m.atoms[p.atom])));
+check('الشكل الخطي زاويته 180', MOLECULES.filter((m) => m.geometry === 'linear').every((m) => m.angle === 180));
+check('الماء منحني وقطبي وزاويته 104.5', MOLECULES.filter((m) => m.id === 'h2o').every((m) => m.geometry === 'bent' && m.polarity === 'قطبي' && m.angle === 104.5));
+check('الميثان رباعي الأوجه وغير قطبي', MOLECULES.filter((m) => m.id === 'ch4').every((m) => m.geometry === 'tetra' && m.polarity === 'غير قطبي'));
+check('ثاني أكسيد الكربون خطي وغير قطبي رغم الروابط القطبية', MOLECULES.filter((m) => m.id === 'co2').every((m) => m.geometry === 'linear' && m.polarity === 'غير قطبي'));
+check('كل جزيء فيه ذرتين على الأقل', MOLECULES.every((m) => m.atoms.length >= 2));
+check('مفيش جزيء من غير ملاحظة فيها سبب الشكل', MOLECULES.every((m) => m.note.length > 30));
+check('بحث المعمل بيلاقي جزيء', searchLab('ميثان').some((r) => r.type === 'molecule'));
+check('بحث المعمل بيلاقي جزيء بالصيغة', searchLab('C2H4').some((r) => r.type === 'molecule'));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

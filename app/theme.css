@@ -128,3 +128,25 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 36px -26px rgba(0, 0, 0, 0.8);
   --shadow-lg: 0 30px 70px -40px rgba(0, 0, 0, 0.9);
 }
+
+/* ===================== ألوان ذرات رسومات الجزيئات ===================== */
+:root {
+  --atom-h: #e8eef8;
+  --atom-c: #3b4658;
+  --atom-n: #4a6cff;
+  --atom-o: #e2493f;
+  --atom-s: #d8a72a;
+  --atom-cl: #3f9c53;
+  --atom-na: #8d5bd8;
+  --atom-other: #7a8699;
+}
+[data-theme='dark'] {
+  --atom-h: #dfe7f5;
+  --atom-c: #6b7a90;
+  --atom-n: #6d8bff;
+  --atom-o: #f0675c;
+  --atom-s: #e8bb45;
+  --atom-cl: #4fbf6a;
+  --atom-na: #a97ce8;
+  --atom-other: #93a0b4;
+}

@@ -3423,3 +3423,23 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .prop-grid { grid-template-columns: 1fr; }
   .prop-rows { grid-template-columns: 1fr; }
 }
+
+/* بنية الجزيئات */
+.mol-layout { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.mol-stage { border: 1px solid var(--line); border-radius: 16px; padding: 12px; text-align: center; }
+.mol-svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.mol-bond { stroke: var(--line-strong); stroke-width: 2.6; stroke-linecap: round; }
+.mol-bond-ionic { stroke-dasharray: 3 3; stroke: var(--muted); }
+.mol-atom { stroke: var(--card); stroke-width: 1.2; }
+.mol-label { font-size: 7px; font-weight: 700; fill: #0b1220; font-family: var(--font-mono-stack); }
+.mol-charge { font-size: 8px; font-weight: 700; fill: var(--ink); }
+.mol-lone { fill: var(--muted); }
+.mol-stage-foot { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin-top: 6px; }
+.mol-formula { font-size: 18px; color: var(--accent); }
+.mol-info h2 { color: var(--ink); }
+.mol-rows { grid-template-columns: 1fr; }
+.mol-note { font-size: 13.5px; margin: 10px 0 0; }
+.mol-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-top: 20px; }
+@media (max-width: 860px) {
+  .mol-layout { grid-template-columns: 1fr; }
+}

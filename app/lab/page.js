@@ -25,6 +25,7 @@ const TOOLS = [
   { href: '/lab/reactions', title: 'التفاعلات الكيميائية', text: 'مكتبة تفاعلات المنهج موزونة، بالشروط والملاحظة اللي بتشوفها.', icon: FlaskMark, ready: true },
   { href: '/lab/flashcards', title: 'الكروت التعليمية', text: 'راجع الرموز والتكافؤ واختبارات الغازات والقوانين كارت ورا كارت.', icon: TubeMark, ready: true },
   { href: '/lab/dictionary', title: 'قاموس الكيمياء', text: 'كل مصطلح بالعربي والإنجليزي، بتعريف ومثال.', icon: MoleculeMark, ready: true },
+  { href: '/lab/structures', title: 'بنية الجزيئات', text: 'شكل 17 جزيء وأيون: الذرات والروابط وزواياها والقطبية، مع الأزواج غير الرابطة.', icon: MoleculeMark, ready: true },
   { href: '/lab/properties', title: 'مستكشف الخواص', text: 'خواص 56 مادة: اللون والحالة والانصهار والغليان والكثافة والذوبان، مع الكتلة المولية.', icon: BeakerMark, ready: true },
   { href: '/lab/laws', title: 'مراجعة القوانين', text: 'القوانين المهمة في المنهج في صفحة واحدة، بمعنى الرموز ومثال محلول.', icon: MoleculeMark, ready: true },
 ];
