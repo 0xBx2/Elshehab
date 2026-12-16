@@ -5,6 +5,8 @@ import { fmtDate, fmtDateTime, fmtPhone, gradeLabel, money, num } from '@/lib/fo
 import RedeemForm from '@/components/RedeemForm';
 import { ChangePasswordForm } from '@/components/auth/Forms';
 import VerifyBanner from '@/components/VerifyBanner';
+import PhoneVerifyPanel from '@/components/PhoneVerifyPanel';
+import { isWhatsAppOtpReady, whatsAppOtpStatus } from '@/lib/otp/provider';
 import { ArrowLeft, BookOpen, Check, Clipboard, Clock, Play, Ticket } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -216,6 +218,12 @@ export default async function DashboardPage() {
                 </div>
               ) : null}
             </div>
+
+            {!user.phoneVerified ? (
+              <div style={{ marginTop: 18 }}>
+                <PhoneVerifyPanel phone={user.phone} ready={isWhatsAppOtpReady()} status={whatsAppOtpStatus()} />
+              </div>
+            ) : null}
 
             <div className="panel" style={{ marginTop: 18 }}>
               <div className="panel-head">
