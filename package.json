@@ -22,7 +22,8 @@
     "test:e2e": "node scripts/e2e.js",
     "test:labels": "node scripts/label-tests.js",
     "test:lab": "node scripts/lab-tests.js",
-    "test:notify": "node scripts/notify-tests.js"
+    "test:notify": "node scripts/notify-tests.js",
+    "test:reports": "node scripts/report-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

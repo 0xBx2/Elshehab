@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { fmtDate, fmtDateTime, gradeLabel, num } from '@/lib/format';
 import { unlinkChildAction } from '@/lib/actions/parent';
 import { LinkChildForm } from '@/components/auth/ParentForms';
+import { WEEK_MS, lastActivityOf, loadStudentTimeline, summarizeWeek } from '@/lib/reports';
 import { Clipboard, Shield, Unlink } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -35,13 +36,16 @@ export default async function ParentPage() {
     },
   });
 
-  const students = links.map((link) => {
+  const since = new Date(Date.now() - WEEK_MS);
+  const students = [];
+  for (const link of links) {
     const doneByCourse = new Map();
     for (const row of link.student.progress) {
       doneByCourse.set(row.courseId, (doneByCourse.get(row.courseId) || 0) + 1);
     }
 
-    return {
+    const timeline = await loadStudentTimeline(link.student.id, since);
+    students.push({
       link,
       student: link.student,
       courses: link.student.enrollments.map((enrollment) => ({
@@ -50,8 +54,15 @@ export default async function ParentPage() {
         done: doneByCourse.get(enrollment.courseId) || 0,
       })),
       attempts: link.student.attempts,
-    };
-  });
+      activity: summarizeWeek({
+        views: timeline.views,
+        completions: timeline.completions,
+        attempts: timeline.attempts,
+        submissions: timeline.submissions,
+        lastActive: lastActivityOf(timeline),
+      }),
+    });
+  }
 
   return (
     <>
@@ -80,16 +91,26 @@ export default async function ParentPage() {
                       {fmtDate(row.link.createdAt)}
                     </span>
                   </div>
-                  <form action={unlinkChildAction}>
-                    <input type="hidden" name="studentId" value={row.student.id} />
-                    <button className="btn btn-quiet" type="submit">
-                      <Unlink width={14} height={14} />
-                      إلغاء الربط
-                    </button>
-                  </form>
+                  <div className="row" style={{ gap: 8 }}>
+                    <a className="btn btn-quiet" href="/parent/reports">تقرير الأسبوع</a>
+                    <form action={unlinkChildAction}>
+                      <input type="hidden" name="studentId" value={row.student.id} />
+                      <button className="btn btn-quiet" type="submit">
+                        <Unlink width={14} height={14} />
+                        إلغاء الربط
+                      </button>
+                    </form>
+                  </div>
                 </div>
 
                 <div className="panel-body">
+                  {row.activity.active ? null : (
+                    <p className="form-err" style={{ marginBottom: 12 }}>
+                      مفيش نشاط على حساب الطالب في آخر 7 أيام — {row.activity.lastSeen}. الأحسن تطمن عليه
+                      وتسأله لو محتاج مساعدة.
+                    </p>
+                  )}
+
                   <h3 style={{ fontSize: 14, marginBottom: 10 }}>الدروس المفتوحة</h3>
                   {row.courses.length ? (
                     row.courses.map((course) => (
