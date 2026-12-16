@@ -8,23 +8,19 @@ const SAMPLES = [
   'Fe + O2 -> Fe2O3',
   'Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O',
   'Cu + HNO3 -> Cu(NO3)2 + NO2 + H2O',
+  'MnO4- + Fe2+ + H+ -> Mn2+ + Fe3+ + H2O',
+  'CuSO4.5H2O -> CuSO4 + H2O',
 ];
 
-/** صيغة مركّب بأرقام صغيرة حقيقية (sub) زي الكتاب. */
-function Formula({ text }) {
-  const parts = String(text).match(/([A-Z][a-z]?|\(|\))(\d*)/g) || [text];
+/** صيغة مركّب بأرقام صغيرة حقيقية (sub) زي الكتاب — القطع جاية من المحلّل. */
+function Formula({ segments, text }) {
+  const parts = segments && segments.length ? segments : [{ text: text || '' }];
   return (
     <span className="formula" dir="ltr">
       {parts.map((part, index) => {
-        const match = part.match(/^([A-Z][a-z]?|\(|\))(\d*)$/);
-        if (!match) return <span key={index}>{part}</span>;
-        const [, symbol, digits] = match;
-        return (
-          <span key={index}>
-            {symbol}
-            {digits ? <sub>{digits}</sub> : null}
-          </span>
-        );
+        if (part.sub) return <sub key={index}>{part.text}</sub>;
+        if (part.sup) return <sup key={index}>{part.text}</sup>;
+        return <span key={index}>{part.text}</span>;
       })}
     </span>
   );
@@ -39,7 +35,7 @@ function EquationSide({ species, startIndex, coefficients }) {
           <span className="eq-term" key={item.formula + index}>
             {index > 0 ? ' + ' : null}
             {coefficient === 1 ? null : <span className="eq-coef">{coefficient}</span>}
-            <Formula text={item.formula} />
+            <Formula segments={item.segments} text={item.formula} />
           </span>
         );
       })}
@@ -75,7 +71,12 @@ export default function Balancer() {
             placeholder="C3H8 + O2 -> CO2 + H2O"
             spellCheck="false"
           />
-          <span className="hint">اكتب المركّبات وبينهم + والسهم -&gt; أو →. المعاملات اللي تكتبها بتتجاهل.</span>
+          <span className="hint">
+            اكتب المركّبات وبينهم + والسهم -&gt; أو →. بتفهم الحالة{' '}
+            <bdi dir="ltr">(s) (l) (g) (aq)</bdi>، والشحنة <bdi dir="ltr">Fe3+</bdi> أو{' '}
+            <bdi dir="ltr">SO4^2-</bdi>، والهيدرات <bdi dir="ltr">CuSO4.5H2O</bdi>. المعاملات اللي
+            تكتبها بتتجاهل.
+          </span>
         </label>
 
         <div className="row" style={{ marginTop: 12 }}>
@@ -99,7 +100,21 @@ export default function Balancer() {
 
       {result ? (
         result.error ? (
-          <div className="alert alert-error" style={{ marginTop: 18 }}>{result.error}</div>
+          <div className="alert alert-error balancer-error" style={{ marginTop: 18 }}>
+            <b>{result.error}</b>
+            {typeof result.errorIndex === 'number' && result.errorFormula ? (
+              <div className="formula-caret" dir="ltr">
+                <div className="mono">{result.errorFormula}</div>
+                <div className="mono caret-line">{' '.repeat(Math.max(0, result.errorIndex))}^</div>
+              </div>
+            ) : null}
+            {result.diagnosis ? <p className="small" style={{ margin: '8px 0 0' }}>{result.diagnosis}</p> : null}
+            {result.imbalance ? (
+              <p className="small" style={{ margin: '6px 0 0' }}>
+                {result.imbalance.element}: {result.imbalance.left} في المتفاعلات، {result.imbalance.right} في النواتج.
+              </p>
+            ) : null}
+          </div>
         ) : (
           <div className="balancer-result" style={{ marginTop: 18 }}>
             <div className="balancer-eq" dir="ltr" title={result.balanced}>
@@ -137,6 +152,7 @@ export default function Balancer() {
 
             <p className="small muted" style={{ marginTop: 10 }}>
               كل عنصر متساوي على الطرفين — دي معادلة موزونة.
+              {result.hasCharge ? ' والشحنة الكلية متساوية كمان.' : ''}
             </p>
           </div>
         )

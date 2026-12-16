@@ -2964,5 +2964,18 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .eq-term { display: inline; }
 .eq-coef { font-weight: 700; }
 .formula sub { font-size: 0.7em; line-height: 0; position: relative; bottom: -0.22em; }
+.formula sup { font-size: 0.68em; line-height: 0; position: relative; top: -0.45em; }
 .eq-arrow { color: var(--gold); font-weight: 700; font-size: 1.08em; padding-inline: 6px; }
 .pt-use b { font-size: 13.5px; }
+
+/* رسالة غلط الموازنة: السطر والعلامة تحت الحرف الغلط */
+.balancer-error .formula-caret {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.5;
+}
+.balancer-error .formula-caret .caret-line { color: var(--gold); }
