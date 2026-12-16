@@ -141,7 +141,7 @@ export default async function ParentPage() {
             <div className="panel">
               <div className="panel-head">
                 <h2>ربط طالب تاني</h2>
-                <span className="mono">LINK</span>
+                <span className="mono">ربط</span>
               </div>
               <div className="panel-body">
                 <LinkChildForm />

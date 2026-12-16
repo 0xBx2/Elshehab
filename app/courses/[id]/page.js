@@ -136,7 +136,7 @@ export default async function CoursePage({ params }) {
 
           <div className="spread" style={{ marginBottom: 12 }}>
             <h2 style={{ fontSize: 18 }}>حصص الدرس</h2>
-            {showsCounts ? <span className="small muted mono">{num(course.lessons.length)} LESSONS</span> : null}
+            {showsCounts ? <span className="small muted mono">{num(course.lessons.length)} حصة</span> : null}
           </div>
 
           {course.lessons.length ? (

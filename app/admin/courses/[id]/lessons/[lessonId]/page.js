@@ -229,7 +229,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
           <div className="panel">
             <div className="panel-head">
               <h2>مذكرات الحصة</h2>
-              <span className="mono">{lesson.materials.length} FILES</span>
+              <span className="mono">{lesson.materials.length} مذكرة</span>
             </div>
             <div className="panel-body">
               {lesson.materials.length ? (

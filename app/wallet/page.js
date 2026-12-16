@@ -38,7 +38,7 @@ export default async function WalletPage() {
             <div className="panel">
               <div className="panel-head">
                 <h2>حركات الرصيد</h2>
-                <span className="mono">{num(entries.length)} ENTRIES</span>
+                <span className="mono">{num(entries.length)} حركة</span>
               </div>
               <div className="panel-body">
                 {entries.length ? (
@@ -88,7 +88,7 @@ export default async function WalletPage() {
             <div className="panel">
               <div className="panel-head">
                 <h2>اشحن رصيدك</h2>
-                <span className="mono">TOP-UP</span>
+                <span className="mono">شحن رصيد</span>
               </div>
               <div className="panel-body">
                 <p className="small muted" style={{ marginBottom: 14, lineHeight: 1.9 }}>

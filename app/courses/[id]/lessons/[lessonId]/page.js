@@ -214,7 +214,7 @@ export default async function LessonPage({ params }) {
           <div className="panel">
             <div className="panel-head">
               <h2>مذكرات الحصة</h2>
-              <span className="mono">{num(lesson.materials.length)} FILES</span>
+              <span className="mono">{num(lesson.materials.length)} مذكرة</span>
             </div>
             <div className="panel-body">
               {lesson.materials.length ? (

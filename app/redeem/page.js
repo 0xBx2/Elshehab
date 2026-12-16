@@ -21,7 +21,7 @@ export default async function RedeemPage() {
         <div className="panel">
           <div className="panel-head">
             <h2>تفعيل كود اشتراك</h2>
-            <span className="mono">REDEEM</span>
+            <span className="mono">تفعيل</span>
           </div>
           <div className="panel-body">
             <p className="small muted" style={{ marginBottom: 18 }}>

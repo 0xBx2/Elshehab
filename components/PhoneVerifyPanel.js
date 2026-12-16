@@ -12,7 +12,7 @@ export default function PhoneVerifyPanel({ phone, ready, status }) {
     <div className="panel">
       <div className="panel-head">
         <h2>تأكيد رقم الموبايل</h2>
-        <span className="mono">OTP</span>
+        <span className="mono">تحقق</span>
       </div>
       <div className="panel-body">
         {confirmState?.ok ? (

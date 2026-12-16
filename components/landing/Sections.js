@@ -43,7 +43,7 @@ export function HowItWorks({ settings, waLink }) {
 
         <div className="steps">
           <div className="step">
-            <div className="step-n">STEP 01</div>
+            <div className="step-n">الخطوة 1</div>
             <h3>حوّل قيمة الدرس</h3>
             <p>فودافون كاش أو إنستاباي على رقم الأستاذ، واحتفظ بصورة التحويل.</p>
             <div className="pay-chips">
@@ -73,7 +73,7 @@ export function HowItWorks({ settings, waLink }) {
           </div>
 
           <div className="step">
-            <div className="step-n">STEP 02</div>
+            <div className="step-n">الخطوة 2</div>
             <h3>ابعت الإيصال على واتساب</h3>
             <p>ابعت صورة التحويل واسم الدرس، والأستاذ بيبعتلك كود اشتراك خاص بيك.</p>
             {waLink ? (
@@ -85,7 +85,7 @@ export function HowItWorks({ settings, waLink }) {
           </div>
 
           <div className="step">
-            <div className="step-n">STEP 03</div>
+            <div className="step-n">الخطوة 3</div>
             <h3>فعّل الكود وابدأ</h3>
             <p>افتح صفحة تفعيل الكود، اكتبه، والدرس بيتفتح في حسابك بكل حصصه وامتحاناته.</p>
             <a className="btn btn-dark btn-sm" href="/redeem" style={{ marginTop: 16 }}>

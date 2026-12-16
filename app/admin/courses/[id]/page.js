@@ -73,7 +73,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
             <div className="panel-head">
               <h2>الحصص</h2>
               <span className="mono">
-                {num(course.lessons.length)} LESSONS · {fmtMinutes(totalMinutes) || '—'}
+                {num(course.lessons.length)} حصة · {fmtMinutes(totalMinutes) || '—'}
               </span>
             </div>
 
@@ -196,7 +196,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
           <div className="panel" style={{ marginTop: 22 }}>
             <div className="panel-head">
               <h2>مذكرات الدرس (عامة)</h2>
-              <span className="mono">{num(course.materials.length)} FILES</span>
+              <span className="mono">{num(course.materials.length)} مذكرة</span>
             </div>
             <div className="panel-body">
               {course.materials.length ? (

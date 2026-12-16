@@ -166,7 +166,7 @@ export default async function DashboardPage() {
             <div className="panel">
               <div className="panel-head">
                 <h2>تفعيل كود</h2>
-                <span className="mono">CODE</span>
+                <span className="mono">كود</span>
               </div>
               <div className="redeem-box">
                 <p>عندك كود اشتراك؟ اكتبه هنا والدرس بيفتح على طول.</p>
@@ -178,7 +178,7 @@ export default async function DashboardPage() {
               <div className="panel" style={{ marginTop: 18 }}>
                 <div className="panel-head">
                   <h2>كود ولي الأمر</h2>
-                  <span className="mono">PARENT</span>
+                  <span className="mono">ولي الأمر</span>
                 </div>
                 <div className="redeem-box">
                   <p>
