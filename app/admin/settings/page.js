@@ -2,12 +2,15 @@ import { getSettings } from '@/lib/settings';
 import { settingsSave } from '@/lib/actions/admin-people';
 import Flash from '@/components/Flash';
 import { Save } from '@/components/icons';
+import { isMailConfigured, mailConfig } from '@/lib/mailer';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSettingsPage({ searchParams }) {
   const params = await searchParams;
   const settings = await getSettings();
+  const mailReady = isMailConfigured();
+  const mail = mailConfig();
 
   return (
     <>
@@ -118,6 +121,26 @@ export default async function AdminSettingsPage({ searchParams }) {
                   <input className="input" name="telegram" defaultValue={settings.telegram} dir="ltr" />
                 </label>
               </div>
+            </div>
+
+            <div className="form-card" style={{ marginTop: 18 }}>
+              <h2>البريد الإلكتروني</h2>
+              <p>تأكيد البريد واستعادة كلمة السر بيبعتوا من SMTP اللي في متغيّرات البيئة.</p>
+
+              <div className={`alert ${mailReady ? 'alert-ok' : 'alert-error'}`} style={{ marginBottom: 16 }}>
+                {mailReady
+                  ? `الإرسال متظبط: ${mail.fromEmail} عبر ${mail.host}:${mail.port}`
+                  : 'الإرسال مش متظبط. ضيف SMTP_HOST و SMTP_PORT و SMTP_USER و SMTP_PASS و MAIL_FROM في متغيّرات البيئة، وبعدها أعد تشغيل السيرفر.'}
+              </div>
+
+              <label className="check">
+                <input type="checkbox" name="requireEmailVerification" value="1" defaultChecked={settings.requireEmailVerification === '1'} />
+                <span>
+                  إلزام تأكيد البريد قبل تفعيل الأكواد والشراء والامتحانات
+                  <br />
+                  <span className="small muted">سيبها مقفولة لحد ما يبقى الإرسال شغال، وإلا الطلاب هيتقفلوا.</span>
+                </span>
+              </label>
             </div>
 
             <div className="form-card" style={{ marginTop: 18 }}>

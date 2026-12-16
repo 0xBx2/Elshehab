@@ -16,7 +16,10 @@
     "make-admin": "node prisma/make-admin.js",
     "test": "node scripts/smoke-test.js",
     "postinstall": "prisma generate",
-    "e2e": "node scripts/e2e.js"
+    "e2e": "node scripts/e2e.js",
+    "test:money": "node scripts/money-tests.js",
+    "test:email": "node scripts/email-tests.js",
+    "test:e2e": "node scripts/e2e.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -29,6 +32,7 @@
     "bcryptjs": "^2.4.3",
     "busboy": "^1.6.0",
     "next": "^15.1.6",
+    "nodemailer": "^10.6.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

@@ -4,6 +4,7 @@ import { activeEnrollments } from '@/lib/access';
 import { fmtDate, fmtDateTime, fmtPhone, gradeLabel, money, num } from '@/lib/format';
 import RedeemForm from '@/components/RedeemForm';
 import { ChangePasswordForm } from '@/components/auth/Forms';
+import VerifyBanner from '@/components/VerifyBanner';
 import { ArrowLeft, BookOpen, Check, Clipboard, Clock, Play, Ticket } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -63,6 +64,9 @@ export default async function DashboardPage() {
       </div>
 
       <section className="section-tight">
+        <div className="wrap">
+          {user.email && !user.emailVerified ? <VerifyBanner email={user.email} /> : null}
+        </div>
         <div className="wrap dash-grid">
           <div>
             <div className="panel">
