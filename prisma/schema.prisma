@@ -33,6 +33,7 @@ model User {
   resetTokenHash   String?
   resetExpires     DateTime?
   role         String   @default("student") // student | parent | admin
+  submissions  Submission[]
   grade        String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -161,6 +162,7 @@ model Course {
   lessons     Lesson[]
   materials   Material[]
   exams       Exam[]
+  assignments Assignment[]
   enrollments Enrollment[]
   codes       Code[]
   redemptions Redemption[]
@@ -185,6 +187,7 @@ model Lesson {
   progress  LessonProgress[]
   exams     Exam[]
   views     LessonView[]
+  assignments Assignment[]
 
   @@index([courseId])
 }
@@ -345,4 +348,41 @@ model AuditLog {
 model Setting {
   key   String @id
   value String
+}
+
+model Assignment {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  dueAt       DateTime?
+  maxScore    Int      @default(10)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  submissions Submission[]
+
+  @@index([courseId])
+  @@index([lessonId])
+}
+
+model Submission {
+  id           String   @id @default(cuid())
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text         String
+  imageUrl     String?
+  submittedAt  DateTime @default(now())
+  score        Int?
+  feedback     String?
+  gradedAt     DateTime?
+  gradedById   String?
+
+  @@unique([assignmentId, userId])
+  @@index([userId])
 }

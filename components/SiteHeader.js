@@ -49,6 +49,11 @@ export default function SiteHeader({ settings, user }) {
                   لوحة التحكم
                 </a>
               )}
+              {user.role === 'student' ? (
+                <a className="btn btn-ghost btn-sm" href="/homework">
+                  واجباتي
+                </a>
+              ) : null}
               <a className="account-chip" href={homeHref} title={user.name}>
                 <span className="account-initial">{user.name.trim().charAt(0)}</span>
                 <span className="account-name">{user.name.split(' ')[0]}</span>
@@ -92,6 +97,11 @@ export default function SiteHeader({ settings, user }) {
             <a className="btn btn-ghost btn-sm" href={homeHref} onClick={() => setOpen(false)}>
               حسابي
             </a>
+            {user.role === 'student' ? (
+              <a className="btn btn-ghost btn-sm" href="/homework" onClick={() => setOpen(false)}>
+                واجباتي
+              </a>
+            ) : null}
             {user.role === 'admin' && (
               <a className="btn btn-ghost btn-sm" href="/admin" onClick={() => setOpen(false)}>
                 لوحة التحكم
