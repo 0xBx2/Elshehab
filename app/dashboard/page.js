@@ -1,4 +1,5 @@
 import { requireUser } from '@/lib/auth';
+import { ensureExpiryReminders } from '@/lib/reminders';
 import { EmptyCoursesArt } from '@/components/chem/Illustrations';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
@@ -17,6 +18,7 @@ export const metadata = { title: 'حسابي', robots: { index: false, follow: f
 
 export default async function DashboardPage() {
   const user = await requireUser('/dashboard');
+  await ensureExpiryReminders(user.id);
 
   const allEnrollments = await activeEnrollments(user.id);
   // الطالب بيشوف دروس صفه بس — حتى لو اتسجل في غيرها بالغلط

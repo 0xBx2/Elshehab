@@ -28,7 +28,8 @@
     "backup:verify": "node scripts/backup.js verify",
     "backup:restore": "node scripts/backup.js restore",
     "backup:compare": "node scripts/backup.js compare",
-    "test:backup": "node scripts/backup-tests.js"
+    "test:backup": "node scripts/backup-tests.js",
+    "test:reminders": "node scripts/reminder-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

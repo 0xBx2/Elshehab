@@ -22,11 +22,26 @@ npm run test:backup                 # دورة كاملة على نسخة منف
 2. قبل المسح بيعمل نسخة أمان `pre-restore-<وقت>.json.gz` في `backups/`.
 3. بعد الاسترجاع بيقارن أعداد كل جدول بالملف، ولو فيه فرق بيقول الجدول ورقمين.
 
-## نسخة تلقائية (cron)
+## نسخة تلقائية على Pterodactyl (كل يوم 3:15 صباحًا)
 
-```cron
-15 3 * * * cd /path/to/elshehab && /usr/bin/node scripts/backup.js export --keep 14 >> backups/cron.log 2>&1
+الأسهل من غير ما تدخل على السيرفر: من لوحة Pterodactyl، تبويب **Schedules** في السيرفر،
+اعمل جدول جديد باسم `backup`، Cron `15 3 * * *`، وضيف Task نوعه **Command** بالظبط كده:
+
 ```
+cd /home/container && node scripts/backup.js export --out /home/container/backups --keep 14
+```
+
+ولو بتفضّل crontab جوه الكونتينر، السطر الجاهز:
+
+```
+15 3 * * * cd /home/container && node scripts/backup.js export --out /home/container/backups --keep 14 >> /home/container/backups/cron.log 2>&1
+```
+
+النسخ بتتحفظ في `/home/container/backups` — ومجلد `backups/` متجاهَل في git، فمش هيتعمله كوميت.
+
+**مهم:** النسخ دي جوه نفس السيرفر. لو السيرفر اتمسح أو المساحة اتلغت، النسخ بتتمسح معاه.
+لأي حاجة مش قادر تخسرها، نزّل النسخة على جهازك أو على مساحة تانية برّه السيرفر (مثلاً من
+مدير الملفات في اللوحة: تنزيل آخر ملف من `backups/` كل أسبوع).
 
 ## تحذير مهم عن قاعدة البيانات
 

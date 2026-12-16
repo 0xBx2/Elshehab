@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { NOTIFICATION_TYPES, unreadCount } from '@/lib/notify';
-import { markNotificationsRead } from '@/lib/actions/notifications';
+import { markNotificationsRead, saveNotificationPrefs } from '@/lib/actions/notifications';
 
 export const metadata = { title: 'الإشعارات — أكاديمية الشهاب' };
 
@@ -13,10 +13,12 @@ export default async function NotificationsPage({ searchParams }) {
   const user = await requireUser('/notifications');
   const params = await searchParams;
 
-  const [items, unread] = await Promise.all([
+  const [items, unread, pref] = await Promise.all([
     prisma.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' }, take: 60 }),
     unreadCount(user.id),
+    prisma.notificationPref.findUnique({ where: { userId: user.id }, select: { muted: true } }),
   ]);
+  const muted = new Set(String(pref?.muted || '').split(',').map((part) => part.trim()).filter(Boolean));
 
   return (
     <div className="wrap section-tight" style={{ paddingTop: 24, paddingBottom: 48 }}>
@@ -33,6 +35,20 @@ export default async function NotificationsPage({ searchParams }) {
       </div>
 
       {params?.ok ? <p className="form-ok">{params.ok}</p> : null}
+
+      <details className="notif-prefs">
+        <summary>تفضيلات الإشعارات</summary>
+        <form action={saveNotificationPrefs} className="notif-prefs-body">
+          <p className="small muted">علّم على أي نوع مش عايز يوصلك — الباقي هيوصلك عادي.</p>
+          {Object.entries(NOTIFICATION_TYPES).map(([type, label]) => (
+            <label className="check" key={type}>
+              <input type="checkbox" name="muted" value={type} defaultChecked={muted.has(type)} />
+              <span>{label}</span>
+            </label>
+          ))}
+          <button className="btn btn-sm" type="submit">حفظ التفضيلات</button>
+        </form>
+      </details>
 
       {!items.length ? (
         <div className="empty-state">
