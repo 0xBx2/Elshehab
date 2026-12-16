@@ -6,6 +6,7 @@ const { ELEMENTS } = require('../lib/lab/elements.js');
 const { REACTIONS, REACTION_TYPES } = require('../lib/lab/reactions.js');
 const { FLASHCARDS, CARD_TOPICS } = require('../lib/lab/flashcards.js');
 const { LAWS, LAW_GROUPS } = require('../lib/lab/laws.js');
+const { QUESTION_BANK, QUESTION_TOPICS } = require('../lib/lab/question-bank.js');
 
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };
@@ -168,6 +169,18 @@ check('كل قانون ليه صيغة ورموز واستخدام ومثال', 
 check('مفيش قانون مكرر', new Set(LAWS.map((law) => law.id)).size === LAWS.length);
 check('كل قانون تابع لمجموعة معروفة', LAWS.every((law) => LAW_GROUPS[law.group]));
 check('كل المجموعات فيها قوانين', Object.keys(LAW_GROUPS).every((key) => LAWS.some((law) => law.group === key)));
+
+/* ------------------------- بنك الأسئلة ------------------------- */
+
+check('بنك الأسئلة فيه 30 سؤال على الأقل', QUESTION_BANK.length >= 30, String(QUESTION_BANK.length));
+check('كل سؤال ٤ اختيارات', QUESTION_BANK.every((q) => q.options.length === 4));
+check('مفيش اختيار مكرر في نفس السؤال', QUESTION_BANK.every((q) => new Set(q.options).size === 4));
+check('الإجابة الصحيحة في المدى', QUESTION_BANK.every((q) => q.correctIndex >= 0 && q.correctIndex <= 3));
+check('كل سؤال ليه شرح', QUESTION_BANK.every((q) => q.explanation && q.explanation.length > 5));
+check('مفيش سؤال مكرر', new Set(QUESTION_BANK.map((q) => q.text)).size === QUESTION_BANK.length);
+check('كل سؤال تابع لموضوع معروف', QUESTION_BANK.every((q) => QUESTION_TOPICS[q.topic]));
+check('كل موضوع فيه سؤال', Object.keys(QUESTION_TOPICS).every((key) => QUESTION_BANK.some((q) => q.topic === key)));
+check('كل سؤال ليه درجة وصف دراسي', QUESTION_BANK.every((q) => q.points > 0 && ['1', '2', '3'].includes(q.grade)));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

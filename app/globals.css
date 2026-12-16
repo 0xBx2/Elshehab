@@ -3350,3 +3350,26 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .lab-search { flex-direction: column; }
   .search-list { grid-template-columns: 1fr; }
 }
+
+/* بنك الأسئلة */
+.bank-list { display: flex; flex-direction: column; gap: 10px; }
+.bank-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.bank-card:hover { border-color: var(--accent, #2f6bff); }
+.bank-body { display: flex; flex-direction: column; gap: 6px; }
+.bank-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bank-opts span {
+  font-size: 12.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.bank-opts span.is-correct { border-color: #147d64; color: #147d64; font-weight: 600; }

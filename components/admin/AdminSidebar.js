@@ -16,6 +16,7 @@ const GROUPS = [
     items: [
       { href: '/admin/courses', label: TERMS.course.theMany, icon: FlaskMark },
       { href: '/admin/exams', label: 'الامتحانات', icon: TubeMark },
+      { href: '/admin/question-bank', label: 'بنك الأسئلة', icon: Clipboard },
     ],
   },
   {
