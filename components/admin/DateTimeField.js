@@ -30,7 +30,12 @@ export default function DateTimeField({ name, label = 'آخر ميعاد', requi
     <div className="dt-field">
       <span className="dt-label">{label}</span>
       <label className="dt-toggle">
-        <input type="checkbox" checked={on} onChange={(event) => setOn(event.target.checked)} />
+        <input
+          type="checkbox"
+          className="dt-toggle-input"
+          checked={on}
+          onChange={(event) => setOn(event.target.checked)}
+        />{' '}
         في ميعاد تسليم
       </label>
 
