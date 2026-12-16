@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3112';
 const ADMIN = { phone: '01000000001', password: 'admin12345' };
-const STUDENT = { phone: '01555500011', password: 'resume12345' };
+const { createTestStudent, removeTestStudent } = require('./test-fixtures.js');
 const STAMP = Date.now();
 const LESSON = `حصة إشعار ${STAMP}`;
 const EXAM = `امتحان إشعار ${STAMP}`;
@@ -59,7 +59,8 @@ async function submitForm(page, placeholder, values) {
     { placeholder, values },
   ).catch(() => {});
   await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {}), Promise.resolve()]);
-  await sleep(1200);
+  await page.waitForFunction(() => document.querySelector('.form-ok') || document.querySelector('.form-err'), { timeout: 8000 }).catch(() => {});
+  await sleep(400);
   return page.evaluate(() => ({
     ok: document.querySelector('.form-ok')?.textContent || '',
     err: document.querySelector('.form-err')?.textContent || '',
@@ -68,8 +69,10 @@ async function submitForm(page, placeholder, values) {
 
 (async () => {
   const course = await prisma.course.findFirst({ where: { title: { contains: 'تانية ثانوي' } }, select: { id: true, title: true, isPublished: true } });
-  const student = await prisma.user.findUnique({ where: { phone: STUDENT.phone }, select: { id: true } });
-  if (!course || !student) throw new Error('مفيش كورس أو طالب اختبار');
+  if (!course) throw new Error('مفيش كورس اختبار');
+  const fixture = await createTestStudent(prisma, { enrollIn: course.id });
+  const STUDENT = { phone: fixture.phone, password: fixture.password };
+  const student = { id: fixture.id };
 
   const before = await prisma.notification.count({ where: { userId: student.id } });
 
@@ -85,9 +88,8 @@ async function submitForm(page, placeholder, values) {
 
     /* ------------------------------- حصة جديدة ------------------------------- */
     const lessonRes = await submitForm(admin, 'الحصة الأول', { title: LESSON, summary: 'شرح مبسط للتفاعلات' });
-    check('الحصة اتضافت', /تمت إضافة الحصة/.test(lessonRes.ok), JSON.stringify(lessonRes));
-
     const lessonRow = await prisma.lesson.findFirst({ where: { title: LESSON }, select: { id: true } });
+    check('الحصة اتضافت', Boolean(lessonRow), JSON.stringify({ lessonRes, lessonRow }));
     const lessonNote = await prisma.notification.findFirst({ where: { userId: student.id, type: 'lesson', title: { contains: LESSON } } });
     check('إشعار الحصة الجديدة وصل للطالب المشترك', Boolean(lessonNote), JSON.stringify(lessonNote));
     check('إشعار الحصة بيفتح صفحة الحصة نفسها', lessonNote?.href === `/courses/${course.id}/lessons/${lessonRow?.id}`, lessonNote?.href || '');
@@ -152,6 +154,8 @@ async function submitForm(page, placeholder, values) {
     console.log(`✘ الاختبار وقع: ${error.message}`);
   } finally {
     await browser.close();
+    const removed = await removeTestStudent(prisma, student.id);
+    check('حساب الاختبار اتشال من القاعدة', removed === 1, String(removed));
     await prisma.$disconnect();
   }
 

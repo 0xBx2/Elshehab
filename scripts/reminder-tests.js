@@ -6,7 +6,10 @@ const s = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass++; console.log('✔ ' + n); } else { fail++; console.log('✘ ' + n + ' ' + extra); } };
 (async () => {
-  const student = await prisma.user.findUnique({ where: { phone: '01555500011' }, select: { id: true } });
+  const { createTestStudent, removeTestStudent } = require('./test-fixtures.js');
+  const course = await prisma.course.findFirst({ select: { id: true } });
+  const fixture = await createTestStudent(prisma, { enrollIn: course.id });
+  const student = { id: fixture.id };
   const enrollment = await prisma.enrollment.findFirst({ where: { userId: student.id }, select: { id: true, expiresAt: true, courseId: true } });
   const beforeNotes = await prisma.notification.count({ where: { userId: student.id, type: 'subscription' } });
   // اشتراك بينتهي بعد يومين
@@ -17,7 +20,7 @@ const check = (n, ok, extra = '') => { if (ok) { pass++; console.log('✔ ' + n)
     const c = await b.createBrowserContext(); const pg = await c.newPage();
     await pg.setViewport({ width: 1280, height: 950 });
     await pg.goto(B + '/login', { waitUntil: 'networkidle2' }); await s(900);
-    await pg.type('input[name="identifier"]', '01555500011'); await pg.type('input[name="password"]', 'resume12345');
+    await pg.type('input[name="identifier"]', fixture.phone); await pg.type('input[name="password"]', fixture.password);
     await Promise.all([pg.waitForNavigation({ waitUntil: 'networkidle2' }), pg.click('button[type=submit]')]); await s(700);
     await pg.goto(B + '/dashboard', { waitUntil: 'networkidle2' }); await s(1200);
     const afterFirst = await prisma.notification.findMany({ where: { userId: student.id, type: 'subscription' }, select: { title: true, body: true, dedupeKey: true } });
@@ -55,6 +58,8 @@ const check = (n, ok, extra = '') => { if (ok) { pass++; console.log('✔ ' + n)
     const now = await prisma.notification.count({ where: { userId: student.id, type: 'subscription' } });
     check('التنضيف رجّع الحالة زي الأول', now === 0 && (await prisma.notificationPref.count({ where: { userId: student.id } })) === 0, String(now));
     console.log('beforeNotes was', beforeNotes);
+    const removed = await removeTestStudent(prisma, student.id);
+    check('حساب الاختبار اتشال من القاعدة', removed === 1, String(removed));
   }
   console.log(`\n${pass} ناجح / ${fail} فاشل`);
   await prisma.$disconnect();

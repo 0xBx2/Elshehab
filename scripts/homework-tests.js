@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3112';
 const ADMIN = { phone: '01000000001', password: 'admin12345' };
-const STUDENT = { phone: '01555500011', password: 'resume12345' };
+const { createTestStudent, removeTestStudent } = require('./test-fixtures.js');
 const TITLE = `واجب اختبار ${Date.now()}`;
 
 let pass = 0;
@@ -44,13 +44,18 @@ async function login(browser, who) {
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   });
 
+  let fixture = null;
   try {
+    const course = await prisma.course.findFirst({ orderBy: { sortOrder: 'asc' }, select: { id: true } });
+    fixture = await createTestStudent(prisma, { enrollIn: course.id });
+    const STUDENT = { phone: fixture.phone, password: fixture.password };
+
     const admin = await login(browser, ADMIN);
     await admin.goto(`${BASE}/admin/homework`, { waitUntil: 'networkidle2' });
     await new Promise((resolve) => setTimeout(resolve, 600));
 
     const before = await admin.evaluate(() => document.querySelectorAll('.hw-admin').length);
-    await admin.select('select[name="courseId"]', await admin.$eval('select[name="courseId"] option:not([disabled])', (el) => el.value));
+    await admin.select('select[name="courseId"]', course.id);
     await admin.type('input[name="title"]', TITLE);
     await admin.type('textarea[name="description"]', 'اشرح الفرق بين الرابطة الأيونية والتساهمية بمثالين.');
     await admin.click('.hw-create button[type=submit]');
@@ -145,6 +150,12 @@ async function login(browser, who) {
     console.error('FAILED', error);
     fail += 1;
   } finally {
+    if (fixture) {
+      await prisma.notification.deleteMany({ where: { userId: fixture.id } });
+      await prisma.submission.deleteMany({ where: { userId: fixture.id } });
+      const removed = await removeTestStudent(prisma, fixture.id);
+      check('حساب الاختبار اتشال من القاعدة', removed === 1, String(removed));
+    }
     await browser.close();
     await prisma.$disconnect();
     console.log(`\n${pass} ناجح / ${fail} فاشل`);
