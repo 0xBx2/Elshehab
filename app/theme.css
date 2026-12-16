@@ -150,3 +150,19 @@
   --atom-na: #a97ce8;
   --atom-other: #93a0b4;
 }
+
+/* ===================== زجاجيات ورسومات المعمل ===================== */
+:root {
+  --glass-tint: rgba(47, 107, 255, 0.06);
+  --metal: #7b8aa3;
+  --metal-ink: #1b2436;
+  --gas-fill: rgba(200, 214, 236, 0.45);
+  --paper-fill: #e7ecf5;
+}
+[data-theme='dark'] {
+  --glass-tint: rgba(120, 170, 255, 0.08);
+  --metal: #8fa1bd;
+  --metal-ink: #0b1220;
+  --gas-fill: rgba(210, 224, 245, 0.4);
+  --paper-fill: #22314a;
+}

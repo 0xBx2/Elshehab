@@ -3450,7 +3450,16 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .dg-svg { width: 100%; height: auto; display: block; }
 .dg-part { opacity: 0.42; transition: opacity 0.18s ease; }
 .dg-part.is-on { opacity: 1; }
-.dg-glass { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+.dg-glass { fill: var(--glass-tint); stroke: var(--line-strong); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.dg-line { fill: none; stroke: var(--line-strong); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dg-metal { fill: var(--metal); }
+.dg-metal-line { stroke: var(--metal); fill: none; stroke-linecap: round; }
+.dg-water { fill: var(--cyan); opacity: 0.3; }
+.dg-gas { fill: var(--gas-fill); }
+.dg-paper { fill: var(--paper-fill); stroke: var(--metal); stroke-width: 1.2; }
+.dg-dot { fill: var(--accent); }
+.dg-arrow { stroke: var(--metal); stroke-width: 1.4; fill: none; }
+.dg-flame { fill: var(--gold); opacity: 0.9; }
 .dg-liquid { fill: var(--cyan); opacity: 0.55; }
 .dg-liquid-2 { fill: var(--accent); opacity: 0.5; }
 .dg-thermo { stroke: var(--ink); stroke-width: 2; }
