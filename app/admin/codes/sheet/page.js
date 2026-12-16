@@ -41,6 +41,15 @@ export default async function CodeSheetPage({ searchParams }) {
 
   const pages = paginate(codes);
   const first = codes[0];
+  // عنوان الموقع الحقيقي للطباعة (من BASE_URL، وإلا من الإعدادات)
+  let siteHost = '';
+  try {
+    siteHost = new URL(process.env.BASE_URL || '').host;
+  } catch {
+    siteHost = '';
+  }
+  // لو العنوان محلي أو مش متظبط، منكتبش عنوان وهمي على ورقة مطبوعة
+  if (!siteHost || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(siteHost)) siteHost = settings.siteName;
 
   return (
     <>
@@ -102,9 +111,9 @@ export default async function CodeSheetPage({ searchParams }) {
             </div>
 
             <footer className="sheet-foot">
-              <span>فعّل الكود من الموقع: /redeem</span>
+              <span>لتفعيل الكود: ادخل الموقع ← حسابي ← «تفعيل كود»</span>
               <span className="sheet-dots" aria-hidden="true" />
-              <span>{settings.siteName}</span>
+              <span dir="ltr" className="sheet-url">{siteHost}</span>
             </footer>
           </div>
         ))}
