@@ -22,7 +22,7 @@ const TOOLS = [
     icon: BeakerMark,
     ready: true,
   },
-  { href: '/lab/reactions', title: 'التفاعلات الكيميائية', text: 'اختار مواد وتشوف الناتج والملاحظة والشروط.', icon: FlaskMark, ready: false },
+  { href: '/lab/reactions', title: 'التفاعلات الكيميائية', text: 'مكتبة تفاعلات المنهج موزونة، بالشروط والملاحظة اللي بتشوفها.', icon: FlaskMark, ready: true },
   { href: '/lab/flashcards', title: 'الكروت التعليمية', text: 'مراجعة سريعة للرموز والقواعد قبل الامتحان.', icon: TubeMark, ready: false },
   { href: '/lab/laws', title: 'مراجعة القوانين', text: 'القوانين المهمة في المنهج في صفحة واحدة.', icon: MoleculeMark, ready: false },
 ];

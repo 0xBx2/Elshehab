@@ -3,6 +3,7 @@
 // اختبارات المعمل: الجدول الدوري كامل، والموازنة بتوازن فعلًا وتشرح الغلط
 const { balanceEquation, parseFormula, parseSpecies } = require('../lib/lab/balance.js');
 const { ELEMENTS } = require('../lib/lab/elements.js');
+const { REACTIONS, REACTION_TYPES } = require('../lib/lab/reactions.js');
 
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };
@@ -131,6 +132,23 @@ check('صيغة غلط بترجع رسالة', Boolean(parseFormula('Ca(OH2').er
 check('قوس مفتوح بترجع رسالة', Boolean(parseFormula('Ca(OH2').error));
 check('معادلة مش ممكن تتوازن بترجع رسالة', Boolean(balanceEquation('H2 -> O2').error));
 check('مركّب فاضي بترجع رسالة', Boolean(parseFormula('').error));
+
+/* ------------------------- مكتبة التفاعلات ------------------------- */
+
+check('مكتبة التفاعلات فيها 30 تفاعل على الأقل', REACTIONS.length >= 30, String(REACTIONS.length));
+check('كل تفاعل ليه عنوان ونوع معروف', REACTIONS.every((r) => r.title && REACTION_TYPES[r.type]));
+check('كل تفاعل ليه ملاحظة وشروط أو وصف', REACTIONS.every((r) => r.observation && r.observation.length > 8));
+check('كل تفاعل مربوط بصف دراسي', REACTIONS.every((r) => ['1', '2', '3'].includes(r.grade)));
+check('مفيش معرّف مكرر', new Set(REACTIONS.map((r) => r.id)).size === REACTIONS.length);
+
+for (const reaction of REACTIONS) {
+  const result = balanceEquation(reaction.eq);
+  check(`تفاعل موزون: ${reaction.title}`, result.ok && result.steps.every((step) => step.left === step.right), result.ok ? result.balanced : result.error);
+}
+
+const coveredTypes = new Set(REACTIONS.map((r) => r.type));
+check('المكتبة بتغطي كل الأنواع المعروضة', Object.keys(REACTION_TYPES).every((key) => coveredTypes.has(key)), [...Object.keys(REACTION_TYPES)].filter((k) => !coveredTypes.has(k)).join(', '));
+check('كل الصفوف الثلاثة موجودة', ['1', '2', '3'].every((grade) => REACTIONS.some((r) => r.grade === grade)));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

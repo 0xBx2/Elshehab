@@ -3256,3 +3256,19 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
   .sk-line { animation: none; }
 }
+
+/* مكتبة التفاعلات */
+.rx-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px; }
+.rx-types { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.rx-types .chip.is-on { background: var(--accent, #2f6bff); color: #fff; border-color: transparent; }
+.rx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.rx-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--card, transparent); }
+.rx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.rx-eq { font-size: 15px; line-height: 2; margin-bottom: 8px; word-break: normal; }
+.rx-meta { font-size: 13px; color: var(--muted); margin: 4px 0; }
+.rx-key { color: var(--gold); font-weight: 700; margin-inline-end: 4px; }
+@media (max-width: 640px) {
+  .rx-filters { grid-template-columns: 1fr; }
+  .rx-list { grid-template-columns: 1fr; }
+  .rx-eq { font-size: 14px; }
+}

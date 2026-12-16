@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { balanceEquation } from '@/lib/lab/balance';
 
 const SAMPLES = [
@@ -51,6 +51,14 @@ export default function Balancer() {
   const run = (equation) => {
     setResult(balanceEquation(equation));
   };
+
+  // لو جاي من مكتبة التفاعلات (?eq=) بنفتح المعادلة جاهزة
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('eq');
+    if (!fromUrl) return;
+    setValue(fromUrl);
+    setResult(balanceEquation(fromUrl));
+  }, []);
 
   return (
     <div className="balancer">
