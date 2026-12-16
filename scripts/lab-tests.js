@@ -8,6 +8,7 @@ const { FLASHCARDS, CARD_TOPICS } = require('../lib/lab/flashcards.js');
 const { LAWS, LAW_GROUPS } = require('../lib/lab/laws.js');
 const { QUESTION_BANK, QUESTION_TOPICS } = require('../lib/lab/question-bank.js');
 const { DICTIONARY, DICTIONARY_GROUPS } = require('../lib/lab/dictionary.js');
+const { SUBSTANCES, PROPERTY_CATEGORIES, molarMass } = require('../lib/lab/properties.js');
 const { searchLab } = require('../lib/lab/search.js');
 
 let pass = 0, fail = 0;
@@ -198,6 +199,25 @@ check('بحث المعمل بيلاقي كارت', searchLab('تكافؤ').some(
 check('بحث المعمل بيلاقي قانون', searchLab('بويل').some((r) => r.type === 'law'));
 check('بحث المعمل بيلاقي مصطلح', searchLab('نظير').some((r) => r.type === 'term'));
 check('الرمز القصير بيرجّع العنصر الصح الأول', (searchLab('Na')[0] || {}).title?.includes('صوديوم'), JSON.stringify(searchLab('Na')[0]));
+
+/* ------------------------- مستكشف الخواص ------------------------- */
+
+check('مستكشف الخواص فيه 50 مادة على الأقل', SUBSTANCES.length >= 50, String(SUBSTANCES.length));
+check('كل مادة ليه اسم عربي وإنجليزي وصيغة', SUBSTANCES.every((s) => s.ar && s.en && s.formula));
+check('مفيش مادة مكررة', new Set(SUBSTANCES.map((s) => s.id)).size === SUBSTANCES.length);
+check('كل مادة تابعة لقسم معروف', SUBSTANCES.every((s) => PROPERTY_CATEGORIES[s.category]));
+check('كل الأقسام فيها مواد', Object.keys(PROPERTY_CATEGORIES).every((key) => SUBSTANCES.some((s) => s.category === key)));
+check('كل مادة ليها حالة واستخدام وملاحظة', SUBSTANCES.every((s) => s.state && s.uses && s.note));
+check('الحالة من التلاتة المعروفة', SUBSTANCES.every((s) => ['صلب', 'سائل', 'غاز'].includes(s.state)));
+check('كل صيغة مقروءة والكتلة المولية بتتحسب', SUBSTANCES.every((s) => molarMass(s.formula) !== null));
+check('الغازات ملهاش كثافة أكبر من 10 جم/سم³', SUBSTANCES.every((s) => s.state !== 'غاز' || s.density === null || s.density < 10));
+check('الكتلة المولية للماء 18.02', molarMass('H2O') === 18.02, String(molarMass('H2O')));
+check('الكتلة المولية لملح الطعام 58.44', molarMass('NaCl') === 58.44, String(molarMass('NaCl')));
+check('الكتلة المولية لكبريتات النحاس الخماسية 249.68', molarMass('CuSO4.5H2O') === 249.68, String(molarMass('CuSO4.5H2O')));
+check('الكتلة المولية لحمض الكبريتيك 98.07', molarMass('H2SO4') === 98.07, String(molarMass('H2SO4')));
+check('مفيش مادة درجة انصهارها أكبر من درجة غليانها', SUBSTANCES.every((s) => s.melting === null || s.boiling === null || s.melting < s.boiling), JSON.stringify(SUBSTANCES.filter((s) => s.melting !== null && s.boiling !== null && s.melting >= s.boiling).map((s) => s.id)));
+check('بحث المعمل بيلاقي مادة', searchLab('كبريتات').some((r) => r.type === 'substance'));
+check('بحث المعمل بيلاقي مادة بالصيغة', searchLab('KMnO4').some((r) => r.type === 'substance'));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
