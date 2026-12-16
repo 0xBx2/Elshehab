@@ -23,7 +23,12 @@
     "test:labels": "node scripts/label-tests.js",
     "test:lab": "node scripts/lab-tests.js",
     "test:notify": "node scripts/notify-tests.js",
-    "test:reports": "node scripts/report-tests.js"
+    "test:reports": "node scripts/report-tests.js",
+    "backup": "node scripts/backup.js export",
+    "backup:verify": "node scripts/backup.js verify",
+    "backup:restore": "node scripts/backup.js restore",
+    "backup:compare": "node scripts/backup.js compare",
+    "test:backup": "node scripts/backup-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
