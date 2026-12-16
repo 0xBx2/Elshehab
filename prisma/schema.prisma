@@ -401,3 +401,13 @@ model Notification {
 
   @@index([userId, readAt])
 }
+
+// سنة دراسية لقانون من قوانين المعمل.
+// مفيش صف = القانون زي ما هو مكتوب في lib/lab/laws.js، وصف موجود = الأستاذ غيّر السنوات.
+model LawYear {
+  id        String   @id @default(cuid())
+  lawId     String   @unique // id القانون في lib/lab/laws.js
+  years     String // "1,2" — قيم من GRADES
+  updatedAt DateTime @updatedAt
+  updatedBy String? // id الأدمن اللي عدّل
+}

@@ -244,3 +244,24 @@ check('بحث المعمل بيلاقي جزيء بالصيغة', searchLab('C2H
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
+
+/* ------------------------- قوانين مقسومة على السنوات ------------------------- */
+
+const { LAW_YEARS, normalizeYears, resolveYears, lawsForYear, overridesFromRows, yearLabel } = require('../lib/lab/law-years.js');
+
+check('كل قانون ليه سنة دراسية واحدة على الأقل', LAWS.every((law) => Array.isArray(law.years) && law.years.length > 0), JSON.stringify(LAWS.filter((law) => !Array.isArray(law.years) || !law.years.length).map((law) => law.id)));
+check('سنوات القوانين كلها من الصفوف المعروفة', LAWS.every((law) => law.years.every((year) => LAW_YEARS.some((row) => row.value === year))));
+check('سنوات الصفوف جاية من قايمة الصفوف نفسها (3 صفوف)', LAW_YEARS.length === 3 && LAW_YEARS[0].value === '1' && LAW_YEARS[2].value === '3');
+check('مفيش سنة مكررة جوه القانون', LAWS.every((law) => new Set(law.years).size === law.years.length));
+check('فيه قانون في أكتر من سنة (عشان الحالة دي متبقاش نظرية)', LAWS.some((law) => law.years.length > 1), JSON.stringify(LAWS.filter((law) => law.years.length > 1).map((law) => law.id)));
+check('كل سنة فيها قوانين', LAW_YEARS.every((year) => lawsForYear(LAWS, year.value).length > 0), LAW_YEARS.map((year) => `${year.value}:${lawsForYear(LAWS, year.value).length}`).join(' '));
+check('«كل القوانين» بيرجّع الـ20', lawsForYear(LAWS, 'all').length === LAWS.length && lawsForYear(LAWS, undefined).length === LAWS.length);
+check('سنة غريبة بترجع الكل مش ليستة فاضية', lawsForYear(LAWS, '9').length === LAWS.length);
+check('تعديل الأستاذ بيغلب الملف', resolveYears({ id: 'moles', years: ['1'] }, { moles: ['3'] }).join(',') === '3');
+check('تعديل الأستاذ بيقبل أكتر من سنة', resolveYears({ id: 'ph', years: ['2'] }, { ph: ['1', '3'] }).join(',') === '1,3');
+check('تعديل فاضي بيرجع للافتراضي', resolveYears({ id: 'moles', years: ['1'] }, { moles: [] }).join(',') === '1');
+check('صفوف قاعدة البيانات بتتحول لخريطة', JSON.stringify(overridesFromRows([{ lawId: 'boyle', years: '3,1' }])) === JSON.stringify({ boyle: ['1', '3'] }));
+check('صف بقيم غلط بيتشال', JSON.stringify(overridesFromRows([{ lawId: 'boyle', years: 'x' }])) === '{}');
+check('تنضيف المدخلات بيرتب ويشيل التكرار', normalizeYears(['3', '1', '3', 'x']).join(',') === '1,3');
+check('عنوان السنة بالعربي', yearLabel('2') === 'تانية ثانوي' && yearLabel('9') === '');
+check('قانون معدّل بيظهر في سنته الجديدة وبس', lawsForYear(LAWS, '3', { moles: ['3'] }).some((law) => law.id === 'moles') && !lawsForYear(LAWS, '1', { moles: ['3'] }).some((law) => law.id === 'moles'));

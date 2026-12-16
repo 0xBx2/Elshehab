@@ -18,6 +18,7 @@ const GROUPS = [
       { href: '/admin/exams', label: 'الامتحانات', icon: TubeMark },
       { href: '/admin/question-bank', label: 'بنك الأسئلة', icon: Clipboard },
       { href: '/admin/homework', label: 'الواجبات', icon: Clipboard },
+      { href: '/admin/laws', label: 'قوانين المعمل', icon: BookOpen },
     ],
   },
   {
