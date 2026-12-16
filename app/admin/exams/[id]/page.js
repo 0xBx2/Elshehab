@@ -94,6 +94,9 @@ export default async function AdminExamPage({ params, searchParams }) {
 
   return (
     <>
+      {query?.ok ? <p className="form-ok">{query.ok}</p> : null}
+      {query?.err ? <p className="form-err">{query.err}</p> : null}
+
       <div className="admin-head">
         <div>
           <a className="small muted row" href={`/admin/courses/${exam.course.id}`} style={{ marginBottom: 6 }}>

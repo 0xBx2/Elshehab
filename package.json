@@ -21,7 +21,8 @@
     "test:email": "node scripts/email-tests.js",
     "test:e2e": "node scripts/e2e.js",
     "test:labels": "node scripts/label-tests.js",
-    "test:lab": "node scripts/lab-tests.js"
+    "test:lab": "node scripts/lab-tests.js",
+    "test:notify": "node scripts/notify-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

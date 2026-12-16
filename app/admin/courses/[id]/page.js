@@ -38,6 +38,9 @@ export default async function AdminCoursePage({ params, searchParams }) {
 
   return (
     <>
+      {query?.ok ? <p className="form-ok">{query.ok}</p> : null}
+      {query?.err ? <p className="form-err">{query.err}</p> : null}
+
       <div className="admin-head">
         <div>
           <a className="small muted row" href="/admin/courses" style={{ marginBottom: 6 }}>
