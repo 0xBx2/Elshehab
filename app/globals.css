@@ -2645,3 +2645,30 @@ a.lesson-row:hover { background: var(--paper-2); }
 :root[data-theme='light'] .empty .art { color: var(--accent-deep); opacity: 0.7; }
 
 .empty svg.mark { width: 34px; height: 34px; }
+
+/* اختيار الصف */
+.grade-choice { display: grid; gap: 10px; }
+
+.grade-option { display: block; cursor: pointer; }
+
+.grade-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+.grade-option-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--field);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.grade-option-body svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
+
+.grade-option input:checked + .grade-option-body {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.grade-option input:focus-visible + .grade-option-body { outline: 2px solid var(--accent); outline-offset: 2px; }

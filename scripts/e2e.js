@@ -160,6 +160,7 @@ async function main() {
         name: 'طالب تاني',
         phone: otherPhone,
         role: 'student',
+        grade: String(course.grade || '2'),
         passwordHash: await bcrypt.hash('other12345', 10),
         parentCode: 'E2E' + Math.floor(1000 + Math.random() * 8999),
       },
