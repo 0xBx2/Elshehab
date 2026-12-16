@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { scopeGrade } from '@/lib/grade-scope';
 import { fmtDate, fmtDateTime, fmtPhone, gradeLabel, money, num } from '@/lib/format';
+import BarChart from '@/components/admin/BarChart';
 import RedeemForm from '@/components/RedeemForm';
 import { ChangePasswordForm } from '@/components/auth/Forms';
 import VerifyBanner from '@/components/VerifyBanner';
@@ -134,6 +135,31 @@ export default async function DashboardPage() {
 
             <div className="panel" style={{ marginTop: 22 }}>
               <div className="panel-head">
+                <h2>أداؤك في الامتحانات</h2>
+                <span className="mono">{attempts.length ? `متوسط ${Math.round(attempts.reduce((sum, a) => sum + a.score, 0) / attempts.length)}٪` : ''}</span>
+              </div>
+              <div className="panel-body">
+                {attempts.length ? (
+                  <>
+                    <BarChart
+                      height={130}
+                      data={[...attempts].reverse().map((attempt) => ({
+                        label: attempt.exam.title,
+                        short: attempt.submittedAt ? `${new Date(attempt.submittedAt).getDate()}/${new Date(attempt.submittedAt).getMonth() + 1}` : '',
+                        value: attempt.score,
+                      }))}
+                      format={(value) => `${value}%`}
+                    />
+                    <p className="small muted" style={{ marginTop: 8 }}>
+                      نسبة كل محاولة من آخر {attempts.length} محاولة، من الأقدم للأحدث.
+                    </p>
+                  </>
+                ) : (
+                  <p className="small muted">لسه مفيش نتايج — أول امتحان تخلصه هيظهر هنا.</p>
+                )}
+              </div>
+
+              <div className="panel-head" style={{ marginTop: 18 }}>
                 <h2>آخر نتايج الامتحانات</h2>
                 <span className="mono">{num(attempts.length)} نتيجة</span>
               </div>

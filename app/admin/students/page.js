@@ -4,7 +4,6 @@ import { audit } from '@/lib/audit';
 import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate, studentVerify } from '@/lib/actions/admin-people';
 import { verifyState } from '@/lib/verify-gate';
 import { GRADES, fmtDate, fmtDateTime, fmtPhone, gradeLabel, num } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { Check, Search, Trash } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -67,8 +66,6 @@ export default async function AdminStudentsPage({ searchParams }) {
           </button>
         </form>
       </div>
-
-      <Flash ok={params?.ok} err={params?.err} />
 
       <div className="stack-12">
         {students.length ? (

@@ -1,7 +1,6 @@
 import { prisma } from '@/lib/db';
 import { courseCreate } from '@/lib/actions/admin-content';
 import { GRADES, gradeLabel, money, num } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { BookOpen, Pencil, Plus } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -22,8 +21,6 @@ export default async function AdminCoursesPage({ searchParams }) {
           <p>كل درس بيتبني على صف، وممكن تحدد له مسار اختياري.</p>
         </div>
       </div>
-
-      <Flash ok={params?.ok} err={params?.err} />
 
       <div className="admin-split">
         <div className="table-wrap">

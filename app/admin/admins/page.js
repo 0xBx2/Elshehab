@@ -2,7 +2,6 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { adminCreate } from '@/lib/actions/admin-people';
 import { fmtDate, fmtDateTime, fmtPhone } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { Plus, Shield } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -24,8 +23,6 @@ export default async function AdminAdminsPage({ searchParams }) {
           <p>أي حساب هنا بيقدر يدخل لوحة التحكم. الأدوار دلوقتي: أدمن وطالب.</p>
         </div>
       </div>
-
-      <Flash ok={params?.ok} err={params?.err} />
 
       <div className="admin-split">
         <div className="table-wrap">

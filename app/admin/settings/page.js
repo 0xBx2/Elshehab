@@ -1,6 +1,5 @@
 import { getSettings } from '@/lib/settings';
 import { settingsSave } from '@/lib/actions/admin-people';
-import Flash from '@/components/Flash';
 import { Save } from '@/components/icons';
 import { isMailConfigured, mailConfig } from '@/lib/mailer';
 import { isWhatsAppOtpReady, whatsAppOtpStatus } from '@/lib/otp/provider';
@@ -23,8 +22,6 @@ export default async function AdminSettingsPage({ searchParams }) {
           <p>نصوص الموقع وأرقام التواصل. أي تعديل بيظهر على الموقع بعد الحفظ.</p>
         </div>
       </div>
-
-      <Flash ok={params?.ok} err={params?.err} />
 
       <form action={settingsSave}>
         <div className="admin-split">

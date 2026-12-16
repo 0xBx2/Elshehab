@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { examDelete, examUpdate, questionCreate, questionDelete, questionUpdate } from '@/lib/actions/admin-content';
 import { num } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { ArrowLeft, Plus, Trash } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -115,8 +114,6 @@ export default async function AdminExamPage({ params, searchParams }) {
           </button>
         </form>
       </div>
-
-      <Flash ok={query?.ok} err={query?.err} />
 
       <div className="admin-split">
         <div>

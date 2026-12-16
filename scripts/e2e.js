@@ -133,6 +133,8 @@ async function main() {
       page.click('.card form button[type="submit"]'),
     ]);
     check('بدء الامتحان', new URL(page.url()).pathname.endsWith('/take'));
+    const chipCount = await page.$$eval('.exam-nav-chip', (els) => els.length);
+    check('شريط التنقل بين الأسئلة ظاهر', chipCount === exam.questions.length, `${chipCount} زرار`);
 
     const radios = await page.$$('.q-block');
     for (const block of radios) {
@@ -140,9 +142,17 @@ async function main() {
       if (first) await first.click();
     }
 
+    // التسليم بقى بديالوج تأكيد مش confirm() بتاع المتصفح
+    await page.click('.exam-submit button[type="submit"]');
+    await page.waitForSelector('.confirm-card', { timeout: 10000 });
+    const confirmText = await page.$eval('.confirm-card', (el) => el.innerText);
+    check('دايلوج تأكيد التسليم بيظهر', /سلّم الامتحان/.test(confirmText), confirmText.split('\n')[0]);
     await Promise.all([
       page.waitForFunction(() => location.pathname.includes('/result/'), { timeout: 20000 }),
-      page.click('.exam-submit button[type="submit"]'),
+      page.evaluate(() => {
+        const button = [...document.querySelectorAll('.confirm-card button')].find((el) => /سلّم الامتحان/.test(el.textContent));
+        if (button) button.click();
+      }),
     ]);
     const scoreText = await page.$eval('.score-ring-inner b', (el) => el.textContent.trim());
     const student = await prisma.user.findFirst({ where: { phone } });

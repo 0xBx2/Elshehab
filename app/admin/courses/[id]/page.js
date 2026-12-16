@@ -10,7 +10,6 @@ import {
   materialDelete,
 } from '@/lib/actions/admin-content';
 import { GRADES, fmtMinutes, fileSize, money, num } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { ArrowLeft, Clipboard, FileText, Plus, Trash, Upload, Video } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -64,8 +63,6 @@ export default async function AdminCoursePage({ params, searchParams }) {
           </form>
         </div>
       </div>
-
-      <Flash ok={query?.ok} err={query?.err} />
 
       <div className="admin-split">
         <div>

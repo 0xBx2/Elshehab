@@ -4,7 +4,6 @@ import { adminAdjustBalance, approveTopup, rejectTopup } from '@/lib/actions/wal
 import { balanceOf } from '@/lib/actions/wallet';
 import { audit } from '@/lib/audit';
 import { fmtDateTime, fmtPhone, num } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { Check, Close, Plus } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -35,8 +34,6 @@ export default async function AdminWalletPage({ searchParams }) {
           <p>طلبات الشحن المعلّقة، وإيداع أو خصم مباشر لحساب أي طالب.</p>
         </div>
       </div>
-
-      <Flash ok={params?.ok} err={params?.err} />
 
       <div className="panel" style={{ marginBottom: 22 }}>
         <div className="panel-head">

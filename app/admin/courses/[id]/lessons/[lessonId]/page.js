@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { examCreate, lessonDelete, lessonUpdate, materialCreateLink, materialDelete } from '@/lib/actions/admin-content';
 import { fmtMinutes, fileSize, videoEmbed } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { ArrowLeft, Clipboard, FileText, Plus, Trash, Upload, Video } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -51,8 +50,6 @@ export default async function AdminLessonPage({ params, searchParams }) {
           </button>
         </form>
       </div>
-
-      <Flash ok={query?.ok} err={query?.err} />
 
       <div className="admin-split">
         <div>

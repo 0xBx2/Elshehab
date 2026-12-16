@@ -2,7 +2,6 @@ import { prisma } from '@/lib/db';
 import { codeCreate, codeDelete, codeToggle } from '@/lib/actions/admin-people';
 import { MAX_PER_PAGE } from '@/lib/code-sheet';
 import { GRADES, fmtDate, fmtPhone, formatCode, gradeLabel, num } from '@/lib/format';
-import Flash from '@/components/Flash';
 import { Plus, Ticket, Trash } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -44,8 +43,6 @@ export default async function AdminCodesPage({ searchParams }) {
           <p>الكود مربوط بسنة دراسية، والطالب بيختار الحصة اللي يفتحها بيه. الكود بيتصرف مرة واحدة.</p>
         </div>
       </div>
-
-      <Flash ok={params?.ok} err={params?.err} />
 
       {newCodes.length ? (
         <div className="alert alert-ok" style={{ marginBottom: 18 }}>

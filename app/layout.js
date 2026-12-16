@@ -7,6 +7,7 @@ import { getCurrentUser } from '@/lib/auth';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import ServiceWorker from '@/components/ServiceWorker';
+import FlashFromQuery from '@/components/FlashFromQuery';
 
 // بيتنفّذ قبل رسم الصفحة: بيقرا اختيار الثيم من الجهاز عشان مفيش وميض
 const THEME_BOOT = `(function(){try{var t=localStorage.getItem('elshehab-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();`;
@@ -119,6 +120,7 @@ export default async function RootLayout({ children }) {
         <SiteHeader settings={settings} user={user} />
         <main className="site-main">{children}</main>
         <SiteFooter settings={settings} />
+        <FlashFromQuery />
         <ServiceWorker />
       </body>
     </html>
