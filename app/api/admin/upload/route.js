@@ -1,0 +1,147 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import Busboy from 'busboy';
+import { prisma, uploadDir, uploadPath } from '@/lib/db';
+import { getCurrentUser } from '@/lib/auth';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const ALLOWED = {
+  video: ['.mp4', '.m4v', '.webm', '.mov', '.ogg'],
+  material: ['.pdf', '.zip', '.doc', '.docx', '.png', '.jpg', '.jpeg'],
+};
+
+function fail(message, status = 400) {
+  return new Response(message, { status });
+}
+
+function backUrl(value, fallback) {
+  const raw = String(value || '').trim();
+  if (!raw.startsWith('/admin')) return fallback;
+  if (raw.startsWith('//') || raw.includes('://') || raw.includes('\\')) return fallback;
+  return raw;
+}
+
+/** قراءة الملف من الطلب وكتابته على القرص بالتدريج (من غير ما يتحمّل كله في الذاكرة). */
+function receiveFile(request, kind) {
+  return new Promise((resolve, reject) => {
+    const contentType = request.headers.get('content-type') || '';
+    if (!contentType.includes('multipart/form-data')) {
+      reject(new Error('الطلب لازم يكون form-data'));
+      return;
+    }
+
+    const maxBytes = Number(process.env.MAX_UPLOAD_MB || 512) * 1024 * 1024;
+    const bb = Busboy({ headers: { 'content-type': contentType }, limits: { fileSize: maxBytes, files: 1 } });
+
+    let fileInfo = null;
+    let tooBig = false;
+    let tempPath = null;
+    let originalName = '';
+
+    bb.on('file', (name, stream, info) => {
+      originalName = info.filename || 'file';
+      const ext = path.extname(originalName).toLowerCase();
+
+      if (!ALLOWED[kind]?.includes(ext)) {
+        stream.resume();
+        reject(new Error(`نوع الملف مش مسموح (${ext || 'بدون امتداد'})`));
+        return;
+      }
+
+      const stored = `${Date.now().toString(36)}-${crypto.randomBytes(8).toString('hex')}${ext}`;
+      tempPath = path.join(uploadDir(), `${stored}.part`);
+      const target = path.join(uploadDir(), stored);
+      const write = fs.createWriteStream(tempPath, { mode: 0o600 });
+
+      let size = 0;
+      stream.on('data', (chunk) => {
+        size += chunk.length;
+      });
+      stream.on('limit', () => {
+        tooBig = true;
+      });
+
+      stream.pipe(write);
+
+      write.on('close', () => {
+        if (tooBig) {
+          try {
+            fs.unlinkSync(tempPath);
+          } catch {
+            /* ignore */
+          }
+          reject(new Error('الملف أكبر من الحد المسموح'));
+          return;
+        }
+        fs.renameSync(tempPath, target);
+        fileInfo = { stored, size, originalName };
+      });
+
+      write.on('error', reject);
+    });
+
+    bb.on('error', reject);
+    bb.on('finish', () => {
+      if (!fileInfo) {
+        reject(new Error('مفيش ملف في الطلب'));
+        return;
+      }
+      resolve(fileInfo);
+    });
+
+    Readable.fromWeb(request.body).pipe(bb);
+  });
+}
+
+export async function POST(request) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== 'admin') return fail('مش مسموح', 403);
+
+  const url = new URL(request.url);
+  const kind = url.searchParams.get('kind') === 'material' ? 'material' : 'video';
+  const lessonId = url.searchParams.get('lessonId') || '';
+  const courseId = url.searchParams.get('courseId') || '';
+  const fallback = lessonId && courseId ? `/admin/courses/${courseId}/lessons/${lessonId}` : `/admin/courses/${courseId}`;
+  const back = backUrl(url.searchParams.get('back'), fallback);
+
+  try {
+    const file = await receiveFile(request, kind);
+
+    if (kind === 'video') {
+      if (!lessonId) return fail('الدرس مش محدد');
+
+      const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { videoFile: true } });
+      if (!lesson) return fail('الدرس مش موجود', 404);
+
+      await prisma.lesson.update({ where: { id: lessonId }, data: { videoFile: file.stored } });
+
+      if (lesson.videoFile) {
+        try {
+          fs.unlinkSync(uploadPath(lesson.videoFile));
+        } catch {
+          /* الملف القديم مش موجود */
+        }
+      }
+    } else {
+      if (!courseId) return fail('الكورس مش محدد');
+
+      await prisma.material.create({
+        data: {
+          courseId,
+          lessonId: lessonId || null,
+          title: file.originalName.replace(/\.[^.]+$/, ''),
+          fileName: file.stored,
+          fileSize: file.size,
+        },
+      });
+    }
+
+    return Response.redirect(new URL(`${back}?ok=${encodeURIComponent('تم رفع الملف')}`, url.origin), 303);
+  } catch (error) {
+    return Response.redirect(new URL(`${back}?err=${encodeURIComponent(error.message || 'فشل رفع الملف')}`, url.origin), 303);
+  }
+}

@@ -1,0 +1,144 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import { prisma, uploadPath } from '@/lib/db';
+import { getCurrentUser } from '@/lib/auth';
+import { courseAccess } from '@/lib/access';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const MIME = {
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+  '.ogg': 'video/ogg',
+  '.pdf': 'application/pdf',
+  '.zip': 'application/zip',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+function notFound(message = 'الملف مش موجود') {
+  return new Response(message, { status: 404 });
+}
+
+function forbidden() {
+  return new Response('محتاج اشتراك في الكورس عشان تفتح الملف ده', { status: 403 });
+}
+
+/**
+ * بيرجّع الملف على أجزاء (Range) عشان الفيديو يتقدّم ويتأخر بسهولة.
+ */
+function streamFile(filePath, contentType, displayName, rangeHeader) {
+  const stat = fs.statSync(filePath);
+  const size = stat.size;
+  const safeName = encodeURIComponent(displayName || path.basename(filePath));
+
+  const headers = {
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'private, max-age=0, must-revalidate',
+    'Content-Disposition': `inline; filename*=UTF-8''${safeName}`,
+  };
+
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (match) {
+      let start = match[1] === '' ? null : Number(match[1]);
+      let end = match[2] === '' ? null : Number(match[2]);
+
+      if (start === null && end !== null) {
+        // آخر N بايت
+        start = Math.max(0, size - end);
+        end = size - 1;
+      } else if (start !== null && end === null) {
+        end = size - 1;
+      }
+
+      if (start === null || Number.isNaN(start) || Number.isNaN(end) || start > end || start >= size) {
+        return new Response('', {
+          status: 416,
+          headers: { 'Content-Range': `bytes */${size}` },
+        });
+      }
+
+      end = Math.min(end, size - 1);
+      const stream = fs.createReadStream(filePath, { start, end });
+      return new Response(Readable.toWeb(stream), {
+        status: 206,
+        headers: {
+          ...headers,
+          'Content-Range': `bytes ${start}-${end}/${size}`,
+          'Content-Length': String(end - start + 1),
+        },
+      });
+    }
+  }
+
+  const stream = fs.createReadStream(filePath);
+  return new Response(Readable.toWeb(stream), {
+    status: 200,
+    headers: { ...headers, 'Content-Length': String(size) },
+  });
+}
+
+export async function GET(request, { params }) {
+  const { kind, id } = await params;
+  const user = await getCurrentUser();
+
+  let fileName = null;
+  let displayName = '';
+
+  if (kind === 'video') {
+    const lesson = await prisma.lesson.findUnique({
+      where: { id },
+      select: { videoFile: true, title: true, isFree: true, courseId: true },
+    });
+    if (!lesson || !lesson.videoFile) return notFound();
+
+    const access = await courseAccess(user, lesson.courseId);
+    if (!access.allowed && !lesson.isFree) return forbidden();
+
+    fileName = lesson.videoFile;
+    displayName = `${lesson.title}.mp4`;
+  } else if (kind === 'material') {
+    const material = await prisma.material.findUnique({
+      where: { id },
+      select: {
+        fileName: true,
+        title: true,
+        courseId: true,
+        lesson: { select: { isFree: true } },
+      },
+    });
+    if (!material || !material.fileName) return notFound();
+
+    const access = await courseAccess(user, material.courseId);
+    if (!access.allowed && !material.lesson?.isFree) return forbidden();
+
+    fileName = material.fileName;
+    displayName = material.title;
+  } else {
+    return notFound();
+  }
+
+  let filePath;
+  try {
+    filePath = uploadPath(fileName);
+  } catch {
+    return notFound();
+  }
+
+  if (!fs.existsSync(filePath)) return notFound();
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME[ext] || 'application/octet-stream';
+  const name = displayName.toLowerCase().endsWith(ext) ? displayName : `${displayName}${ext}`;
+
+  return streamFile(filePath, contentType, name, request.headers.get('range'));
+}

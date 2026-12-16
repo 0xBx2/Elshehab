@@ -1,0 +1,61 @@
+/* ============================================================
+   ثيم المنصة — كل الألوان والقياسات هنا.
+   عشان تغيّر ألوان الموقع كله، عدّل المتغيّرات اللي تحت بس.
+   (المكوّنات كلها بتستخدم var(--اسم) ومفيش لون ثابت في أي مكان تاني)
+   ============================================================ */
+
+:root {
+  /* ===== الأساس الغامق (الهيدر، الهيرو، الفوتر) ===== */
+  --base: #060a13;          /* كحلي قريب من الأسود */
+  --base-2: #0a1120;
+  --base-3: #0f1a2e;
+  --line-dark: rgba(255, 255, 255, 0.09);
+
+  /* ===== الخلفيات الفاتحة (المحتوى) ===== */
+  --paper: #f5f7fb;
+  --paper-2: #eaeff7;
+  --card: #ffffff;
+
+  /* ===== النصوص ===== */
+  --ink: #0b1220;
+  --ink-2: #24304a;
+  --muted: #5c6b85;
+  --line: #dfe6f1;
+  --line-strong: #c9d4e6;
+
+  /* ===== الأكسنت الأساسي: أزرق كهربي ===== */
+  --accent: #2f6bff;
+  --accent-deep: #1c4fd6;
+  --accent-soft: #e7eeff;
+
+  /* ===== أكسنت ثانوي: سماوي ===== */
+  --cyan: #22d3ee;
+  --cyan-soft: #def7fb;
+
+  /* ===== الذهبي: تمييز وإبراز ===== */
+  --gold: #f2c14e;
+  --gold-deep: #a87b12;
+  --gold-soft: #fcf3dc;
+
+  /* ===== حالات ===== */
+  --ok: #12a37a;
+  --ok-soft: #e1f6ef;
+  --danger: #d64545;
+  --danger-soft: #fbe9e9;
+
+  /* ===== الشكل ===== */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 9px;
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.05);
+  --shadow: 0 1px 2px rgba(11, 18, 32, 0.05), 0 18px 36px -26px rgba(11, 18, 32, 0.35);
+  --shadow-lg: 0 30px 70px -40px rgba(6, 10, 19, 0.6);
+
+  /* ===== الخطوط (بتتحمّل من next/font في app/layout.js) ===== */
+  --font-body-stack: var(--font-body), system-ui, 'Segoe UI', sans-serif;
+  --font-head-stack: var(--font-head), var(--font-body), system-ui, sans-serif;
+  --font-accent-stack: var(--font-accent), Georgia, serif;
+  --font-mono-stack: var(--font-mono), ui-monospace, monospace;
+
+  --wrap: 1180px;
+}

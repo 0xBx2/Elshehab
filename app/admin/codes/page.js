@@ -1,0 +1,187 @@
+import { prisma } from '@/lib/db';
+import { codeCreate, codeDelete, codeToggle } from '@/lib/actions/admin-people';
+import { fmtDate, gradeLabel, num } from '@/lib/format';
+import Flash from '@/components/Flash';
+import { Plus, Ticket, Trash } from '@/components/icons';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AdminCodesPage({ searchParams }) {
+  const params = await searchParams;
+  const newCodes = params?.new ? String(params.new).split(' ').filter(Boolean) : [];
+
+  const [codes, courses] = await Promise.all([
+    prisma.code.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      include: {
+        course: { select: { id: true, title: true, grade: true } },
+        _count: { select: { redemptions: true } },
+      },
+    }),
+    prisma.course.findMany({ orderBy: { title: 'asc' }, select: { id: true, title: true, grade: true } }),
+  ]);
+
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>أكواد الاشتراك</h1>
+          <p>الكود بيفتح كورس للطالب لما يكتبه في صفحة التفعيل.</p>
+        </div>
+      </div>
+
+      <Flash ok={params?.ok} err={params?.err} />
+
+      {newCodes.length ? (
+        <div className="alert alert-ok" style={{ marginBottom: 18 }}>
+          <strong>الأكواد الجديدة:</strong>
+          <div className="mono" style={{ marginTop: 8, lineHeight: 2, letterSpacing: '0.08em' }}>
+            {newCodes.join('  ·  ')}
+          </div>
+          <div className="small" style={{ marginTop: 6 }}>
+            انسخهم وسجّلهم برة المنصة قبل ما تقفل الصفحة.
+          </div>
+        </div>
+      ) : null}
+
+      <div className="admin-split">
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>الكورس</th>
+                <th>استخدام</th>
+                <th>المدة</th>
+                <th>انتهاء</th>
+                <th>الحالة</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {codes.length ? (
+                codes.map((code) => {
+                  const exhausted = code.uses >= code.maxUses;
+                  const expired = code.expiresAt && code.expiresAt.getTime() < Date.now();
+                  return (
+                    <tr key={code.id}>
+                      <td className="mono" style={{ fontWeight: 600, letterSpacing: '0.04em' }}>
+                        {code.code}
+                        {code.note ? <div className="small muted">{code.note}</div> : null}
+                      </td>
+                      <td className="small">
+                        {code.course.title}
+                        <div className="muted">{code.course.grade ? gradeLabel(code.course.grade) : ''}</div>
+                      </td>
+                      <td className="num">
+                        {code.uses}/{code.maxUses}
+                      </td>
+                      <td className="num">{code.durationDays ? `${code.durationDays} يوم` : 'مفتوح'}</td>
+                      <td className="small">{code.expiresAt ? fmtDate(code.expiresAt) : '—'}</td>
+                      <td>
+                        {!code.isActive ? (
+                          <span className="chip chip-danger">موقوف</span>
+                        ) : exhausted ? (
+                          <span className="chip">خلص</span>
+                        ) : expired ? (
+                          <span className="chip chip-danger">منتهي</span>
+                        ) : (
+                          <span className="chip chip-teal">شغال</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="actions">
+                          <form action={codeToggle}>
+                            <input type="hidden" name="id" value={code.id} />
+                            <input type="hidden" name="activate" value={code.isActive ? '' : '1'} />
+                            <button className="btn btn-quiet" type="submit">
+                              {code.isActive ? 'إيقاف' : 'تفعيل'}
+                            </button>
+                          </form>
+                          <form action={codeDelete}>
+                            <input type="hidden" name="id" value={code.id} />
+                            <button className="btn btn-quiet" type="submit" aria-label="حذف">
+                              <Trash width={14} height={14} />
+                            </button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={7} className="small muted">
+                    مفيش أكواد لسه.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="form-card">
+          <h2>توليد أكواد</h2>
+          <p>اختار الكورس وعدد الأكواد. كل كود بيظهر هنا مرة واحدة.</p>
+
+          <form action={codeCreate}>
+            <div className="form-grid">
+              <label className="field full">
+                <span className="label">
+                  الكورس <span className="req">*</span>
+                </span>
+                <select className="select" name="courseId" required>
+                  {courses.length ? (
+                    courses.map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.title} {course.grade ? `— ${gradeLabel(course.grade)}` : ''}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="">مفيش كورسات — اعمل كورس الأول</option>
+                  )}
+                </select>
+              </label>
+
+              <label className="field">
+                <span className="label">عدد الأكواد</span>
+                <input className="input" name="count" type="number" min="1" max="50" defaultValue="1" dir="ltr" />
+              </label>
+
+              <label className="field">
+                <span className="label">استخدامات كل كود</span>
+                <input className="input" name="maxUses" type="number" min="1" defaultValue="1" dir="ltr" />
+              </label>
+
+              <label className="field">
+                <span className="label">مدة الاشتراك (أيام)</span>
+                <input className="input" name="durationDays" type="number" min="0" placeholder="فاضي = مفتوح" dir="ltr" />
+              </label>
+
+              <label className="field">
+                <span className="label">ينتهي الكود في</span>
+                <input className="input" name="expiresAt" type="date" dir="ltr" />
+              </label>
+
+              <label className="field full">
+                <span className="label">ملاحظة</span>
+                <input className="input" name="note" placeholder="مثلاً: دفعة أولى — أحمد" />
+              </label>
+            </div>
+
+            <div className="form-actions">
+              <button className="btn btn-primary" type="submit">
+                <Plus width={16} height={16} />
+                توليد
+              </button>
+              <span className="small muted">
+                <Ticket width={14} height={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> {num(codes.length)} كود
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+}

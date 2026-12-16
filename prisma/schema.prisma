@@ -1,0 +1,213 @@
+// مخطط قاعدة البيانات — SQLite
+// المستخدمين، الكورسات، الدروس، المذكرات، الامتحانات والأسئلة،
+// أكواد الاشتراك، محاولات الطلاب، والإعدادات.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String   @unique
+  email        String?  @unique
+  passwordHash String
+  role         String   @default("student") // student | admin
+  grade        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  lastLoginAt  DateTime?
+
+  sessions    Session[]
+  enrollments Enrollment[]
+  attempts    Attempt[]
+  progress    LessonProgress[]
+  redemptions Redemption[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip        String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String?
+  description String?
+  grade       String? // الصف: 1 | 2 | 3 (ثانوي)
+  track       String? // المسار (اختياري): مسار الهندسة وعلوم الحاسبات ...
+  price       Int      @default(0) // بالجنيه المصري، 0 = مجاني
+  isPublished Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  accent      String   @default("blue") // لون الكارت: blue | cyan | gold | violet
+  createdAt   DateTime @default(now())
+
+  lessons     Lesson[]
+  materials   Material[]
+  exams       Exam[]
+  enrollments Enrollment[]
+  codes       Code[]
+  redemptions Redemption[]
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title       String
+  summary     String?
+  videoUrl    String? // لينك يوتيوب/فيديو خارجي
+  videoFile   String? // اسم الملف المرفوع في مجلد الرفع
+  duration    Int? // بالدقايق
+  isFree      Boolean  @default(false) // درس مفتوح للجميع كمعاينة
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  materials Material[]
+  progress  LessonProgress[]
+
+  @@index([courseId])
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title       String
+  fileName    String? // ملف مرفوع (PDF) في مجلد الرفع
+  fileSize    Int?
+  externalUrl String? // أو لينك خارجي
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([courseId])
+  @@index([lessonId])
+}
+
+model Enrollment {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  source    String    @default("code") // code | admin
+  codeId    String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model Code {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  courseId     String
+  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  durationDays Int? // مدة الاشتراك بالأيام (فاضي = مفتوح)
+  maxUses      Int       @default(1)
+  uses         Int       @default(0)
+  note         String?
+  isActive     Boolean   @default(true)
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+  createdBy    String?
+
+  redemptions Redemption[]
+
+  @@index([courseId])
+}
+
+model Redemption {
+  id        String   @id @default(cuid())
+  codeId    String
+  code      Code     @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([codeId])
+}
+
+model Exam {
+  id                String   @id @default(cuid())
+  courseId          String
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title             String
+  description       String?
+  durationMinutes   Int      @default(30)
+  passScore         Int      @default(50) // نسبة النجاح ٪
+  maxAttempts       Int      @default(3)
+  isPublished       Boolean  @default(true)
+  shuffleQuestions  Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([courseId])
+}
+
+model Question {
+  id           String  @id @default(cuid())
+  examId       String
+  exam         Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  text         String
+  options      String // JSON array من الاختيارات
+  correctIndex Int
+  points       Int     @default(1)
+  explanation  String?
+  sortOrder    Int     @default(0)
+
+  @@index([examId])
+}
+
+model Attempt {
+  id          String    @id @default(cuid())
+  examId      String
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  score       Int       @default(0)
+  total       Int       @default(0)
+  answers     String? // JSON { questionId: optionIndex }
+  status      String    @default("open") // open | submitted
+
+  @@index([examId, userId])
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  courseId    String
+  completedAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+model Setting {
+  key   String @id
+  value String
+}

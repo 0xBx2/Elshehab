@@ -1,0 +1,36 @@
+# تبعيات
+node_modules/
+.pnp
+.pnp.js
+
+# مخرجات البناء
+.next/
+out/
+build/
+next-env.d.ts
+
+# قاعدة البيانات (بتتعمل محليًا، ومش بتترفع)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# الملفات المرفوعة (فيديوهات ومذكرات) — على السيرفر بس
+uploads/*
+!uploads/.gitkeep
+elshehab-data/
+
+# الأسرار
+.env
+.env.*
+!.env.example
+
+# لوجات ونظام
+*.log
+npm-debug.log*
+.DS_Store
+.vercel
+
+# لقطات الاختبار
+shots/

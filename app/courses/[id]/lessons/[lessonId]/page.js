@@ -1,0 +1,199 @@
+import { notFound, redirect } from 'next/navigation';
+import { getCurrentUser, isAdmin } from '@/lib/auth';
+import { prisma } from '@/lib/db';
+import { completedLessonIds, courseAccess } from '@/lib/access';
+import { fmtMinutes, isDirectVideo, num, videoEmbed } from '@/lib/format';
+import { markLessonComplete } from '@/lib/actions/progress';
+import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }) {
+  const { lessonId } = await params;
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { title: true } });
+  return { title: lesson?.title || 'درس' };
+}
+
+export default async function LessonPage({ params }) {
+  const { id, lessonId } = await params;
+  const user = await getCurrentUser();
+
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      course: {
+        select: {
+          id: true,
+          title: true,
+          isPublished: true,
+          lessons: {
+            orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+            select: { id: true, title: true, isFree: true },
+          },
+        },
+      },
+      materials: { orderBy: { sortOrder: 'asc' } },
+    },
+  });
+
+  if (!lesson || lesson.courseId !== id) notFound();
+  if (!lesson.course.isPublished && !isAdmin(user)) notFound();
+
+  const access = await courseAccess(user, lesson.courseId);
+  if (!access.allowed && !lesson.isFree) {
+    redirect(`/courses/${lesson.courseId}`);
+  }
+
+  const done = user ? await completedLessonIds(user.id, lesson.courseId) : new Set();
+  const isDone = done.has(lesson.id);
+
+  const index = lesson.course.lessons.findIndex((row) => row.id === lesson.id);
+  const next = lesson.course.lessons[index + 1];
+  const prev = lesson.course.lessons[index - 1];
+
+  const embed = lesson.videoUrl ? videoEmbed(lesson.videoUrl) : '';
+  const isDirect = lesson.videoUrl ? isDirectVideo(lesson.videoUrl) : false;
+
+  return (
+    <div className="wrap lesson-shell">
+      <div className="lesson-top">
+        <div className="breadcrumb">
+          <a href="/courses">الكورسات</a>
+          <span>/</span>
+          <a href={`/courses/${lesson.courseId}`}>{lesson.course.title}</a>
+          <span>/</span>
+          <span>الدرس {num(index + 1)}</span>
+        </div>
+        <div className="row">
+          <span className="chip">
+            درس {num(index + 1)} من {num(lesson.course.lessons.length)}
+          </span>
+          {lesson.duration ? (
+            <span className="chip">
+              <Play width={13} height={13} /> {fmtMinutes(lesson.duration)}
+            </span>
+          ) : null}
+          {isDone ? (
+            <span className="chip chip-teal">
+              <Check /> خلصته
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="player">
+        {lesson.videoFile ? (
+          // الفيديو المرفوع بيتبعت من راوت محمي بيتأكد من الاشتراك
+          // eslint-disable-next-line jsx-a11y/media-has-caption
+          <video controls controlsList="nodownload" preload="metadata" src={`/api/media/video/${lesson.id}`} />
+        ) : embed && isDirect ? (
+          // eslint-disable-next-line jsx-a11y/media-has-caption
+          <video controls controlsList="nodownload" preload="metadata" src={embed} />
+        ) : embed ? (
+          <iframe
+            src={embed}
+            title={lesson.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <div className="player-empty">
+            <div>
+              <Lock width={26} height={26} style={{ margin: '0 auto 10px' }} />
+              فيديو الدرس هيتضاف قريب.
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="lesson-body">
+        <div>
+          <h1 className="lesson-title">{lesson.title}</h1>
+          {lesson.summary ? <p className="lesson-summary">{lesson.summary}</p> : null}
+
+          <div className="lesson-actions">
+            {user ? (
+              <form action={markLessonComplete}>
+                <input type="hidden" name="lessonId" value={lesson.id} />
+                {next ? <input type="hidden" name="next" value={`/courses/${lesson.courseId}/lessons/${next.id}`} /> : null}
+                <button className={`btn ${isDone ? 'btn-ghost' : 'btn-primary'}`} type="submit">
+                  <Check />
+                  {isDone ? 'علّمه كـ مكتمل تاني' : next ? 'خلصت الدرس — اللي بعده' : 'خلصت الدرس'}
+                </button>
+              </form>
+            ) : null}
+
+            <div className="row" style={{ marginInlineStart: 'auto' }}>
+              {prev ? (
+                <a className="btn btn-ghost btn-sm" href={`/courses/${lesson.courseId}/lessons/${prev.id}`}>
+                  <ArrowLeft width={15} height={15} />
+                  الدرس السابق
+                </a>
+              ) : null}
+              {next ? (
+                <a className="btn btn-dark btn-sm" href={`/courses/${lesson.courseId}/lessons/${next.id}`}>
+                  الدرس اللي بعده
+                  <ChevronLeft width={15} height={15} />
+                </a>
+              ) : (
+                <a className="btn btn-dark btn-sm" href={`/courses/${lesson.courseId}`}>
+                  رجوع للكورس
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div className="panel">
+            <div className="panel-head">
+              <h2>مذكرات الدرس</h2>
+              <span className="mono">{num(lesson.materials.length)} FILES</span>
+            </div>
+            <div className="panel-body">
+              {lesson.materials.length ? (
+                lesson.materials.map((material) => (
+                  <div className="note-row" key={material.id}>
+                    <span className="note-ico">
+                      <FileText />
+                    </span>
+                    <span className="note-main">
+                      <b>{material.title}</b>
+                      <span>{material.fileName ? 'PDF' : 'لينك خارجي'}</span>
+                    </span>
+                    <a
+                      className="btn btn-ghost btn-sm"
+                      href={material.fileName ? `/api/media/material/${material.id}` : material.externalUrl || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Download width={14} height={14} />
+                      فتح
+                    </a>
+                  </div>
+                ))
+              ) : (
+                <p className="small muted">مفيش مذكرات على الدرس ده.</p>
+              )}
+            </div>
+          </div>
+
+          <div className="card card-pad" style={{ marginTop: 16 }}>
+            <div className="mono small muted" style={{ marginBottom: 6 }}>
+              COURSE
+            </div>
+            <a href={`/courses/${lesson.courseId}`} style={{ fontWeight: 600 }}>
+              {lesson.course.title}
+            </a>
+            <div className="progress" style={{ marginTop: 12 }}>
+              <span style={{ width: `${lesson.course.lessons.length ? (done.size / lesson.course.lessons.length) * 100 : 0}%` }} />
+            </div>
+            <p className="small muted" style={{ marginTop: 8 }}>
+              {num(done.size)} من {num(lesson.course.lessons.length)} درس مكتمل
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

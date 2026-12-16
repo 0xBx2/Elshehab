@@ -1,0 +1,67 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Ticket } from '@/components/icons';
+
+const GROUPS = [
+  {
+    title: 'نظرة عامة',
+    items: [{ href: '/admin', label: 'الرئيسية', icon: Chart, exact: true }],
+  },
+  {
+    title: 'المحتوى',
+    items: [
+      { href: '/admin/courses', label: 'الكورسات', icon: BookOpen },
+      { href: '/admin/exams', label: 'الامتحانات', icon: Clipboard },
+    ],
+  },
+  {
+    title: 'الطلاب',
+    items: [
+      { href: '/admin/students', label: 'الطلاب والاشتراكات', icon: Cap },
+      { href: '/admin/codes', label: 'أكواد الاشتراك', icon: Ticket },
+    ],
+  },
+  {
+    title: 'الموقع',
+    items: [
+      { href: '/admin/settings', label: 'الإعدادات', icon: Grid },
+      { href: '/', label: 'فتح الموقع', icon: Home, external: true },
+    ],
+  },
+];
+
+export default function AdminSidebar() {
+  const pathname = usePathname() || '/admin';
+
+  const isActive = (item) => {
+    if (item.external) return false;
+    if (item.exact) return pathname === item.href;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
+
+  return (
+    <nav className="admin-side" aria-label="لوحة التحكم">
+      {GROUPS.map((group) => (
+        <div key={group.title}>
+          <div className="side-title">{group.title}</div>
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`side-link${isActive(item) ? ' is-active' : ''}`}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+              >
+                <Icon />
+                {item.label}
+              </a>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}

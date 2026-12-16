@@ -1,0 +1,103 @@
+import localFont from 'next/font/local';
+import './theme.css';
+import './globals.css';
+import { getSettings } from '@/lib/settings';
+import { getCurrentUser } from '@/lib/auth';
+import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
+
+const bodyFont = localFont({
+  variable: '--font-body',
+  display: 'swap',
+  fallback: ['system-ui', 'Segoe UI', 'sans-serif'],
+  src: [
+    { path: '../public/fonts/plex-400-arabic.woff2', weight: '400', style: 'normal' },
+    { path: '../public/fonts/plex-400-latin.woff2', weight: '400', style: 'normal' },
+    { path: '../public/fonts/plex-400-latin-ext.woff2', weight: '400', style: 'normal' },
+    { path: '../public/fonts/plex-500-arabic.woff2', weight: '500', style: 'normal' },
+    { path: '../public/fonts/plex-500-latin.woff2', weight: '500', style: 'normal' },
+    { path: '../public/fonts/plex-500-latin-ext.woff2', weight: '500', style: 'normal' },
+    { path: '../public/fonts/plex-600-arabic.woff2', weight: '600', style: 'normal' },
+    { path: '../public/fonts/plex-600-latin.woff2', weight: '600', style: 'normal' },
+    { path: '../public/fonts/plex-600-latin-ext.woff2', weight: '600', style: 'normal' },
+  ],
+});
+
+const displayFont = localFont({
+  variable: '--font-head',
+  display: 'swap',
+  fallback: ['system-ui', 'sans-serif'],
+  src: [
+    { path: '../public/fonts/cairo-800-arabic.woff2', weight: '800', style: 'normal' },
+    { path: '../public/fonts/cairo-800-latin.woff2', weight: '800', style: 'normal' },
+    { path: '../public/fonts/cairo-700-arabic.woff2', weight: '700', style: 'normal' },
+    { path: '../public/fonts/cairo-700-latin.woff2', weight: '700', style: 'normal' },
+  ],
+});
+
+const accentFont = localFont({
+  variable: '--font-accent',
+  display: 'swap',
+  fallback: ['Georgia', 'serif'],
+  src: [
+    { path: '../public/fonts/amiri-700-arabic.woff2', weight: '700', style: 'normal' },
+    { path: '../public/fonts/amiri-700-latin.woff2', weight: '700', style: 'normal' },
+  ],
+});
+
+const monoFont = localFont({
+  variable: '--font-mono',
+  display: 'swap',
+  fallback: ['ui-monospace', 'monospace'],
+  src: [
+    { path: '../public/fonts/mono-400-latin.woff2', weight: '400', style: 'normal' },
+    { path: '../public/fonts/mono-500-latin.woff2', weight: '500', style: 'normal' },
+  ],
+});
+
+const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+
+export async function generateMetadata() {
+  const settings = await getSettings();
+  return {
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: `${settings.siteName} — ${settings.teacherTitle} ${settings.teacherName}`,
+      template: `%s | ${settings.siteName}`,
+    },
+    description: settings.tagline,
+    applicationName: settings.siteName,
+    icons: { icon: '/img/favicon.svg' },
+    openGraph: {
+      type: 'website',
+      locale: 'ar_EG',
+      siteName: settings.siteName,
+      title: `${settings.siteName} — ${settings.teacherTitle} ${settings.teacherName}`,
+      description: settings.tagline,
+    },
+  };
+}
+
+export const viewport = {
+  themeColor: '#080A11',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }) {
+  const [settings, user] = await Promise.all([getSettings(), getCurrentUser()]);
+
+  return (
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${bodyFont.variable} ${displayFont.variable} ${accentFont.variable} ${monoFont.variable}`}
+    >
+      <body>
+        <SiteHeader settings={settings} user={user} />
+        <main className="site-main">{children}</main>
+        <SiteFooter settings={settings} />
+      </body>
+    </html>
+  );
+}
