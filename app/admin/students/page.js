@@ -58,13 +58,16 @@ export default async function AdminStudentsPage({ searchParams }) {
           <h1>الطلاب</h1>
           <p>{num(students.length)} طالب{term ? ` مطابق لـ «${term}»` : ''}.</p>
         </div>
-        <form action="/admin/students" method="get" className="row">
-          <input className="input" name="q" defaultValue={term} placeholder="اسم أو رقم أو بريد" style={{ width: 240 }} />
-          <button className="btn btn-ghost btn-sm" type="submit">
-            <Search width={15} height={15} />
-            بحث
-          </button>
-        </form>
+        <div className="row" style={{ gap: 8 }}>
+          <a className="btn btn-quiet btn-sm" href="/api/admin/students">تصدير CSV</a>
+          <form action="/admin/students" method="get" className="row">
+            <input className="input" name="q" defaultValue={term} placeholder="اسم أو رقم أو بريد" style={{ width: 240 }} />
+            <button className="btn btn-ghost btn-sm" type="submit">
+              <Search width={15} height={15} />
+              بحث
+            </button>
+          </form>
+        </div>
       </div>
 
       <div className="stack-12">

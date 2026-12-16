@@ -35,6 +35,11 @@ export default async function AdminWalletPage({ searchParams }) {
         </div>
       </div>
 
+      <div className="row" style={{ gap: 8, marginBottom: 16 }}>
+        <a className="btn btn-quiet btn-sm" href="/admin/wallet/report">تقرير المحفظة بفترة</a>
+        <a className="btn btn-quiet btn-sm" href="/api/admin/students">تصدير الطلاب CSV</a>
+      </div>
+
       <div className="panel" style={{ marginBottom: 22 }}>
         <div className="panel-head">
           <h2>طلبات شحن معلّقة</h2>

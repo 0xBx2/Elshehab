@@ -3590,3 +3590,10 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .notif-prefs summary { cursor: pointer; font-size: 13.5px; font-weight: 700; }
 .notif-prefs-body { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 10px; }
 .notif-prefs-body .small { flex: 1 1 100%; margin: 0; }
+
+/* تقرير المحفظة */
+.report-range { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.report-range .field { min-width: 150px; }
+.report-range-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.refund-form { display: flex; gap: 6px; align-items: center; }
+.refund-form .input { width: 150px; padding: 6px 8px; font-size: 12px; }

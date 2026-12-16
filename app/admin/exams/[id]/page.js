@@ -109,13 +109,16 @@ export default async function AdminExamPage({ params, searchParams }) {
             {num(exam._count.attempts)} محاولة
           </p>
         </div>
-        <form action={examDelete}>
-          <input type="hidden" name="id" value={exam.id} />
-          <button className="btn btn-danger btn-sm" type="submit">
-            <Trash width={15} height={15} />
-            حذف الامتحان
-          </button>
-        </form>
+        <div className="row" style={{ gap: 8 }}>
+          <a className="btn btn-quiet btn-sm" href={`/api/admin/exam-results?examId=${exam.id}`}>تصدير النتايج CSV</a>
+          <form action={examDelete}>
+            <input type="hidden" name="id" value={exam.id} />
+            <button className="btn btn-danger btn-sm" type="submit">
+              <Trash width={15} height={15} />
+              حذف الامتحان
+            </button>
+          </form>
+        </div>
       </div>
 
       <div className="admin-split">
