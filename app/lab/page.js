@@ -43,6 +43,17 @@ export default function LabPage() {
 
       <section className="section">
         <div className="wrap">
+          <form className="lab-search" action="/lab/search" method="get" style={{ marginBottom: 22 }}>
+            <input
+              className="input"
+              type="search"
+              name="q"
+              placeholder="دوّر في المعمل: عنصر، تفاعل، كارت، قانون"
+              aria-label="بحث في المعمل"
+            />
+            <button className="btn btn-primary" type="submit">دوّر</button>
+          </form>
+
           <div className="lab-grid">
             {TOOLS.map((tool) => {
               const Icon = tool.icon;
