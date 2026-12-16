@@ -4,6 +4,7 @@
 const { balanceEquation, parseFormula, parseSpecies } = require('../lib/lab/balance.js');
 const { ELEMENTS } = require('../lib/lab/elements.js');
 const { REACTIONS, REACTION_TYPES } = require('../lib/lab/reactions.js');
+const { FLASHCARDS, CARD_TOPICS } = require('../lib/lab/flashcards.js');
 
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };
@@ -149,6 +150,15 @@ for (const reaction of REACTIONS) {
 const coveredTypes = new Set(REACTIONS.map((r) => r.type));
 check('المكتبة بتغطي كل الأنواع المعروضة', Object.keys(REACTION_TYPES).every((key) => coveredTypes.has(key)), [...Object.keys(REACTION_TYPES)].filter((k) => !coveredTypes.has(k)).join(', '));
 check('كل الصفوف الثلاثة موجودة', ['1', '2', '3'].every((grade) => REACTIONS.some((r) => r.grade === grade)));
+
+/* ------------------------- كروت المراجعة ------------------------- */
+
+check('في 50 كارت على الأقل', FLASHCARDS.length >= 50, String(FLASHCARDS.length));
+check('كل كارت ليه وش وضهر', FLASHCARDS.every((card) => card.front && card.back));
+check('مفيش كارت مكرر', new Set(FLASHCARDS.map((card) => card.id)).size === FLASHCARDS.length);
+check('كل كارت تابع لقسم معروف', FLASHCARDS.every((card) => CARD_TOPICS[card.topic]));
+check('كل الأقسام فيها كروت', Object.keys(CARD_TOPICS).every((key) => FLASHCARDS.some((card) => card.topic === key)));
+check('مفيش إجابة طويلة زيادة', FLASHCARDS.every((card) => card.back.length <= 90), FLASHCARDS.filter((c) => c.back.length > 90).map((c) => c.id).join(', '));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
