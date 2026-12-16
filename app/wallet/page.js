@@ -28,7 +28,7 @@ export default async function WalletPage() {
         <div className="wrap">
           <span className="eyebrow">محفظتي</span>
           <h1>رصيدك: {num(balance)} ج.م</h1>
-          <p>كل حركة في المحفظة مسجلة: شحن، شراء درس، أو تعديل من الأستاذ.</p>
+          <p>كل حركة في المحفظة مسجلة: شحن، شراء حصة، أو تعديل من الأستاذ.</p>
         </div>
       </div>
 
@@ -101,7 +101,7 @@ export default async function WalletPage() {
 
             <a className="btn btn-ghost btn-block" href="/courses" style={{ marginTop: 14 }}>
               <ArrowLeft width={15} height={15} />
-              تصفح الكورسات
+              تصفح الدروس
             </a>
           </aside>
         </div>

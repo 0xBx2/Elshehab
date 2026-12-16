@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { Alert, ArrowLeft, Lock } from '@/components/icons';
 import { changePasswordAction, loginAction, signupAction } from '@/lib/actions/auth';
+import { TERMS } from '@/lib/labels';
 
 function Submit({ pending, label }) {
   return (
@@ -139,14 +140,20 @@ export function SignupForm({ next = '' }) {
       </label>
 
       <label className="field">
-        <span className="label">الصف الدراسي</span>
-        <select className="select" name="grade" defaultValue={state?.values?.grade || '3'}>
+        <span className="label">
+          {TERMS.grade.pick} <span className="req">*</span>
+        </span>
+        <select className="select" name="grade" defaultValue={state?.values?.grade || ''} required>
+          <option value="" disabled>
+            اختار صفك الدراسي
+          </option>
           {GRADES.map((grade) => (
             <option key={grade.value} value={grade.value}>
               {grade.label}
             </option>
           ))}
         </select>
+        <span className="hint">بتشوف حصص صفك بس، ولو غلطت كلّم الأستاذ يعدّله.</span>
       </label>
 
       <label className="field">

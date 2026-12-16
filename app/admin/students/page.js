@@ -93,7 +93,7 @@ export default async function AdminStudentsPage({ searchParams }) {
                 {verifyState(student) === 'email' ? <span className="chip chip-teal">متأكد بالبريد</span> : null}
                 {verifyState(student) === 'admin' ? <span className="chip chip-gold">متأكد بواسطة الأدمن</span> : null}
                 {verifyState(student) === 'none' ? <span className="chip chip-danger">مش متأكد</span> : null}
-                <span className="chip chip-teal">{student.enrollments.length} كورس</span>
+                <span className="chip chip-teal">{student.enrollments.length} درس</span>
                 {!student.isActive ? <span className="chip chip-danger">موقوف</span> : null}
                 <span className="small muted" style={{ marginInlineStart: 'auto' }}>
                   {fmtDate(student.createdAt)}
@@ -196,7 +196,7 @@ export default async function AdminStudentsPage({ searchParams }) {
                   </div>
 
                   <div>
-                    <h3 style={{ fontSize: 14, marginBottom: 10 }}>الكورسات المفتوحة</h3>
+                    <h3 style={{ fontSize: 14, marginBottom: 10 }}>الدروس المفتوحة</h3>
                     {student.enrollments.length ? (
                       student.enrollments.map((enrollment) => (
                         <div className="file-row" key={enrollment.id}>
@@ -216,7 +216,7 @@ export default async function AdminStudentsPage({ searchParams }) {
                         </div>
                       ))
                     ) : (
-                      <p className="small muted">مفيش كورسات مفتوحة.</p>
+                      <p className="small muted">مفيش دروس مفتوحة.</p>
                     )}
 
                     <h3 style={{ fontSize: 14, margin: '18px 0 10px' }}>الأكواد المفعّلة</h3>
@@ -254,7 +254,7 @@ export default async function AdminStudentsPage({ searchParams }) {
                       <input type="hidden" name="userId" value={student.id} />
                       <div className="form-grid">
                         <label className="field full">
-                          <span className="label">فتح كورس</span>
+                          <span className="label">فتح درس</span>
                           <select className="select" name="courseId" required>
                             {courses.map((course) => (
                               <option key={course.id} value={course.id}>
@@ -269,7 +269,7 @@ export default async function AdminStudentsPage({ searchParams }) {
                         </label>
                       </div>
                       <button className="btn btn-dark btn-sm" type="submit" style={{ marginTop: 10 }}>
-                        فتح الكورس
+                        فتح الدرس
                       </button>
                     </form>
                   </div>

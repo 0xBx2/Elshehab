@@ -43,11 +43,11 @@ export default function CourseCard({ course, enrolled = false, href }) {
         <h3 className="course-title">
           <a href={target}>{course.title}</a>
         </h3>
-        <p className="course-desc">{course.subtitle || course.description || 'كورس كامل بشرح ومذكرات وامتحانات.'}</p>
+        <p className="course-desc">{course.subtitle || course.description || 'درس كامل بشرح ومذكرات وامتحانات.'}</p>
 
         <div className="course-meta">
           <span>
-            <BookOpen /> {num(lessons)} درس
+            <BookOpen /> {num(lessons)} حصة
           </span>
           {minutes ? (
             <span>
@@ -76,7 +76,7 @@ export default function CourseCard({ course, enrolled = false, href }) {
   );
 }
 
-/** كورسات القسم العام: بيرجّع كورسات منشورة بس. */
+/** دروس القسم العام: بيرجّع دروس منشورة بس. */
 export async function publishedCourses(take) {
   return prisma.course.findMany({
     where: { isPublished: true },

@@ -36,7 +36,7 @@ export default async function AdminHomePage() {
           </a>
           <a className="btn btn-primary btn-sm" href="/admin/courses">
             <Plus width={16} height={16} />
-            كورس جديد
+            درس جديد
           </a>
         </div>
       </div>
@@ -48,9 +48,9 @@ export default async function AdminHomePage() {
           <div className="d">حساب مسجل</div>
         </div>
         <div className="stat-card">
-          <div className="k">الكورسات</div>
+          <div className="k">الدروس</div>
           <div className="v">{num(courses)}</div>
-          <div className="d">{num(lessons)} درس</div>
+          <div className="d">{num(lessons)} حصة</div>
         </div>
         <div className="stat-card">
           <div className="k">الامتحانات</div>
@@ -68,7 +68,7 @@ export default async function AdminHomePage() {
         <div>
           <div className="panel">
             <div className="panel-head">
-              <h2>الكورسات</h2>
+              <h2>الدروس</h2>
               <a className="link-arrow" href="/admin/courses">
                 إدارة
                 <ArrowLeft width={14} height={14} />
@@ -78,9 +78,9 @@ export default async function AdminHomePage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>الكورس</th>
+                    <th>الدرس</th>
                     <th>الصف</th>
-                    <th>دروس</th>
+                    <th>حصص</th>
                     <th>طلاب</th>
                     <th>الحالة</th>
                   </tr>
@@ -107,7 +107,7 @@ export default async function AdminHomePage() {
                   ) : (
                     <tr>
                       <td colSpan={5} className="small muted">
-                        مفيش كورسات لسه. ابدأ بإنشاء كورس.
+                        مفيش دروس لسه. ابدأ بإنشاء درس.
                       </td>
                     </tr>
                   )}
@@ -177,13 +177,13 @@ export default async function AdminHomePage() {
             </div>
             <div className="stack-8">
               <a className="side-link" style={{ color: 'var(--ink-2)' }} href="/admin/courses">
-                <BookOpen width={16} height={16} /> إضافة درس أو مذكرة
+                <BookOpen width={16} height={16} /> إضافة حصة أو مذكرة
               </a>
               <a className="side-link" style={{ color: 'var(--ink-2)' }} href="/admin/exams">
                 <Clipboard width={16} height={16} /> بناء امتحان جديد
               </a>
               <a className="side-link" style={{ color: 'var(--ink-2)' }} href="/admin/students">
-                <Users width={16} height={16} /> فتح كورس لطالب
+                <Users width={16} height={16} /> فتح درس لطالب
               </a>
             </div>
           </div>

@@ -18,8 +18,8 @@ export default async function AdminCoursesPage({ searchParams }) {
     <>
       <div className="admin-head">
         <div>
-          <h1>الكورسات</h1>
-          <p>كل كورس بيتبني على صف، وممكن تحدد له مسار اختياري.</p>
+          <h1>الدروس</h1>
+          <p>كل درس بيتبني على صف، وممكن تحدد له مسار اختياري.</p>
         </div>
       </div>
 
@@ -30,9 +30,9 @@ export default async function AdminCoursesPage({ searchParams }) {
           <table className="table">
             <thead>
               <tr>
-                <th>الكورس</th>
+                <th>الدرس</th>
                 <th>الصف</th>
-                <th>دروس</th>
+                <th>حصص</th>
                 <th>امتحانات</th>
                 <th>طلاب</th>
                 <th>السعر</th>
@@ -73,7 +73,7 @@ export default async function AdminCoursesPage({ searchParams }) {
               ) : (
                 <tr>
                   <td colSpan={8} className="small muted">
-                    مفيش كورسات لسه.
+                    مفيش دروس لسه.
                   </td>
                 </tr>
               )}
@@ -82,14 +82,14 @@ export default async function AdminCoursesPage({ searchParams }) {
         </div>
 
         <div className="form-card">
-          <h2>كورس جديد</h2>
-          <p>اكتب الأساسيات، وبعدها تضيف الدروس والامتحانات من صفحة الكورس.</p>
+          <h2>درس جديد</h2>
+          <p>اكتب الأساسيات، وبعدها تضيف الحصص والامتحانات من صفحة الدرس.</p>
 
           <form action={courseCreate}>
             <div className="form-grid">
               <label className="field full">
                 <span className="label">
-                  اسم الكورس <span className="req">*</span>
+                  اسم الدرس <span className="req">*</span>
                 </span>
                 <input className="input" name="title" required placeholder="كيمياء تانية ثانوي — الترم الأول" />
               </label>
@@ -112,12 +112,12 @@ export default async function AdminCoursesPage({ searchParams }) {
 
               <label className="field full">
                 <span className="label">وصف قصير</span>
-                <input className="input" name="subtitle" placeholder="سطر واحد بيظهر تحت اسم الكورس" />
+                <input className="input" name="subtitle" placeholder="سطر واحد بيظهر تحت اسم الدرس" />
               </label>
 
               <label className="field full">
-                <span className="label">وصف الكورس</span>
-                <textarea className="textarea" name="description" placeholder="الكورس بيغطي إيه، ولمين؟" />
+                <span className="label">وصف الدرس</span>
+                <textarea className="textarea" name="description" placeholder="الدرس بيغطي إيه، ولمين؟" />
               </label>
 
               <label className="field">
@@ -127,7 +127,7 @@ export default async function AdminCoursesPage({ searchParams }) {
               </label>
 
               <label className="field">
-                <span className="label">لون الكورس</span>
+                <span className="label">لون الدرس</span>
                 <select className="select" name="accent" defaultValue="blue">
                   <option value="blue">أزرق</option>
                   <option value="cyan">سماوي</option>
@@ -143,14 +143,14 @@ export default async function AdminCoursesPage({ searchParams }) {
 
               <label className="check" style={{ marginTop: 26 }}>
                 <input type="checkbox" name="isPublished" />
-                <span>نشر الكورس على الموقع</span>
+                <span>نشر الدرس على الموقع</span>
               </label>
             </div>
 
             <div className="form-actions">
               <button className="btn btn-primary" type="submit">
                 <Plus width={16} height={16} />
-                إنشاء الكورس
+                إنشاء الدرس
               </button>
               <a className="btn btn-quiet" href="/admin/courses">
                 إلغاء
@@ -163,7 +163,7 @@ export default async function AdminCoursesPage({ searchParams }) {
       {courses.length ? (
         <p className="small muted" style={{ marginTop: 16 }}>
           <BookOpen width={14} height={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> إجمالي{' '}
-          {num(courses.length)} كورس · {num(courses.reduce((sum, course) => sum + course._count.lessons, 0))} درس.
+          {num(courses.length)} درس · {num(courses.reduce((sum, course) => sum + course._count.lessons, 0))} حصة.
         </p>
       ) : null}
     </>

@@ -6,7 +6,7 @@ export default function SiteFooter({ settings }) {
   const year = new Date().getFullYear();
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
-    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`أهلاً أستاذ ${settings.teacherName}، عايز أسأل عن الكورسات`)}`
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`أهلاً أستاذ ${settings.teacherName}، عايز أسأل عن الدروس`)}`
     : '';
 
   return (
@@ -24,7 +24,7 @@ export default function SiteFooter({ settings }) {
 
         <div className="foot-col">
           <h4 className="foot-title">المنصة</h4>
-          <a href="/courses">الكورسات</a>
+          <a href="/courses">الدروس</a>
           <a href="/about">عن الأستاذ</a>
           <a href="/contact">تواصل معانا</a>
         </div>

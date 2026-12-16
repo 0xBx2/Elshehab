@@ -230,7 +230,7 @@ export default async function AdminExamPage({ params, searchParams }) {
               ملاحظة
             </div>
             <p className="small muted" style={{ lineHeight: 1.9 }}>
-              الطالب بيشوف الامتحان بس لو مشترك في الكورس. المؤقت بيبدأ أول ما يدوس «ابدأ»، والتسليم بيتم
+              الطالب بيشوف الامتحان بس لو مشترك في الدرس. المؤقت بيبدأ أول ما يدوس «ابدأ»، والتسليم بيتم
               أوتوماتيك لما الوقت يخلص.
             </p>
             <a className="btn btn-ghost btn-sm" href="/admin/exams" style={{ marginTop: 12 }}>

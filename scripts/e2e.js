@@ -74,6 +74,7 @@ async function main() {
     await page.type('input[name="phone"]', phone);
     await page.type('input[name="guardianPhone"]', '01098765432');
     await page.type('input[name="password"]', 'student12345');
+    await page.select('select[name="grade"]', String(course.grade || '2'));
     await Promise.all([
       page.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }),
       page.click('form button[type="submit"]'),
@@ -82,6 +83,16 @@ async function main() {
 
     const createdStudent = await prisma.user.findUnique({ where: { phone } });
     check('رقم ولي الأمر محفوظ', createdStudent?.guardianPhone === '01098765432', createdStudent?.guardianPhone || 'فاضي');
+
+    check('الصف الدراسي اتسجل من التسجيل', createdStudent?.grade === String(course.grade || '2'), createdStudent?.grade || 'فاضي');
+
+    // الطالب بيشوف دروس صفه بس
+    const otherGrade = String(course.grade) === '1' ? '3' : '1';
+    await page.goto(`${BASE}/courses`, { waitUntil: 'networkidle2' });
+    const listingBody = await page.evaluate(() => document.body.innerText);
+    check('صفحة الدروس فيها درس صفه', listingBody.includes(course.title));
+    await page.goto(`${BASE}/courses/${course.id}`, { waitUntil: 'networkidle2' });
+    check('الطالب بيفتح درس صفه', page.url().includes(`/courses/${course.id}`), page.url());
 
     // الطالب مش مسموح له يدخل لوحة التحكم
     await page.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
@@ -292,10 +303,10 @@ async function main() {
     check('إنشاء حساب إداري جديد', secondAdmin?.role === 'admin', secondAdmin?.role || 'مش موجود');
     await adminPage.screenshot({ path: path.join(SHOTS, '11-admin-admins.png'), fullPage: true });
 
-    // درس فيه امتحان: بنشوف لوحة امتحان الدرس في محرر الدرس
+    // حصة فيها امتحان: بنشوف لوحة امتحان الحصة في محرر الحصة
     await adminPage.goto(`${BASE}/admin/courses/${course.id}/lessons/${lesson.id}`, { waitUntil: 'networkidle2' });
     const lessonHtml = await adminPage.$eval('body', (el) => el.textContent);
-    check('محرر الدرس فيه امتحان الدرس', lessonHtml.includes('امتحان الدرس'));
+    check('محرر الحصة فيه امتحان الحصة', lessonHtml.includes('امتحان الحصة'));
     await adminPage.screenshot({ path: path.join(SHOTS, '12-admin-lesson.png'), fullPage: true });
     await prisma.user.deleteMany({ where: { phone: adminPhone } });
 

@@ -2,6 +2,7 @@ import { requireUser } from '@/lib/auth';
 import { EmptyCoursesArt } from '@/components/chem/Illustrations';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
+import { scopeGrade } from '@/lib/grade-scope';
 import { fmtDate, fmtDateTime, fmtPhone, gradeLabel, money, num } from '@/lib/format';
 import RedeemForm from '@/components/RedeemForm';
 import { ChangePasswordForm } from '@/components/auth/Forms';
@@ -16,7 +17,12 @@ export const metadata = { title: 'حسابي', robots: { index: false, follow: f
 export default async function DashboardPage() {
   const user = await requireUser('/dashboard');
 
-  const enrollments = await activeEnrollments(user.id);
+  const allEnrollments = await activeEnrollments(user.id);
+  // الطالب بيشوف دروس صفه بس — حتى لو اتسجل في غيرها بالغلط
+  const gradeScope = scopeGrade(user);
+  const enrollments = gradeScope
+    ? allEnrollments.filter((row) => !row.course.grade || row.course.grade === gradeScope)
+    : allEnrollments;
   const courseIds = enrollments.map((row) => row.courseId);
 
   const [progressRows, lessonsByCourse, attempts] = await Promise.all([
@@ -60,8 +66,8 @@ export default async function DashboardPage() {
           <h1>أهلاً {user.name.split(' ')[0]}</h1>
           <p>
             {cards.length
-              ? `${cards.length} كورس مفتوح في حسابك · خلّصت ${num(totalDone)} درس.`
-              : 'لسه مفيش كورسات مفتوحة في حسابك. فعّل كود اشتراك أو اختار كورس.'}
+              ? `${cards.length} درس مفتوح في حسابك · خلّصت ${num(totalDone)} حصة.`
+              : 'لسه مفيش دروس مفتوحة في حسابك. فعّل كود اشتراك أو اختار درس.'}
           </p>
         </div>
       </div>
@@ -74,9 +80,9 @@ export default async function DashboardPage() {
           <div>
             <div className="panel">
               <div className="panel-head">
-                <h2>كورساتي</h2>
+                <h2>دروسي</h2>
                 <a className="link-arrow" href="/courses">
-                  كورسات تانية
+                  دروس تانية
                   <ArrowLeft width={15} height={15} />
                 </a>
               </div>
@@ -92,7 +98,7 @@ export default async function DashboardPage() {
                         <div className="my-course-meta">
                           {card.course.grade ? <span>{gradeLabel(card.course.grade)}</span> : null}
                           <span>
-                            {num(card.done)} من {num(card.total)} درس
+                            {num(card.done)} من {num(card.total)} حصة
                           </span>
                           {card.enrollment.expiresAt ? <span>ساري لحد {fmtDate(card.enrollment.expiresAt)}</span> : null}
                         </div>
@@ -117,9 +123,9 @@ export default async function DashboardPage() {
                 <div className="panel-body">
                   <div className="empty">
                     <EmptyCoursesArt />
-                    <p style={{ marginBottom: 14 }}>مفيش كورس مفتوح لسه.</p>
+                    <p style={{ marginBottom: 14 }}>مفيش درس مفتوح لسه.</p>
                     <a className="btn btn-primary btn-sm" href="/courses">
-                      تصفح الكورسات
+                      تصفح الدروس
                     </a>
                   </div>
                 </div>
@@ -163,7 +169,7 @@ export default async function DashboardPage() {
                 <span className="mono">CODE</span>
               </div>
               <div className="redeem-box">
-                <p>عندك كود اشتراك؟ اكتبه هنا والكورس بيفتح على طول.</p>
+                <p>عندك كود اشتراك؟ اكتبه هنا والدرس بيفتح على طول.</p>
                 <RedeemForm compact />
               </div>
             </div>

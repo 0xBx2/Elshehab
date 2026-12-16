@@ -26,7 +26,7 @@ const artProps = {
 
 /* ---------- رموز 24px ---------- */
 
-/** دورق مخروطي — الدرس */
+/** دورق مخروطي — الحصة */
 export function FlaskMark({ className = 'mark', ...rest }) {
   return (
     <svg className={className} viewBox="0 0 24 24" {...markProps} {...rest}>
@@ -105,7 +105,7 @@ function Art({ children, className = 'art', ...rest }) {
   );
 }
 
-/** مفيش كورسات: رف فاضي ودورق */
+/** مفيش دروس: رف فاضي ودورق */
 export function EmptyCoursesArt(props) {
   return (
     <Art {...props}>
@@ -159,7 +159,7 @@ export function EmptyParentArt(props) {
   );
 }
 
-/** مفيش دروس: أنبوبة وكأس على حامل */
+/** مفيش حصص: أنبوبة وكأس على حامل */
 export function EmptyLessonsArt(props) {
   return (
     <Art {...props}>

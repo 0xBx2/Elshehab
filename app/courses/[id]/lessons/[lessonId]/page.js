@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   const { lessonId } = await params;
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { title: true } });
-  return { title: lesson?.title || 'درس' };
+  return { title: lesson?.title || 'حصة' };
 }
 
 export default async function LessonPage({ params }) {
@@ -41,7 +41,7 @@ export default async function LessonPage({ params }) {
 
   const access = await lessonAccess(user, lesson);
 
-  // الدرس مقفول: لو بيتباع لوحده ولسه مش متاح، بنعرضله الشراء من الرصيد
+  // الحصة مقفول: لو بيتباع لوحده ولسه مش متاح، بنعرضله الشراء من الرصيد
   if (!access.allowed) {
     if (!user) redirect(`/login?next=${encodeURIComponent(`/courses/${lesson.courseId}/lessons/${lesson.id}`)}`);
     if (user.role !== 'student' || !lesson.price) redirect(`/courses/${lesson.courseId}`);
@@ -53,14 +53,14 @@ export default async function LessonPage({ params }) {
     return (
       <div className="wrap lesson-shell">
         <div className="breadcrumb small muted" style={{ marginBottom: 14 }}>
-          <a href={`/courses/${lesson.courseId}`}>{lesson.course.title}</a> / درس مقفول
+          <a href={`/courses/${lesson.courseId}`}>{lesson.course.title}</a> / حصة مقفول
         </div>
 
         <div className="card card-pad" style={{ maxWidth: 620, marginInline: 'auto', textAlign: 'center' }}>
-          <span className="eyebrow">درس مقفول</span>
+          <span className="eyebrow">حصة مقفول</span>
           <h1 style={{ fontSize: 24, marginBottom: 8 }}>{lesson.title}</h1>
           <p className="small muted" style={{ marginBottom: 18 }}>
-            الدرس ده مش ضمن اشتراكك في الكورس، وتقدر تشتريه لوحده من رصيدك.
+            الحصة ده مش ضمن اشتراكك في الدرس، وتقدر تشتريه لوحده من رصيدك.
           </p>
 
           <div className="side-price" style={{ marginBottom: 16 }}>
@@ -71,7 +71,7 @@ export default async function LessonPage({ params }) {
           <BuyLessonButton lessonId={lesson.id} price={lesson.price} balance={balance} />
 
           <p className="small muted" style={{ marginTop: 16 }}>
-            أو <a href="/courses" style={{ color: 'var(--accent-deep)' }}>اشترك في الكورس كامل</a>
+            أو <a href="/courses" style={{ color: 'var(--accent-deep)' }}>اشترك في الدرس كامل</a>
           </p>
         </div>
       </div>
@@ -92,15 +92,15 @@ export default async function LessonPage({ params }) {
     <div className="wrap lesson-shell">
       <div className="lesson-top">
         <div className="breadcrumb">
-          <a href="/courses">الكورسات</a>
+          <a href="/courses">الدروس</a>
           <span>/</span>
           <a href={`/courses/${lesson.courseId}`}>{lesson.course.title}</a>
           <span>/</span>
-          <span>الدرس {num(index + 1)}</span>
+          <span>الحصة {num(index + 1)}</span>
         </div>
         <div className="row">
           <span className="chip">
-            درس {num(index + 1)} من {num(lesson.course.lessons.length)}
+            حصة {num(index + 1)} من {num(lesson.course.lessons.length)}
           </span>
           {lesson.duration ? (
             <span className="chip">
@@ -134,7 +134,7 @@ export default async function LessonPage({ params }) {
           <div className="player-empty">
             <div>
               <Lock width={26} height={26} style={{ margin: '0 auto 10px' }} />
-              فيديو الدرس هيتضاف قريب.
+              فيديو الحصة هيتضاف قريب.
             </div>
           </div>
         )}
@@ -152,7 +152,7 @@ export default async function LessonPage({ params }) {
                 {next ? <input type="hidden" name="next" value={`/courses/${lesson.courseId}/lessons/${next.id}`} /> : null}
                 <button className={`btn ${isDone ? 'btn-ghost' : 'btn-primary'}`} type="submit">
                   <Check />
-                  {isDone ? 'علّمه كـ مكتمل تاني' : next ? 'خلصت الدرس — اللي بعده' : 'خلصت الدرس'}
+                  {isDone ? 'علّمه كـ مكتمل تاني' : next ? 'خلصت الحصة — اللي بعده' : 'خلصت الحصة'}
                 </button>
               </form>
             ) : null}
@@ -161,17 +161,17 @@ export default async function LessonPage({ params }) {
               {prev ? (
                 <a className="btn btn-ghost btn-sm" href={`/courses/${lesson.courseId}/lessons/${prev.id}`}>
                   <ArrowLeft width={15} height={15} />
-                  الدرس السابق
+                  الحصة السابق
                 </a>
               ) : null}
               {next ? (
                 <a className="btn btn-dark btn-sm" href={`/courses/${lesson.courseId}/lessons/${next.id}`}>
-                  الدرس اللي بعده
+                  الحصة اللي بعده
                   <ChevronLeft width={15} height={15} />
                 </a>
               ) : (
                 <a className="btn btn-dark btn-sm" href={`/courses/${lesson.courseId}`}>
-                  رجوع للكورس
+                  رجوع للدرس
                 </a>
               )}
             </div>
@@ -181,7 +181,7 @@ export default async function LessonPage({ params }) {
         <aside>
           <div className="panel">
             <div className="panel-head">
-              <h2>مذكرات الدرس</h2>
+              <h2>مذكرات الحصة</h2>
               <span className="mono">{num(lesson.materials.length)} FILES</span>
             </div>
             <div className="panel-body">
@@ -207,7 +207,7 @@ export default async function LessonPage({ params }) {
                   </div>
                 ))
               ) : (
-                <p className="small muted">مفيش مذكرات على الدرس ده.</p>
+                <p className="small muted">مفيش مذكرات على الحصة ده.</p>
               )}
             </div>
           </div>
@@ -223,7 +223,7 @@ export default async function LessonPage({ params }) {
               <span style={{ width: `${lesson.course.lessons.length ? (done.size / lesson.course.lessons.length) * 100 : 0}%` }} />
             </div>
             <p className="small muted" style={{ marginTop: 8 }}>
-              {num(done.size)} من {num(lesson.course.lessons.length)} درس مكتمل
+              {num(done.size)} من {num(lesson.course.lessons.length)} حصة مكتمل
             </p>
           </div>
         </aside>

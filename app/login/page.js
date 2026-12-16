@@ -20,17 +20,17 @@ export default async function LoginPage({ searchParams }) {
         <div>
           <span className="eyebrow">دخول الطلاب</span>
           <h2>كمّل من المكان اللي وقفت فيه.</h2>
-          <p>دروسك، مذكراتك، وامتحاناتك كلها محفوظة في حسابك — ونتايجك بتفضل معاك.</p>
+          <p>حصصك، مذكراتك، وامتحاناتك كلها محفوظة في حسابك — ونتايجك بتفضل معاك.</p>
 
           <div className="auth-points">
             <div className="auth-point">
-              <Check /> تقدمك في كل كورس محفوظ.
+              <Check /> تقدمك في كل درس محفوظ.
             </div>
             <div className="auth-point">
               <Check /> محاولات الامتحانات ودرجاتك في مكان واحد.
             </div>
             <div className="auth-point">
-              <Check /> مذكرات PDF لكل درس طول ما اشتراكك ساري.
+              <Check /> مذكرات PDF لكل حصة طول ما اشتراكك ساري.
             </div>
           </div>
         </div>

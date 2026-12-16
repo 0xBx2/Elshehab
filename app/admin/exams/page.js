@@ -18,11 +18,11 @@ export default async function AdminExamsPage() {
       <div className="admin-head">
         <div>
           <h1>الامتحانات</h1>
-          <p>كل امتحان تابع لكورس. الأسئلة والدرجات بتتظبط من صفحة الامتحان.</p>
+          <p>كل امتحان تابع لدرس. الأسئلة والدرجات بتتظبط من صفحة الامتحان.</p>
         </div>
         <a className="btn btn-ghost btn-sm" href="/admin/courses">
           <Clipboard width={16} height={16} />
-          إضافة من صفحة الكورس
+          إضافة من صفحة الدرس
         </a>
       </div>
 
@@ -31,7 +31,7 @@ export default async function AdminExamsPage() {
           <thead>
             <tr>
               <th>الامتحان</th>
-              <th>الكورس</th>
+              <th>الدرس</th>
               <th>أسئلة</th>
               <th>محاولات</th>
               <th>المدة</th>
@@ -69,7 +69,7 @@ export default async function AdminExamsPage() {
             ) : (
               <tr>
                 <td colSpan={7} className="small muted">
-                  مفيش امتحانات لسه. اعمل امتحان من صفحة الكورس.
+                  مفيش امتحانات لسه. اعمل امتحان من صفحة الدرس.
                 </td>
               </tr>
             )}

@@ -112,10 +112,10 @@ export async function POST(request) {
     const file = await receiveFile(request, kind);
 
     if (kind === 'video') {
-      if (!lessonId) return fail('الدرس مش محدد');
+      if (!lessonId) return fail('الحصة مش محدد');
 
       const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { videoFile: true } });
-      if (!lesson) return fail('الدرس مش موجود', 404);
+      if (!lesson) return fail('الحصة مش موجود', 404);
 
       await prisma.lesson.update({ where: { id: lessonId }, data: { videoFile: file.stored } });
 
@@ -127,7 +127,7 @@ export async function POST(request) {
         }
       }
     } else {
-      if (!courseId) return fail('الكورس مش محدد');
+      if (!courseId) return fail('الدرس مش محدد');
 
       await prisma.material.create({
         data: {

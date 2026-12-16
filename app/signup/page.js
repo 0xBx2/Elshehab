@@ -20,17 +20,17 @@ export default async function SignupPage({ searchParams }) {
         <div>
           <span className="eyebrow">حساب جديد</span>
           <h2>ابدأ الكيمياء بطريقة مرتبة.</h2>
-          <p>حساب واحد بيفتحلك كل كورساتك، دروسك، مذكراتك، وامتحاناتك بدرجاتها.</p>
+          <p>حساب واحد بيفتحلك كل دروسك، حصصك، مذكراتك، وامتحاناتك بدرجاتها.</p>
 
           <div className="auth-points">
             <div className="auth-point">
-              <Check /> الدروس مرتبة بترتيب المنهج، مش مقاطع مبعترة.
+              <Check /> الحصص مرتبة بترتيب المنهج، مش مقاطع مبعترة.
             </div>
             <div className="auth-point">
               <Check /> امتحان بعد كل جزء، ودرجتك بتظهر على طول.
             </div>
             <div className="auth-point">
-              <Check /> مذكرة PDF مع كل درس تقدر تحمّلها.
+              <Check /> مذكرة PDF مع كل حصة تقدر تحمّلها.
             </div>
           </div>
         </div>

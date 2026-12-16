@@ -3,8 +3,8 @@ import { fmtPhone, num } from '@/lib/format';
 
 export function Stats({ stats }) {
   const cells = [
-    { value: stats.courses, label: 'كورس منشور' },
-    { value: stats.lessons, label: 'درس بالفيديو' },
+    { value: stats.courses, label: 'درس منشور' },
+    { value: stats.lessons, label: 'حصة بالفيديو' },
     { value: stats.exams, label: 'امتحان جاهز' },
     { value: stats.students, label: 'طالب مسجل' },
   ];
@@ -36,7 +36,7 @@ export function HowItWorks({ settings, waLink }) {
             <span className="eyebrow">الاشتراك</span>
             <h2 className="section-title">إزاي تشترك في 3 خطوات</h2>
             <p className="section-sub">
-              مفيش دفع أونلاين ولا كروت. بتحوّل المبلغ، بتستلم كود، وبتفعّله في حسابك — والكورس بيفتح على طول.
+              مفيش دفع أونلاين ولا كروت. بتحوّل المبلغ، بتستلم كود، وبتفعّله في حسابك — والدرس بيفتح على طول.
             </p>
           </div>
         </div>
@@ -44,7 +44,7 @@ export function HowItWorks({ settings, waLink }) {
         <div className="steps">
           <div className="step">
             <div className="step-n">STEP 01</div>
-            <h3>حوّل قيمة الكورس</h3>
+            <h3>حوّل قيمة الدرس</h3>
             <p>فودافون كاش أو إنستاباي على رقم الأستاذ، واحتفظ بصورة التحويل.</p>
             <div className="pay-chips">
               {settings.vodafoneCash ? (
@@ -75,7 +75,7 @@ export function HowItWorks({ settings, waLink }) {
           <div className="step">
             <div className="step-n">STEP 02</div>
             <h3>ابعت الإيصال على واتساب</h3>
-            <p>ابعت صورة التحويل واسم الكورس، والأستاذ بيبعتلك كود اشتراك خاص بيك.</p>
+            <p>ابعت صورة التحويل واسم الدرس، والأستاذ بيبعتلك كود اشتراك خاص بيك.</p>
             {waLink ? (
               <a className="btn btn-ghost btn-sm" href={waLink} target="_blank" rel="noopener noreferrer" style={{ marginTop: 16 }}>
                 <WhatsApp width={16} height={16} />
@@ -87,7 +87,7 @@ export function HowItWorks({ settings, waLink }) {
           <div className="step">
             <div className="step-n">STEP 03</div>
             <h3>فعّل الكود وابدأ</h3>
-            <p>افتح صفحة تفعيل الكود، اكتبه، والكورس بيتفتح في حسابك بكل دروسه وامتحاناته.</p>
+            <p>افتح صفحة تفعيل الكود، اكتبه، والدرس بيتفتح في حسابك بكل حصصه وامتحاناته.</p>
             <a className="btn btn-dark btn-sm" href="/redeem" style={{ marginTop: 16 }}>
               تفعيل كود
             </a>
@@ -171,19 +171,19 @@ export function FeatureGrid() {
   const items = [
     {
       icon: <Play />,
-      title: 'شرح فيديو درس ورا درس',
-      text: 'كل درس فيديو مرتب بترتيب المنهج، مع ملخص مكتوب تحت الفيديو.',
+      title: 'شرح فيديو حصة ورا حصة',
+      text: 'كل حصة فيديو مرتب بترتيب المنهج، مع ملخص مكتوب تحت الفيديو.',
     },
     {
       icon: <FileText />,
-      title: 'مذكرات PDF لكل درس',
-      text: 'مذكرة قابلة للتحميل مع كل درس — تلخص الشرح وترتب المعادلات.',
+      title: 'مذكرات PDF لكل حصة',
+      text: 'مذكرة قابلة للتحميل مع كل حصة — تلخص الشرح وترتب المعادلات.',
       tone: 'teal',
     },
     {
       icon: <Target />,
       title: 'متابعة تقدمك',
-      text: 'المنصة بتعلّم الدرس اللي خلصته، وتوريك باقي كام في الكورس.',
+      text: 'المنصة بتعلّم الحصة اللي خلصته، وتوريك باقي كام في الدرس.',
       tone: 'ink',
     },
   ];
@@ -197,7 +197,7 @@ export function FeatureGrid() {
             <h2 className="section-title">كل اللي محتاجه في مكان واحد</h2>
           </div>
           <a className="link-arrow" href="/courses">
-            كل الكورسات
+            كل الدروس
             <Play width={14} height={14} />
           </a>
         </div>

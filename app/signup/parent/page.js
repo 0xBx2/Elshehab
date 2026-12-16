@@ -24,7 +24,7 @@ export default async function ParentSignupPage() {
 
           <div className="auth-points">
             <div className="auth-point">
-              <Check /> تشوف الدروس اللي خلّصها في كل كورس.
+              <Check /> تشوف الحصص اللي خلّصها في كل درس.
             </div>
             <div className="auth-point">
               <Check /> تشوف درجاته في كل امتحان ومحاولاته.

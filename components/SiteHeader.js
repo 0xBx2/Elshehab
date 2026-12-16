@@ -6,10 +6,11 @@ import { Brand } from './Logo';
 import { Close, LogOut, Menu } from './icons';
 import ThemeToggle from '@/components/ThemeToggle';
 import { logoutAction } from '@/lib/actions/auth';
+import { TERMS } from '@/lib/labels';
 
 const NAV = [
   { href: '/', label: 'الرئيسية' },
-  { href: '/courses', label: 'الكورسات' },
+  { href: '/courses', label: TERMS.course.theMany },
   { href: '/about', label: 'عن الأستاذ' },
   { href: '/contact', label: 'تواصل' },
 ];

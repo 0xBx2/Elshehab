@@ -27,7 +27,7 @@ export default async function AdminCodesPage({ searchParams }) {
       <div className="admin-head">
         <div>
           <h1>أكواد الاشتراك</h1>
-          <p>الكود بيفتح كورس للطالب لما يكتبه في صفحة التفعيل.</p>
+          <p>الكود بيفتح درس للطالب لما يكتبه في صفحة التفعيل.</p>
         </div>
       </div>
 
@@ -51,7 +51,7 @@ export default async function AdminCodesPage({ searchParams }) {
             <thead>
               <tr>
                 <th>الكود</th>
-                <th>الكورس</th>
+                <th>الدرس</th>
                 <th>استخدام</th>
                 <th>المدة</th>
                 <th>انتهاء</th>
@@ -123,13 +123,13 @@ export default async function AdminCodesPage({ searchParams }) {
 
         <div className="form-card">
           <h2>توليد أكواد</h2>
-          <p>اختار الكورس وعدد الأكواد. كل كود بيظهر هنا مرة واحدة.</p>
+          <p>اختار الدرس وعدد الأكواد. كل كود بيظهر هنا مرة واحدة.</p>
 
           <form action={codeCreate}>
             <div className="form-grid">
               <label className="field full">
                 <span className="label">
-                  الكورس <span className="req">*</span>
+                  الدرس <span className="req">*</span>
                 </span>
                 <select className="select" name="courseId" required>
                   {courses.length ? (
@@ -139,7 +139,7 @@ export default async function AdminCodesPage({ searchParams }) {
                       </option>
                     ))
                   ) : (
-                    <option value="">مفيش كورسات — اعمل كورس الأول</option>
+                    <option value="">مفيش دروس — اعمل درس الأول</option>
                   )}
                 </select>
               </label>

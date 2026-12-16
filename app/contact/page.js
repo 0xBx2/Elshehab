@@ -11,7 +11,7 @@ export default async function ContactPage() {
   const settings = await getSettings();
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
-    ? `https://wa.me/${waNumber}?text=${encodeURIComponent('أهلاً، محتاج أسأل عن كورسات الكيمياء')}`
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent('أهلاً، محتاج أسأل عن دروس الكيمياء')}`
     : '';
 
   const rows = [
@@ -67,7 +67,7 @@ export default async function ContactPage() {
             <h3 style={{ fontSize: 17, marginBottom: 8 }}>3 خطوات بس</h3>
             <div className="stack-12">
               <div className="cred">
-                <span className="chip">1</span> حوّل قيمة الكورس على فودافون كاش أو إنستاباي.
+                <span className="chip">1</span> حوّل قيمة الدرس على فودافون كاش أو إنستاباي.
               </div>
               <div className="cred">
                 <span className="chip">2</span> ابعت صورة التحويل على واتساب.

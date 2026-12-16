@@ -25,7 +25,7 @@ export default async function RedeemPage() {
           </div>
           <div className="panel-body">
             <p className="small muted" style={{ marginBottom: 18 }}>
-              اكتب الكود اللي وصلك من الأستاذ بعد التحويل. الكورس بيفتح على طول في حسابك.
+              اكتب الكود اللي وصلك من الأستاذ بعد التحويل. الدرس بيفتح على طول في حسابك.
             </p>
 
             <RedeemForm />
@@ -40,7 +40,7 @@ export default async function RedeemPage() {
                 <Check /> لو الكود مش شغال، كلّم الأستاذ على واتساب وهو بيظبطه.
               </div>
               <div className="cred">
-                <Check /> بعد التفعيل هتلاقي الكورس في لوحة حسابك.
+                <Check /> بعد التفعيل هتلاقي الدرس في لوحة حسابك.
               </div>
             </div>
           </div>
@@ -51,7 +51,7 @@ export default async function RedeemPage() {
             <span className="eyebrow">محتاج كود؟</span>
             <h3 style={{ fontSize: 17, marginBottom: 8 }}>الدفع بفودافون كاش أو إنستاباي</h3>
             <p className="small muted" style={{ lineHeight: 1.9 }}>
-              حوّل قيمة الكورس، ابعت صورة التحويل على واتساب، والأستاذ بيبعتلك كود اشتراك.
+              حوّل قيمة الدرس، ابعت صورة التحويل على واتساب، والأستاذ بيبعتلك كود اشتراك.
             </p>
 
             <div className="pay-chips">
@@ -74,7 +74,7 @@ export default async function RedeemPage() {
 
             <a className="btn btn-ghost btn-block" href="/courses" style={{ marginTop: 8 }}>
               <Ticket width={16} height={16} />
-              تصفح الكورسات
+              تصفح الدروس
             </a>
           </div>
 

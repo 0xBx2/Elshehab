@@ -82,7 +82,7 @@ export default async function TakeExamPage({ params, searchParams }) {
     <div className="exam-shell">
       <h1 style={{ fontSize: 22, marginBottom: 6 }}>{attempt.exam.title}</h1>
       <p className="small muted" style={{ marginBottom: 20 }}>
-        {attempt.exam.courseId ? 'الكورس مفتوح في حسابك — بالتوفيق.' : ''} جاوب كل الأسئلة وبعدها سلّم.
+        {attempt.exam.courseId ? 'الدرس مفتوح في حسابك — بالتوفيق.' : ''} جاوب كل الأسئلة وبعدها سلّم.
       </p>
 
       <ExamRunner attemptId={attempt.id} questions={questions} endsAt={endsAt} />

@@ -90,19 +90,19 @@ export default async function ParentPage() {
                 </div>
 
                 <div className="panel-body">
-                  <h3 style={{ fontSize: 14, marginBottom: 10 }}>الكورسات المفتوحة</h3>
+                  <h3 style={{ fontSize: 14, marginBottom: 10 }}>الدروس المفتوحة</h3>
                   {row.courses.length ? (
                     row.courses.map((course) => (
                       <div className="result-row" key={course.id}>
                         <span className="name">
                           <b>{course.title}</b>
-                          <span>{num(course.done)} درس مكتمل</span>
+                          <span>{num(course.done)} حصة مكتمل</span>
                         </span>
                         <span className="chip">{course.done ? 'بيتابع' : 'لسه مبدأش'}</span>
                       </div>
                     ))
                   ) : (
-                    <p className="small muted">مفيش كورسات مفتوحة على حساب الطالب.</p>
+                    <p className="small muted">مفيش دروس مفتوحة على حساب الطالب.</p>
                   )}
 
                   <h3 style={{ fontSize: 14, margin: '18px 0 10px' }}>نتايج الامتحانات</h3>

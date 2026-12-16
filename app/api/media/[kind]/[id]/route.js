@@ -28,7 +28,7 @@ function notFound(message = 'الملف مش موجود') {
 }
 
 function forbidden() {
-  return new Response('محتاج اشتراك في الكورس عشان تفتح الملف ده', { status: 403 });
+  return new Response('محتاج اشتراك في الدرس عشان تفتح الملف ده', { status: 403 });
 }
 
 /**

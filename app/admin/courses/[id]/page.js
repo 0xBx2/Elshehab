@@ -43,11 +43,11 @@ export default async function AdminCoursePage({ params, searchParams }) {
         <div>
           <a className="small muted row" href="/admin/courses" style={{ marginBottom: 6 }}>
             <ArrowLeft width={14} height={14} />
-            كل الكورسات
+            كل الدروس
           </a>
           <h1>{course.title}</h1>
           <p>
-            {num(course.lessons.length)} درس · {num(course._count.enrollments)} طالب مشترك ·{' '}
+            {num(course.lessons.length)} حصة · {num(course._count.enrollments)} طالب مشترك ·{' '}
             {course.isPublished ? 'منشور' : 'مسودّة'}
           </p>
         </div>
@@ -59,7 +59,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
             <input type="hidden" name="id" value={course.id} />
             <button className="btn btn-danger btn-sm" type="submit">
               <Trash width={15} height={15} />
-              حذف الكورس
+              حذف الدرس
             </button>
           </form>
         </div>
@@ -71,7 +71,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
         <div>
           <div className="panel">
             <div className="panel-head">
-              <h2>الدروس</h2>
+              <h2>الحصص</h2>
               <span className="mono">
                 {num(course.lessons.length)} LESSONS · {fmtMinutes(totalMinutes) || '—'}
               </span>
@@ -82,7 +82,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>الدرس</th>
+                    <th>الحصة</th>
                     <th>الفيديو</th>
                     <th>مذكرات</th>
                     <th />
@@ -99,7 +99,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                           </a>
                           <div className="small muted">
                             {lesson.duration ? fmtMinutes(lesson.duration) : 'بدون مدة'}
-                            {lesson.isFree ? ' · درس مفتوح' : ''}
+                            {lesson.isFree ? ' · حصة مفتوح' : ''}
                           </div>
                         </td>
                         <td>
@@ -120,7 +120,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                             <form action={lessonDelete}>
                               <input type="hidden" name="id" value={lesson.id} />
                               <input type="hidden" name="courseId" value={course.id} />
-                              <button className="btn btn-quiet" type="submit" aria-label="حذف الدرس">
+                              <button className="btn btn-quiet" type="submit" aria-label="حذف الحصة">
                                 <Trash width={14} height={14} />
                               </button>
                             </form>
@@ -131,7 +131,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                   ) : (
                     <tr>
                       <td colSpan={5} className="small muted">
-                        مفيش دروس لسه. ضيف أول درس من الفورم اللي جنب.
+                        مفيش حصص لسه. ضيف أول حصة من الفورم اللي جنب.
                       </td>
                     </tr>
                   )}
@@ -142,7 +142,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
 
           <div className="panel" style={{ marginTop: 22 }}>
             <div className="panel-head">
-              <h2>امتحانات الكورس</h2>
+              <h2>امتحانات الدرس</h2>
               <span className="mono">{num(course.exams.length)} EXAMS</span>
             </div>
             <div className="table-wrap" style={{ border: 0, borderRadius: 0 }}>
@@ -184,7 +184,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                   ) : (
                     <tr>
                       <td colSpan={5} className="small muted">
-                        مفيش امتحانات على الكورس ده.
+                        مفيش امتحانات على الدرس ده.
                       </td>
                     </tr>
                   )}
@@ -195,7 +195,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
 
           <div className="panel" style={{ marginTop: 22 }}>
             <div className="panel-head">
-              <h2>مذكرات الكورس (عامة)</h2>
+              <h2>مذكرات الدرس (عامة)</h2>
               <span className="mono">{num(course.materials.length)} FILES</span>
             </div>
             <div className="panel-body">
@@ -219,7 +219,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                   </div>
                 ))
               ) : (
-                <p className="small muted">مفيش مذكرات عامة على الكورس.</p>
+                <p className="small muted">مفيش مذكرات عامة على الدرس.</p>
               )}
 
               <hr className="divider" />
@@ -267,14 +267,14 @@ export default async function AdminCoursePage({ params, searchParams }) {
 
         <div>
           <div className="form-card">
-            <h2>بيانات الكورس</h2>
+            <h2>بيانات الدرس</h2>
             <p>أي تعديل هنا بيظهر على الموقع فورًا بعد الحفظ.</p>
 
             <form action={courseUpdate}>
               <input type="hidden" name="id" value={course.id} />
               <div className="form-grid">
                 <label className="field full">
-                  <span className="label">اسم الكورس</span>
+                  <span className="label">اسم الدرس</span>
                   <input className="input" name="title" defaultValue={course.title} required />
                 </label>
 
@@ -340,22 +340,22 @@ export default async function AdminCoursePage({ params, searchParams }) {
           </div>
 
           <div className="form-card" style={{ marginTop: 18 }}>
-            <h2>إضافة درس</h2>
-            <p>الدرس بيتضاف في آخر الكورس، وتقدر تعدّله بعد كده.</p>
+            <h2>إضافة حصة</h2>
+            <p>الحصة بيتضاف في آخر الدرس، وتقدر تعدّله بعد كده.</p>
 
             <form action={lessonCreate}>
               <input type="hidden" name="courseId" value={course.id} />
               <div className="form-grid">
                 <label className="field full">
                   <span className="label">
-                    عنوان الدرس <span className="req">*</span>
+                    عنوان الحصة <span className="req">*</span>
                   </span>
-                  <input className="input" name="title" required placeholder="الدرس الأول: مقدمة" />
+                  <input className="input" name="title" required placeholder="الحصة الأول: مقدمة" />
                 </label>
 
                 <label className="field full">
                   <span className="label">ملخص</span>
-                  <input className="input" name="summary" placeholder="سطر عن الدرس" />
+                  <input className="input" name="summary" placeholder="سطر عن الحصة" />
                 </label>
 
                 <label className="field full">
@@ -370,14 +370,14 @@ export default async function AdminCoursePage({ params, searchParams }) {
 
                 <label className="check" style={{ marginTop: 26 }}>
                   <input type="checkbox" name="isFree" />
-                  <span>درس مفتوح للجميع</span>
+                  <span>حصة مفتوح للجميع</span>
                 </label>
               </div>
 
               <div className="form-actions">
                 <button className="btn btn-dark" type="submit">
                   <Video width={16} height={16} />
-                  إضافة الدرس
+                  إضافة الحصة
                 </button>
               </div>
             </form>
@@ -394,7 +394,7 @@ export default async function AdminCoursePage({ params, searchParams }) {
                   <span className="label">
                     اسم الامتحان <span className="req">*</span>
                   </span>
-                  <input className="input" name="title" required placeholder="امتحان الدرس الأول" />
+                  <input className="input" name="title" required placeholder="امتحان الحصة الأول" />
                 </label>
 
                 <label className="field">

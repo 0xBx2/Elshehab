@@ -12,11 +12,11 @@ export default function OfflinePage() {
         </div>
         <h1 className="section-title" style={{ marginTop: 18 }}>مفيش اتصال بالإنترنت</h1>
         <p className="section-sub" style={{ marginInline: 'auto' }}>
-          الصفحة دي محتاجة نت عشان تفتح. اتأكد من الاتصال وجرّب تاني — الدروس والامتحانات محتاجة اتصال دايمًا.
+          الصفحة دي محتاجة نت عشان تفتح. اتأكد من الاتصال وجرّب تاني — الحصص والامتحانات محتاجة اتصال دايمًا.
         </p>
         <div className="row" style={{ justifyContent: 'center', marginTop: 22 }}>
           <Link className="btn btn-primary" href="/">جرّب تاني</Link>
-          <Link className="btn btn-ghost" href="/courses">الكورسات</Link>
+          <Link className="btn btn-ghost" href="/courses">الدروس</Link>
         </div>
       </div>
     </section>

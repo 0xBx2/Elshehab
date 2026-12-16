@@ -106,7 +106,7 @@ export default async function ResultPage({ params }) {
           ) : null}
           <a className="btn btn-ghost" href={`/courses/${exam.course.id}`}>
             <ArrowLeft width={16} height={16} />
-            رجوع للكورس
+            رجوع للدرس
           </a>
         </div>
       </div>

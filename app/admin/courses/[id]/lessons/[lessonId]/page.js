@@ -39,7 +39,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
           </a>
           <h1>{lesson.title}</h1>
           <p>
-            {siblings} درس في الكورس · {lesson.duration ? fmtMinutes(lesson.duration) : 'بدون مدة'}
+            {siblings} حصة في الدرس · {lesson.duration ? fmtMinutes(lesson.duration) : 'بدون مدة'}
           </p>
         </div>
         <form action={lessonDelete}>
@@ -47,7 +47,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
           <input type="hidden" name="courseId" value={lesson.courseId} />
           <button className="btn btn-danger btn-sm" type="submit">
             <Trash width={15} height={15} />
-            حذف الدرس
+            حذف الحصة
           </button>
         </form>
       </div>
@@ -57,7 +57,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
       <div className="admin-split">
         <div>
           <div className="form-card">
-            <h2>بيانات الدرس</h2>
+            <h2>بيانات الحصة</h2>
             <form action={lessonUpdate}>
               <input type="hidden" name="id" value={lesson.id} />
               <input type="hidden" name="courseId" value={lesson.courseId} />
@@ -68,7 +68,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
                 </label>
 
                 <label className="field full">
-                  <span className="label">ملخص الدرس</span>
+                  <span className="label">ملخص الحصة</span>
                   <textarea className="textarea" name="summary" defaultValue={lesson.summary || ''} />
                 </label>
 
@@ -89,14 +89,14 @@ export default async function AdminLessonPage({ params, searchParams }) {
                 </label>
 
                 <label className="field">
-                  <span className="label">سعر الدرس من الرصيد (ج.م)</span>
+                  <span className="label">سعر الحصة من الرصيد (ج.م)</span>
                   <input className="input" name="price" type="number" min="0" defaultValue={lesson.price || 0} dir="ltr" />
-                  <span className="hint">0 = مش متاح للشراء لوحده. الدرس المجاني بيتحدد من الشيك بوكس فوق.</span>
+                  <span className="hint">0 = مش متاح للشراء لوحده. الحصة المجاني بيتحدد من الشيك بوكس فوق.</span>
                 </label>
 
                 <label className="check">
                   <input type="checkbox" name="isFree" defaultChecked={lesson.isFree} />
-                  <span>درس مجاني — مفتوح للجميع بدون اشتراك (معاينة)</span>
+                  <span>حصة مجاني — مفتوح للجميع بدون اشتراك (معاينة)</span>
                 </label>
 
                 {lesson.videoFile ? (
@@ -117,7 +117,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
 
           <div className="panel" style={{ marginTop: 18 }}>
             <div className="panel-head">
-              <h2>امتحان الدرس</h2>
+              <h2>امتحان الحصة</h2>
               <span className="mono">{lesson.exams.length} EXAMS</span>
             </div>
             <div className="panel-body">
@@ -137,7 +137,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
                   </div>
                 ))
               ) : (
-                <p className="small muted">مفيش امتحان على الدرس ده.</p>
+                <p className="small muted">مفيش امتحان على الحصة ده.</p>
               )}
 
               <hr className="divider" />
@@ -178,7 +178,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
           </div>
 
           <div className="form-card" style={{ marginTop: 18 }}>
-            <h2>فيديو الدرس</h2>
+            <h2>فيديو الحصة</h2>
             <p>
               {lesson.videoFile
                 ? 'فيه فيديو مرفوع على السيرفر. رفع فيديو جديد بيستبدل القديم.'
@@ -228,7 +228,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
         <div>
           <div className="panel">
             <div className="panel-head">
-              <h2>مذكرات الدرس</h2>
+              <h2>مذكرات الحصة</h2>
               <span className="mono">{lesson.materials.length} FILES</span>
             </div>
             <div className="panel-body">
@@ -250,7 +250,7 @@ export default async function AdminLessonPage({ params, searchParams }) {
                   </div>
                 ))
               ) : (
-                <p className="small muted">مفيش مذكرات على الدرس.</p>
+                <p className="small muted">مفيش مذكرات على الحصة.</p>
               )}
 
               <hr className="divider" />

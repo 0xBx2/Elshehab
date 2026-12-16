@@ -3,21 +3,23 @@ import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { GRADES, gradeLabel } from '@/lib/format';
 import { EmptyCoursesArt, GradeMark, MoleculeMark } from '@/components/chem/Illustrations';
+import { scopeGrade } from '@/lib/grade-scope';
+import { TERMS } from '@/lib/labels';
 import CourseCard from '@/components/CourseCard';
 import { BookOpen } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'الكورسات',
-  description: 'كورسات الكيمياء للأول والثاني والثالث الثانوي — دروس فيديو، مذكرات PDF، وامتحانات.',
+  title: TERMS.course.theMany,
+  description: 'دروس الكيمياء للأول والثاني والثالث الثانوي — حصص فيديو، مذكرات PDF، وامتحانات.',
 };
 
 export default async function CoursesPage({ searchParams }) {
   const params = await searchParams;
   const requested = String(params?.grade || '');
-  const activeGrade = GRADES.some((row) => row.value === requested) ? requested : '';
-
   const user = await getCurrentUser();
+  const forced = scopeGrade(user);
+  const activeGrade = forced || (GRADES.some((row) => row.value === requested) ? requested : '');
 
   const [courses, enrolled] = await Promise.all([
     prisma.course.findMany({
@@ -38,10 +40,10 @@ export default async function CoursesPage({ searchParams }) {
     <>
       <div className="page-head">
         <div className="wrap">
-          <span className="eyebrow">الكورسات</span>
-          <h1>{activeGrade ? gradeLabel(activeGrade) : 'كل الكورسات'}</h1>
+          <span className="eyebrow">{TERMS.course.theMany}</span>
+          <h1>{activeGrade ? gradeLabel(activeGrade) : `كل ${TERMS.course.theMany}`}</h1>
           <p>
-            {courses.length} كورس · {totalLessons} درس. كل كورس فيه شرح فيديو، مذكرة PDF لكل درس، وامتحانات
+            {courses.length} درس · {totalLessons} حصة. كل درس فيه شرح فيديو، مذكرة PDF لكل حصة، وامتحانات
             بتصحح نفسها.
           </p>
 
@@ -75,7 +77,7 @@ export default async function CoursesPage({ searchParams }) {
           ) : (
             <div className="empty">
               <EmptyCoursesArt />
-              <p>{activeGrade ? 'مفيش كورسات منشورة للصف ده لحد الآن.' : 'مفيش كورسات منشورة لحد الآن.'}</p>
+              <p>{activeGrade ? 'مفيش دروس منشورة للصف ده لحد الآن.' : 'مفيش دروس منشورة لحد الآن.'}</p>
             </div>
           )}
         </div>

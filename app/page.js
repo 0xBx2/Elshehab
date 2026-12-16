@@ -7,6 +7,7 @@ import { Stats, HowItWorks, ExamShowcase, FeatureGrid } from '@/components/landi
 import { About, Faq, CtaBand } from '@/components/landing/Story';
 import CourseCard, { publishedCourses } from '@/components/CourseCard';
 import { BookOpen } from '@/components/icons';
+import { TERMS } from '@/lib/labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export default async function HomePage() {
 
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
-    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`أهلاً أستاذ ${settings.teacherName}، عايز أسأل عن الكورسات`)}`
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`أهلاً أستاذ ${settings.teacherName}، عايز أسأل عن الدروس`)}`
     : '';
 
   return (
@@ -48,15 +49,15 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <span className="eyebrow">الكورسات</span>
-              <h2 className="section-title">اختار الكورس اللي محتاجه</h2>
+              <span className="eyebrow">{TERMS.course.theMany}</span>
+              <h2 className="section-title">اختار الدرس اللي محتاجه</h2>
               <p className="section-sub">
-                كل كورس فيه دروس فيديو مرتبة، مذكرة PDF مع كل درس، وامتحانات على كل جزء.
+                كل درس فيه حصص فيديو مرتبة، مذكرة PDF مع كل حصة، وامتحانات على كل جزء.
               </p>
             </div>
             <a className="btn btn-ghost" href="/courses">
               <BookOpen width={17} height={17} />
-              كل الكورسات
+              كل الدروس
             </a>
           </div>
 
@@ -69,7 +70,7 @@ export default async function HomePage() {
           ) : (
             <div className="empty">
               <EmptyCoursesArt />
-              <p>الكورسات بتتنزل هنا أول ما الأستاذ ينشرها.</p>
+              <p>الدروس بتتنزل هنا أول ما الأستاذ ينشرها.</p>
             </div>
           )}
         </div>

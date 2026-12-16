@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Shield, Ticket, Wallet } from '@/components/icons';
 import { BuretteMark, FlaskMark, TubeMark } from '@/components/chem/Illustrations';
+import { TERMS } from '@/lib/labels';
 
 const GROUPS = [
   {
@@ -12,7 +13,7 @@ const GROUPS = [
   {
     title: 'المحتوى',
     items: [
-      { href: '/admin/courses', label: 'الكورسات', icon: FlaskMark },
+      { href: '/admin/courses', label: TERMS.course.theMany, icon: FlaskMark },
       { href: '/admin/exams', label: 'الامتحانات', icon: TubeMark },
     ],
   },

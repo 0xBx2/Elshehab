@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { BeakerMark, EmptyLessonsArt, FlaskMark } from '@/components/chem/Illustrations';
+import { scopeGrade } from '@/lib/grade-scope';
 import { prisma } from '@/lib/db';
 import { activeEnrollments, completedLessonIds, courseAccess } from '@/lib/access';
 import { getSettings } from '@/lib/settings';
@@ -23,7 +24,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const course = await prisma.course.findUnique({ where: { id }, select: { title: true, subtitle: true } });
-  if (!course) return { title: 'الكورس مش موجود' };
+  if (!course) return { title: 'الدرس مش موجود' };
   return { title: course.title, description: course.subtitle || undefined };
 }
 
@@ -50,6 +51,10 @@ export default async function CoursePage({ params }) {
   if (!course) notFound();
   if (!course.isPublished && !isAdmin(user)) notFound();
 
+  // الطالب بيشوف دروس صفه بس
+  const gradeScope = scopeGrade(user);
+  if (gradeScope && course.grade && course.grade !== gradeScope) notFound();
+
   const [access, done, enrollments, settings] = await Promise.all([
     courseAccess(user, course.id),
     user ? completedLessonIds(user.id, course.id) : Promise.resolve(new Set()),
@@ -72,7 +77,7 @@ export default async function CoursePage({ params }) {
 
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
-    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`أهلاً، عايز أشترك في كورس: ${course.title}`)}`
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`أهلاً، عايز أشترك في درس: ${course.title}`)}`
     : '';
 
   return (
@@ -80,7 +85,7 @@ export default async function CoursePage({ params }) {
       <section className="course-hero">
         <div className="wrap">
           <div className="breadcrumb">
-            <a href="/courses">الكورسات</a>
+            <a href="/courses">الدروس</a>
             <span>/</span>
             <span>{course.title}</span>
           </div>
@@ -91,7 +96,7 @@ export default async function CoursePage({ params }) {
           <div className="course-hero-meta">
             {course.grade ? <span className="chip chip-dark">{course.grade}</span> : null}
             <span className="chip chip-dark">
-              <Video width={14} height={14} /> {num(course.lessons.length)} درس
+              <Video width={14} height={14} /> {num(course.lessons.length)} حصة
             </span>
             {totalMinutes ? (
               <span className="chip chip-dark">
@@ -116,7 +121,7 @@ export default async function CoursePage({ params }) {
         <div>
           {course.description ? (
             <div className="card card-pad" style={{ marginBottom: 26 }}>
-              <h2 style={{ fontSize: 17, marginBottom: 10 }}>عن الكورس</h2>
+              <h2 style={{ fontSize: 17, marginBottom: 10 }}>عن الدرس</h2>
               <p style={{ color: 'var(--muted)', fontSize: 15, lineHeight: 1.95, whiteSpace: 'pre-line' }}>
                 {course.description}
               </p>
@@ -124,7 +129,7 @@ export default async function CoursePage({ params }) {
           ) : null}
 
           <div className="spread" style={{ marginBottom: 12 }}>
-            <h2 style={{ fontSize: 18 }}>دروس الكورس</h2>
+            <h2 style={{ fontSize: 18 }}>حصص الدرس</h2>
             <span className="small muted mono">{num(course.lessons.length)} LESSONS</span>
           </div>
 
@@ -150,10 +155,10 @@ export default async function CoursePage({ params }) {
                         {[
                           lesson.duration ? fmtMinutes(lesson.duration) : null,
                           notes ? `${notes} مذكرة` : null,
-                          lesson.isFree ? 'درس مفتوح' : null,
+                          lesson.isFree ? 'حصة مفتوح' : null,
                         ]
                           .filter(Boolean)
-                          .join(' · ') || 'درس فيديو'}
+                          .join(' · ') || 'حصة فيديو'}
                       </span>
                     </span>
                     {!unlocked ? (
@@ -172,13 +177,13 @@ export default async function CoursePage({ params }) {
           ) : (
             <div className="empty">
               <EmptyLessonsArt />
-              <p>الدروس هتتنزل هنا قريب.</p>
+              <p>الحصص هتتنزل هنا قريب.</p>
             </div>
           )}
 
           {course.materials.length ? (
             <div style={{ marginTop: 30 }}>
-              <h2 style={{ fontSize: 18, marginBottom: 12 }}>مذكرات الكورس</h2>
+              <h2 style={{ fontSize: 18, marginBottom: 12 }}>مذكرات الدرس</h2>
               <div className="card card-pad">
                 {course.materials.map((material) => (
                   <div className="note-row" key={material.id}>
@@ -205,7 +210,7 @@ export default async function CoursePage({ params }) {
 
           {course.exams.length ? (
             <div style={{ marginTop: 30 }}>
-              <h2 style={{ fontSize: 18, marginBottom: 12 }}>امتحانات الكورس</h2>
+              <h2 style={{ fontSize: 18, marginBottom: 12 }}>امتحانات الدرس</h2>
               <div className="lesson-list">
                 {course.exams.map((exam) => {
                   const stat = attemptMap.get(exam.id);
@@ -245,7 +250,7 @@ export default async function CoursePage({ params }) {
             <>
               <div className="enrolled-badge">
                 <CheckCircle />
-                {access.reason === 'admin' ? 'أنت داخل كأدمن' : 'أنت مشترك في الكورس'}
+                {access.reason === 'admin' ? 'أنت داخل كأدمن' : 'أنت مشترك في الدرس'}
               </div>
 
               {enrollment?.expiresAt ? (
@@ -257,13 +262,13 @@ export default async function CoursePage({ params }) {
               {nextLesson ? (
                 <a className="btn btn-primary btn-block" href={`/courses/${course.id}/lessons/${nextLesson.id}`}>
                   <Play width={16} height={16} />
-                  {done.size ? 'كمّل من الدرس اللي بعده' : 'ابدأ أول درس'}
+                  {done.size ? 'كمّل من الحصة اللي بعده' : 'ابدأ أول حصة'}
                 </a>
               ) : null}
 
               <div className="side-list" style={{ marginTop: 18 }}>
                 <span>
-                  <Check /> {num(done.size)} من {num(course.lessons.length)} درس خلصتهم
+                  <Check /> {num(done.size)} من {num(course.lessons.length)} حصة خلصتهم
                 </span>
               </div>
 
@@ -275,21 +280,21 @@ export default async function CoursePage({ params }) {
             <>
               <div className="side-price">
                 {money(course.price)}
-                {course.price ? <small>دفعة واحدة · الكورس كامل</small> : <small>مفتوح للجميع</small>}
+                {course.price ? <small>دفعة واحدة · الدرس كامل</small> : <small>مفتوح للجميع</small>}
               </div>
 
               <ul className="side-list">
                 <li>
-                  <Video /> {num(course.lessons.length)} درس فيديو
+                  <Video /> {num(course.lessons.length)} حصة فيديو
                 </li>
                 <li>
-                  <FileText /> مذكرات PDF لكل درس
+                  <FileText /> مذكرات PDF لكل حصة
                 </li>
                 <li>
                   <Clipboard /> {num(course.exams.length)} امتحان بتصحيح فوري
                 </li>
                 <li>
-                  <Unlock /> الكورس بيفتح كامل بعد التفعيل
+                  <Unlock /> الدرس بيفتح كامل بعد التفعيل
                 </li>
               </ul>
 

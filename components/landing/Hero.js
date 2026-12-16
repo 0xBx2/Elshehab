@@ -50,7 +50,7 @@ export default function Hero({ settings, stats }) {
 
           <div className="hero-cta">
             <a className="btn btn-primary" href="/courses">
-              تصفح الكورسات
+              تصفح الدروس
               <ArrowLeft />
             </a>
             <a className="btn btn-on-dark" href="/redeem">
@@ -60,7 +60,7 @@ export default function Hero({ settings, stats }) {
 
           <div className="hero-meta">
             <span>
-              <strong>{num(stats.lessons)}</strong> درس
+              <strong>{num(stats.lessons)}</strong> حصة
             </span>
             <span className="sep" />
             <span>
@@ -95,7 +95,7 @@ export default function Hero({ settings, stats }) {
               <Play width={14} height={14} />
             </span>
             <div>
-              <b>{num(stats.lessons)} درس</b>
+              <b>{num(stats.lessons)} حصة</b>
               <span>فيديو + مذكرة</span>
             </div>
           </div>

@@ -62,7 +62,7 @@ export function BuyLessonButton({ lessonId, price, balance }) {
       ) : null}
 
       <button className="btn btn-primary btn-block" type="submit" disabled={pending || !enough}>
-        {pending ? 'بيتم الشراء…' : `اشترِ الدرس من رصيدك — ${price} ج.م`}
+        {pending ? 'بيتم الشراء…' : `اشترِ الحصة من رصيدك — ${price} ج.م`}
       </button>
 
       {!enough ? (
