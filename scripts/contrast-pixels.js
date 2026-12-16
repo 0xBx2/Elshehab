@@ -1,3 +1,4 @@
+// بيقيس لون البكسل الحقيقي ورا العناصر المشكوك فيها (خلفيات متدرجة)
 const puppeteer = require('puppeteer-core');
 require('dotenv').config();
 (async () => {
