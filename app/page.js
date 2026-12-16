@@ -1,9 +1,11 @@
 import { prisma } from '@/lib/db';
 import { EmptyCoursesArt } from '@/components/chem/Illustrations';
 import { getSettings } from '@/lib/settings';
+import { getCurrentUser } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 import { intlPhone } from '@/lib/format';
 import Hero from '@/components/landing/Hero';
-import { Stats, HowItWorks, ExamShowcase, FeatureGrid } from '@/components/landing/Sections';
+import { HowItWorks, ExamShowcase, FeatureGrid } from '@/components/landing/Sections';
 import { About, Faq, CtaBand } from '@/components/landing/Story';
 import CourseCard, { publishedCourses } from '@/components/CourseCard';
 import { BookOpen } from '@/components/icons';
@@ -12,21 +14,14 @@ import { TERMS } from '@/lib/labels';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
+  // الأستاذ مش بيشوف الصفحة العامة: على لوحة التحكم على طول
+  const viewer = await getCurrentUser();
+  if (viewer?.role === 'admin') redirect('/admin');
+
   const settings = await getSettings();
 
-  const [courses, lessonCount, examCount, studentCount] = await Promise.all([
-    publishedCourses(6),
-    prisma.lesson.count({ where: { course: { isPublished: true } } }),
-    prisma.exam.count({ where: { isPublished: true, course: { isPublished: true } } }),
-    prisma.user.count({ where: { role: 'student' } }),
-  ]);
-
-  const stats = {
-    courses: courses.length,
-    lessons: lessonCount,
-    exams: examCount,
-    students: studentCount,
-  };
+  // الزائر مش بيشوف أعداد — دي بيانات الأستاذ
+  const courses = await publishedCourses(6);
 
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
@@ -41,8 +36,7 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      <Hero settings={settings} stats={stats} />
-      <Stats stats={stats} />
+      <Hero settings={settings} />
       <FeatureGrid />
 
       <section className="section section-tight chem-bg" id="courses">

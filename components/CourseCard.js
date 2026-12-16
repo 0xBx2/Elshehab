@@ -45,21 +45,24 @@ export default function CourseCard({ course, enrolled = false, href }) {
         </h3>
         <p className="course-desc">{course.subtitle || course.description || 'درس كامل بشرح ومذكرات وامتحانات.'}</p>
 
-        <div className="course-meta">
-          <span>
-            <BookOpen /> {num(lessons)} حصة
-          </span>
-          {minutes ? (
+        {/* الأعداد تظهر للطالب المشترك بس — الزائر مش بيشوف بيانات الأستاذ */}
+        {enrolled ? (
+          <div className="course-meta">
             <span>
-              <Clock /> {fmtMinutes(minutes)}
+              <BookOpen /> {num(lessons)} حصة
             </span>
-          ) : null}
-          {exams ? (
-            <span>
-              <Clipboard /> {num(exams)} امتحان
-            </span>
-          ) : null}
-        </div>
+            {minutes ? (
+              <span>
+                <Clock /> {fmtMinutes(minutes)}
+              </span>
+            ) : null}
+            {exams ? (
+              <span>
+                <Clipboard /> {num(exams)} امتحان
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="course-foot">

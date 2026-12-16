@@ -63,6 +63,8 @@ export default async function CoursePage({ params }) {
   ]);
 
   const enrollment = enrollments.find((row) => row.courseId === course.id);
+  // الأعداد بتظهر لصاحب الدرس أو الأستاذ بس
+  const showsCounts = access.allowed || isAdmin(user);
   const totalMinutes = course.lessons.reduce((sum, lesson) => sum + (lesson.duration || 0), 0);
   const nextLesson = course.lessons.find((lesson) => !done.has(lesson.id)) || course.lessons[0];
   const attempts = user
@@ -95,18 +97,22 @@ export default async function CoursePage({ params }) {
 
           <div className="course-hero-meta">
             {course.grade ? <span className="chip chip-dark">{course.grade}</span> : null}
-            <span className="chip chip-dark">
-              <Video width={14} height={14} /> {num(course.lessons.length)} حصة
-            </span>
-            {totalMinutes ? (
-              <span className="chip chip-dark">
-                <Clock width={14} height={14} /> {fmtMinutes(totalMinutes)}
-              </span>
-            ) : null}
-            {course.exams.length ? (
-              <span className="chip chip-dark">
-                <Clipboard width={14} height={14} /> {num(course.exams.length)} امتحان
-              </span>
+            {showsCounts ? (
+              <>
+                <span className="chip chip-dark">
+                  <Video width={14} height={14} /> {num(course.lessons.length)} حصة
+                </span>
+                {totalMinutes ? (
+                  <span className="chip chip-dark">
+                    <Clock width={14} height={14} /> {fmtMinutes(totalMinutes)}
+                  </span>
+                ) : null}
+                {course.exams.length ? (
+                  <span className="chip chip-dark">
+                    <Clipboard width={14} height={14} /> {num(course.exams.length)} امتحان
+                  </span>
+                ) : null}
+              </>
             ) : null}
             {access.allowed ? (
               <span className="chip chip-dark">
@@ -130,7 +136,7 @@ export default async function CoursePage({ params }) {
 
           <div className="spread" style={{ marginBottom: 12 }}>
             <h2 style={{ fontSize: 18 }}>حصص الدرس</h2>
-            <span className="small muted mono">{num(course.lessons.length)} LESSONS</span>
+            {showsCounts ? <span className="small muted mono">{num(course.lessons.length)} LESSONS</span> : null}
           </div>
 
           {course.lessons.length ? (
@@ -284,15 +290,19 @@ export default async function CoursePage({ params }) {
               </div>
 
               <ul className="side-list">
-                <li>
-                  <Video /> {num(course.lessons.length)} حصة فيديو
-                </li>
+                {showsCounts ? (
+                  <li>
+                    <Video /> {num(course.lessons.length)} حصة فيديو
+                  </li>
+                ) : null}
                 <li>
                   <FileText /> مذكرات PDF لكل حصة
                 </li>
-                <li>
-                  <Clipboard /> {num(course.exams.length)} امتحان بتصحيح فوري
-                </li>
+                {showsCounts ? (
+                  <li>
+                    <Clipboard /> {num(course.exams.length)} امتحان بتصحيح فوري
+                  </li>
+                ) : null}
                 <li>
                   <Unlock /> الدرس بيفتح كامل بعد التفعيل
                 </li>

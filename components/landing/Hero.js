@@ -1,5 +1,4 @@
 import { ArrowLeft, Check, Clipboard, Play } from '@/components/icons';
-import { num } from '@/lib/format';
 import ChemScene from '@/components/chem/ChemScene';
 
 function splitTitle(title) {
@@ -31,7 +30,7 @@ function LabDecor() {
   );
 }
 
-export default function Hero({ settings, stats }) {
+export default function Hero({ settings }) {
   const { first, highlight } = splitTitle(settings.heroTitle);
   const photo = settings.teacherPhoto || '/img/teacher.png';
 
@@ -59,17 +58,11 @@ export default function Hero({ settings, stats }) {
           </div>
 
           <div className="hero-meta">
-            <span>
-              <strong>{num(stats.lessons)}</strong> حصة
-            </span>
+            <span>حصص فيديو مرتبة على المنهج</span>
             <span className="sep" />
-            <span>
-              <strong>{num(stats.exams)}</strong> امتحان
-            </span>
+            <span>مذكرة PDF مع كل حصة</span>
             <span className="sep" />
-            <span>
-              <strong>{num(stats.students)}</strong> طالب
-            </span>
+            <span>امتحانات بتصحيح فوري</span>
           </div>
         </div>
 
@@ -85,8 +78,8 @@ export default function Hero({ settings, stats }) {
               <Clipboard width={16} height={16} />
             </span>
             <div>
-              <b>{num(stats.exams)} امتحان</b>
-              <span>تصحيح فوري ودرجة</span>
+              <b>تصحيح فوري</b>
+              <span>الدرجة بتظهر بعد التسليم</span>
             </div>
           </div>
 
@@ -95,8 +88,8 @@ export default function Hero({ settings, stats }) {
               <Play width={14} height={14} />
             </span>
             <div>
-              <b>{num(stats.lessons)} حصة</b>
-              <span>فيديو + مذكرة</span>
+              <b>فيديو + مذكرة</b>
+              <span>مع كل حصة</span>
             </div>
           </div>
         </div>

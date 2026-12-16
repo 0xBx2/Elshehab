@@ -1,4 +1,5 @@
 import { getCurrentUser } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { GRADES, gradeLabel } from '@/lib/format';
@@ -18,6 +19,7 @@ export default async function CoursesPage({ searchParams }) {
   const params = await searchParams;
   const requested = String(params?.grade || '');
   const user = await getCurrentUser();
+  if (user?.role === 'student' && !user.grade) redirect('/choose-year');
   const forced = scopeGrade(user);
   const activeGrade = forced || (GRADES.some((row) => row.value === requested) ? requested : '');
 
@@ -43,8 +45,7 @@ export default async function CoursesPage({ searchParams }) {
           <span className="eyebrow">{TERMS.course.theMany}</span>
           <h1>{activeGrade ? gradeLabel(activeGrade) : `كل ${TERMS.course.theMany}`}</h1>
           <p>
-            {courses.length} درس · {totalLessons} حصة. كل درس فيه شرح فيديو، مذكرة PDF لكل حصة، وامتحانات
-            بتصحح نفسها.
+            كل درس فيه شرح فيديو، مذكرة PDF مع كل حصة، وامتحانات بتصحح نفسها.
           </p>
 
           <div className="row" style={{ marginTop: 20 }}>
