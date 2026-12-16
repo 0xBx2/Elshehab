@@ -53,7 +53,7 @@ async function login(browser, who) {
     await admin.select('select[name="courseId"]', await admin.$eval('select[name="courseId"] option:not([disabled])', (el) => el.value));
     await admin.type('input[name="title"]', TITLE);
     await admin.type('textarea[name="description"]', 'اشرح الفرق بين الرابطة الأيونية والتساهمية بمثالين.');
-    await admin.click('.admin-card form button[type=submit]');
+    await admin.click('.hw-create button[type=submit]');
     await admin.waitForFunction(
       (title) => document.body.innerText.includes(title) || document.querySelector('.form-err'),
       { timeout: 15000 },
