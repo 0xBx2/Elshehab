@@ -101,10 +101,15 @@ async function main() {
     // 4) تفعيل الكود
     await page.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
     await page.type('input[name="code"]', code);
-    await Promise.all([
-      page.waitForFunction((id) => location.pathname.includes(id), { timeout: 20000 }, `/courses/${course.id}`),
-      page.click('.panel-body form button[type="submit"]'),
-    ]);
+    // بنساب الصفحة تخلص هايدريشن، وبعدها نرسل الفورم (الضغط قبل الهايدريشن مش موثوق في الاختبار)
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await page.evaluate(() => document.querySelector('input[name="code"]')?.closest('form')?.requestSubmit());
+    await page
+      .waitForFunction((id) => location.pathname.includes(id), { timeout: 20000 }, `/courses/${course.id}`)
+      .catch(async (error) => {
+        const body = await page.evaluate(() => document.body.innerText.slice(0, 300));
+        throw new Error(`${error.message} | url=${page.url()} | ${body.replace(/\n+/g, ' | ')}`);
+      });
     check('تفعيل كود الاشتراك', page.url().includes(`/courses/${course.id}`), page.url());
     await page.screenshot({ path: path.join(SHOTS, '03-course-unlocked.png'), fullPage: true });
 

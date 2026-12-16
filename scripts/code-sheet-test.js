@@ -31,7 +31,7 @@ const COUNT = Number(process.env.SHEET_COUNT || 12);
   ]);
 
   await page.goto(`${BASE}/admin/codes`, { waitUntil: 'networkidle2' });
-  await page.select('select[name="courseId"]', course.id);
+  await page.select('select[name="year"]', String(course.grade || '2'));
   await page.$eval('input[name="count"]', (el, count) => {
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
     setter.call(el, String(count));

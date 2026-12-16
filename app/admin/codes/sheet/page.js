@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
-import { gradeLabel, fmtDate, num } from '@/lib/format';
+import { formatCode, fmtDate, num } from '@/lib/format';
 import { MAX_PER_PAGE, paginate } from '@/lib/code-sheet';
 import { MonogramMark } from '@/components/Logo';
 import PrintNow, { PrintButton } from '@/components/admin/PrintNow';
@@ -93,18 +93,11 @@ export default async function CodeSheetPage({ searchParams }) {
                     <span className="code-card-kind">كود اشتراك</span>
                   </div>
 
-                  <div className="code-card-code" dir="ltr">{code.code}</div>
+                  <div className="code-card-code" dir="ltr">{formatCode(code.code)}</div>
 
+                  {/* الكارت بيحمل الكود واللوجو والهوية بس — مفيش اسم حصة ولا درس */}
                   <div className="code-card-foot">
-                    <span className="code-card-course">{code.course.title}</span>
-                    <span className="code-card-line">
-                      {code.course.grade ? `${gradeLabel(code.course.grade)} · ` : ''}
-                      {code.durationDays ? `مدة الاشتراك ${num(code.durationDays)} يوم` : 'اشتراك مفتوح'}
-                    </span>
-                    <span className="code-card-line">
-                      {code.maxUses > 1 ? `يُستخدم ${num(code.maxUses)} مرات` : 'يُستخدم مرة واحدة'}
-                      {code.expiresAt ? ` · ينتهي ${fmtDate(code.expiresAt)}` : ''}
-                    </span>
+                    <span className="code-card-line">كود اشتراك — يُستخدم مرة واحدة</span>
                   </div>
                 </article>
               ))}
