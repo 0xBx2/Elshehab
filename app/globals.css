@@ -3304,3 +3304,21 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .fc-card { min-height: 180px; padding: 18px; }
   .fc-actions .btn { flex: 1 1 40%; }
 }
+
+/* مراجعة القوانين */
+.law-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.law-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.law-formula {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(47, 107, 255, 0.1);
+  font-family: var(--font-mono-stack);
+  font-size: 14.5px;
+  text-align: center;
+  overflow-x: auto;
+}
+.law-line { font-size: 13px; color: var(--muted); margin: 4px 0; }
+@media (max-width: 640px) {
+  .law-grid { grid-template-columns: 1fr; }
+}

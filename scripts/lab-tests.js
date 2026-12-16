@@ -5,6 +5,7 @@ const { balanceEquation, parseFormula, parseSpecies } = require('../lib/lab/bala
 const { ELEMENTS } = require('../lib/lab/elements.js');
 const { REACTIONS, REACTION_TYPES } = require('../lib/lab/reactions.js');
 const { FLASHCARDS, CARD_TOPICS } = require('../lib/lab/flashcards.js');
+const { LAWS, LAW_GROUPS } = require('../lib/lab/laws.js');
 
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };
@@ -159,6 +160,14 @@ check('مفيش كارت مكرر', new Set(FLASHCARDS.map((card) => card.id)).s
 check('كل كارت تابع لقسم معروف', FLASHCARDS.every((card) => CARD_TOPICS[card.topic]));
 check('كل الأقسام فيها كروت', Object.keys(CARD_TOPICS).every((key) => FLASHCARDS.some((card) => card.topic === key)));
 check('مفيش إجابة طويلة زيادة', FLASHCARDS.every((card) => card.back.length <= 90), FLASHCARDS.filter((c) => c.back.length > 90).map((c) => c.id).join(', '));
+
+/* ------------------------- مراجعة القوانين ------------------------- */
+
+check('في 15 قانون على الأقل', LAWS.length >= 15, String(LAWS.length));
+check('كل قانون ليه صيغة ورموز واستخدام ومثال', LAWS.every((law) => law.name && law.formula && law.vars && law.use && law.example));
+check('مفيش قانون مكرر', new Set(LAWS.map((law) => law.id)).size === LAWS.length);
+check('كل قانون تابع لمجموعة معروفة', LAWS.every((law) => LAW_GROUPS[law.group]));
+check('كل المجموعات فيها قوانين', Object.keys(LAW_GROUPS).every((key) => LAWS.some((law) => law.group === key)));
 
 console.log(`\n${pass} ناجح / ${fail} فاشل`);
 process.exit(fail ? 1 : 0);
