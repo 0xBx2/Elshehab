@@ -35,6 +35,8 @@ const PROBE = () => {
   };
   document.querySelectorAll('body *').forEach((el) => {
     if (!visible(el)) return;
+    // الزخارف المقصوصة جوه حاوية overflow:hidden مش بتأثر على الصفحة
+    if (el.closest('.chem-scene, .lab-decor, .hero-bg, [data-decor]')) return;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     if (cs.position === 'fixed' || cs.position === 'sticky') return;
