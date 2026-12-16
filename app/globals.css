@@ -3490,3 +3490,13 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 @media (max-width: 900px) {
   .dg-layout { grid-template-columns: 1fr; }
 }
+
+/* البحث الشامل */
+.search-list { display: grid; gap: 8px; }
+.search-item { display: grid; gap: 2px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
+.search-item:hover { border-color: var(--accent); }
+.search-item b { font-size: 14px; color: var(--ink); }
+.search-item span { font-size: 12.5px; color: var(--muted); }
+.empty-state { border: 1px dashed var(--line-strong); border-radius: 14px; padding: 18px; text-align: center; }
+.empty-state b { display: block; font-size: 15px; margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--muted); margin: 0; }

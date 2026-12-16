@@ -14,6 +14,7 @@ const NAV = [
   { href: '/lab', label: 'المعمل' },
   { href: '/about', label: 'عن الأستاذ' },
   { href: '/contact', label: 'تواصل' },
+  { href: '/search', label: 'بحث' },
 ];
 
 export default function SiteHeader({ settings, user }) {
