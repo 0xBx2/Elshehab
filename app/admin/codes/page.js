@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { codeCreate, codeDelete, codeToggle } from '@/lib/actions/admin-people';
+import { MAX_PER_PAGE } from '@/lib/code-sheet';
 import { fmtDate, gradeLabel, num } from '@/lib/format';
 import Flash from '@/components/Flash';
 import { Plus, Ticket, Trash } from '@/components/icons';
@@ -123,7 +124,7 @@ export default async function AdminCodesPage({ searchParams }) {
 
         <div className="form-card">
           <h2>توليد أكواد</h2>
-          <p>اختار الدرس وعدد الأكواد. كل كود بيظهر هنا مرة واحدة.</p>
+          <p>اختار الدرس وعدد الأكواد، وحدد تحب تشوفهم في المتصفح ولا تطبعهم ورقة PDF.</p>
 
           <form action={codeCreate}>
             <div className="form-grid">
@@ -147,7 +148,28 @@ export default async function AdminCodesPage({ searchParams }) {
               <label className="field">
                 <span className="label">عدد الأكواد</span>
                 <input className="input" name="count" type="number" min="1" max="50" defaultValue="1" dir="ltr" />
+                <span className="hint">في ورقة PDF: {MAX_PER_PAGE} كود في الصفحة كحد أقصى — الزيادة بتكمل في صفحة تانية.</span>
               </label>
+
+              <div className="field full">
+                <span className="label">شكل الناتج</span>
+                <div className="output-choice">
+                  <label className="output-option">
+                    <input type="radio" name="output" value="browser" defaultChecked />
+                    <span>
+                      <b>في المتصفح</b>
+                      <small>الأكواد بتظهر هنا على الشاشة وتنسخها</small>
+                    </span>
+                  </label>
+                  <label className="output-option">
+                    <input type="radio" name="output" value="pdf" />
+                    <span>
+                      <b>ورقة PDF للطباعة</b>
+                      <small>كروت صغيرة جاهزة للقص، كل كود مع اسم الدرس ومدة الاشتراك</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
 
               <label className="field">
                 <span className="label">استخدامات كل كود</span>

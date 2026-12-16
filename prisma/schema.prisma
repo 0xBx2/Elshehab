@@ -209,10 +209,12 @@ model Code {
   expiresAt    DateTime?
   createdAt    DateTime  @default(now())
   createdBy    String?
+  batch        String? // رقم الدفعة: بيجمع الأكواد اللي اتولدت مع بعض في ورقة واحدة
 
   redemptions Redemption[]
 
   @@index([courseId])
+  @@index([batch])
 }
 
 model Redemption {
