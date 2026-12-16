@@ -154,9 +154,14 @@ export default async function LessonPage({ params }) {
         <VideoWatermark label={watermarkLabel} lessonId={lesson.id} enabled={Boolean(lesson.videoFile || embed)} />
         {lesson.videoFile ? (
           // الفيديو المرفوع بيتبعت من راوت محمي بيتأكد من الاشتراك
-          <ResumePlayer src={`/api/media/video/${lesson.id}`} resumeAt={resumeAt} finished={videoFinished} />
+          <ResumePlayer
+            src={`/api/media/video/${lesson.id}`}
+            resumeAt={resumeAt}
+            finished={videoFinished}
+            noteHostId="resume-note-host"
+          />
         ) : embed && isDirect ? (
-          <ResumePlayer src={embed} resumeAt={resumeAt} finished={videoFinished} />
+          <ResumePlayer src={embed} resumeAt={resumeAt} finished={videoFinished} noteHostId="resume-note-host" />
         ) : embed ? (
           <iframe
             src={embed}
@@ -174,6 +179,8 @@ export default async function LessonPage({ params }) {
         )}
       </div>
       )}
+
+      <div id="resume-note-host" className="resume-note-host" />
 
       <div className="lesson-body">
         <div>
@@ -248,8 +255,8 @@ export default async function LessonPage({ params }) {
           </div>
 
           <div className="card card-pad" style={{ marginTop: 16 }}>
-            <div className="mono small muted" style={{ marginBottom: 6 }}>
-              COURSE
+            <div className="small muted" style={{ marginBottom: 6 }}>
+              الدرس
             </div>
             <a href={`/courses/${lesson.courseId}`} style={{ fontWeight: 600 }}>
               {lesson.course.title}

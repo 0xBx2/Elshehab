@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Play } from '@/components/icons';
 
 const NEAR_START = 12; // ثواني: أقرب من كده يعتبر من الأول
@@ -17,10 +18,17 @@ function clock(seconds) {
  * مشغل الفيديو مع استكمال من مكان الوقوف.
  * بيسأل الطالب قبل ما يكمل: يكمل من المكان اللي وقف عنده ولا من الأول.
  */
-export default function ResumePlayer({ src, resumeAt = 0, finished = false }) {
+export default function ResumePlayer({ src, resumeAt = 0, finished = false, noteHostId = '' }) {
   const videoRef = useRef(null);
   const decided = useRef(false);
   const [prompt, setPrompt] = useState(null);
+  const [host, setHost] = useState(null);
+
+  useEffect(() => {
+    if (!noteHostId) return undefined;
+    setHost(document.getElementById(noteHostId));
+    return undefined;
+  }, [noteHostId]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -69,12 +77,7 @@ export default function ResumePlayer({ src, resumeAt = 0, finished = false }) {
     video.play?.().catch(() => {});
   };
 
-  return (
-    <div className="resume-player">
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <video ref={videoRef} controls controlsList="nodownload" preload="metadata" src={src} />
-
-      {prompt ? (
+  const note = prompt ? (
         <div className="resume-note" role="status">
           <div className="resume-note-text">
             {prompt.mode === 'done' ? (
@@ -101,7 +104,13 @@ export default function ResumePlayer({ src, resumeAt = 0, finished = false }) {
             </button>
           </div>
         </div>
-      ) : null}
+  ) : null;
+
+  return (
+    <div className="resume-player">
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <video ref={videoRef} controls controlsList="nodownload" preload="metadata" src={src} />
+      {note && host ? createPortal(note, host) : note}
     </div>
   );
 }

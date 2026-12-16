@@ -50,7 +50,7 @@ export default function SiteHeader({ settings, user }) {
               )}
               <a className="account-chip" href={homeHref} title={user.name}>
                 <span className="account-initial">{user.name.trim().charAt(0)}</span>
-                <span>{user.name.split(' ')[0]}</span>
+                <span className="account-name">{user.name.split(' ')[0]}</span>
               </a>
               <form action={logoutAction}>
                 <button className="btn btn-quiet logout-btn" type="submit" aria-label="تسجيل الخروج" title="تسجيل الخروج">
