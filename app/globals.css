@@ -3602,3 +3602,240 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .students-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
 .students-filter .input { width: 240px; }
 .students-filter .select { width: auto; min-width: 150px; }
+
+/* ======================= المعمل: اللغة البصرية الجديدة ======================= */
+
+.labx-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(1200px 380px at 85% -10%, rgba(242, 193, 78, 0.12), transparent 65%),
+    radial-gradient(900px 320px at 10% 0%, rgba(34, 211, 238, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--base-2), var(--base));
+}
+.labx-hero-inner {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+  align-items: center;
+  padding: 46px 0 40px;
+}
+.labx-hero h1 {
+  font-size: clamp(28px, 3.6vw, 44px);
+  line-height: 1.25;
+  margin: 10px 0 12px;
+  letter-spacing: -0.4px;
+}
+.labx-hero h1 em { font-style: normal; color: var(--gold); }
+.labx-hero p { color: var(--on-dark); opacity: 0.72; max-width: 52ch; line-height: 1.9; }
+.labx-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.labx-eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--gold); opacity: 0.7; }
+.labx-stats { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 22px; }
+.labx-stat b { display: block; font-size: 22px; line-height: 1.1; }
+.labx-stat span { font-size: 12px; color: var(--on-dark); opacity: 0.55; }
+
+.labx-bench {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1px solid rgba(242, 193, 78, 0.22);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 120%, rgba(242, 193, 78, 0.16), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.labx-bench svg { width: 100%; height: 100%; }
+
+.labx-searchbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 760px;
+  margin: -26px auto 0;
+  position: relative;
+  z-index: 2;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 18px 40px rgba(6, 10, 19, 0.28);
+}
+.labx-searchbar svg { color: var(--muted); flex: none; }
+.labx-searchbar input {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 4px;
+  outline: none;
+}
+.labx-searchbar input::placeholder { color: var(--muted); }
+.labx-searchbar .btn { flex: none; }
+
+.labx-section { padding: 44px 0 10px; }
+.labx-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.labx-section-head h2 { font-size: 20px; }
+.labx-section-head span { font-size: 12.5px; color: var(--muted); }
+
+.labx-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.labx-tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  min-height: 168px;
+}
+.labx-tool:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 16px 34px rgba(6, 10, 19, 0.16); }
+.labx-tool-index { font-family: var(--font-mono-stack); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+.labx-tool b { font-size: 15.5px; }
+.labx-tool p { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 0; }
+.labx-tool-go { margin-top: auto; font-size: 12.5px; color: var(--gold-deep); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.labx-tool-go::after { content: "←"; transition: transform 0.18s ease; }
+.labx-tool:hover .labx-tool-go::after { transform: translateX(-4px); }
+
+.labx-tool.is-feature {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 96px;
+  grid-column: span 2;
+  grid-row: span 2;
+  background:
+    radial-gradient(600px 220px at 90% -20%, rgba(242, 193, 78, 0.18), transparent 60%),
+    linear-gradient(160deg, var(--base-3), var(--base-2));
+  border-color: rgba(242, 193, 78, 0.28);
+  color: var(--on-dark);
+  min-height: 348px;
+}
+.labx-tool.is-feature b { font-size: 22px; margin-top: 4px; }
+.labx-tool.is-feature p { color: var(--on-dark); opacity: 0.75; font-size: 13.5px; max-width: 34ch; }
+.labx-tool.is-feature .labx-tool-index { color: var(--gold); }
+.labx-tool.is-feature .labx-tool-go { color: var(--gold); font-size: 13.5px; }
+.labx-feature-art { position: absolute; inset-inline-end: 14px; bottom: 10px; width: 170px; opacity: 0.6; pointer-events: none; }
+
+.labx-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+/* --- فلتر سنوات القوانين: سيجمنت كنترول مش شرايط عايمة --- */
+.labx-segment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--band);
+}
+.labx-segment a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.labx-segment a b { font-family: var(--font-mono-stack); font-size: 11px; opacity: 0.7; }
+.labx-segment a:hover { color: var(--ink); }
+.labx-segment a.is-on { background: var(--ink); color: var(--paper); }
+.labx-segment a.is-on b { opacity: 0.85; }
+
+.labx-group { margin-bottom: 30px; }
+.labx-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.labx-group-head h2 { font-size: 17px; white-space: nowrap; }
+.labx-group-head .rule { flex: 1 1 auto; height: 1px; background: var(--line); }
+.labx-group-head .count { font-family: var(--font-mono-stack); font-size: 11.5px; color: var(--muted); }
+
+/* --- كارت القانون: الصيغة هي البطل --- */
+.lawx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.lawx-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.lawx-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.lawx-top { padding: 16px 16px 12px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgba(242, 193, 78, 0.08), transparent); }
+.lawx-name { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.lawx-formula {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: center;
+  font-family: var(--font-mono-stack);
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  padding: 12px 8px;
+  border-radius: 10px;
+  background: rgba(6, 10, 19, 0.06);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+[data-theme="dark"] .lawx-formula { background: rgba(255, 255, 255, 0.05); }
+.lawx-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.lawx-vars { display: flex; flex-wrap: wrap; gap: 6px; }
+.lawx-var {
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--band);
+}
+.lawx-var b { font-family: var(--font-mono-stack); color: var(--ink); font-weight: 700; }
+.lawx-use { font-size: 13px; color: var(--muted); line-height: 1.85; margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--gold); }
+.lawx-example { font-size: 12.5px; color: var(--muted); margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--band); line-height: 1.85; }
+.lawx-foot { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 6px; }
+.lawx-years { display: flex; gap: 6px; }
+.lawx-year { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(242, 193, 78, 0.4); color: var(--gold-deep); }
+
+@media (max-width: 1080px) {
+  .labx-hero-inner { grid-template-columns: 1fr; padding: 34px 0 30px; }
+  .labx-bench { max-width: 420px; margin-inline: auto; }
+  .labx-tools { grid-template-columns: repeat(2, 1fr); }
+  .labx-tool.is-feature { grid-column: span 2; grid-row: auto; min-height: 260px; }
+}
+@media (max-width: 640px) {
+  .labx-tools { grid-template-columns: 1fr; }
+  .labx-tool.is-feature { grid-column: span 1; }
+  .labx-searchbar { margin-top: -18px; flex-wrap: wrap; }
+  .labx-searchbar .btn { width: 100%; }
+  .labx-segment { width: 100%; justify-content: space-between; }
+  .labx-segment a { padding: 8px 10px; font-size: 12px; }
+}

@@ -3,17 +3,29 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { LAWS, LAW_GROUPS } from '@/lib/lab/laws';
 import { LAW_YEARS, lawsForYear, overridesFromRows, resolveYears, yearLabel } from '@/lib/lab/law-years';
+import { isolateMath } from '@/lib/bidi';
 
 export const metadata = {
   title: 'مراجعة القوانين — معمل الشهاب',
   description: 'قوانين الكيمياء المهمة مقسومة على سنوات دراسية: القانون، رموزه، امتى تستخدمه، ومثال محلول.',
 };
 
+/** الرموز بتتحول لشرائح: «n عدد المولات» → شريحة فيها الرمز والمعنى. */
+function varChips(vars) {
+  return String(vars || '')
+    .split('·')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [symbol, ...rest] = part.split(' ');
+      return { symbol, meaning: rest.join(' ') };
+    });
+}
+
 export default async function LawsPage({ searchParams }) {
   const params = await searchParams;
   const user = await getCurrentUser();
 
-  // الطالب اللي داخل بيفتح على سنته لوحده، وأي حد تاني (أو طالب من غير صف) بيشوف الكل
   const ownYear = user && user.role === 'student' ? String(user.grade || '') : '';
   const known = LAW_YEARS.some((row) => row.value === ownYear);
   const requested = params?.year === undefined ? (known ? ownYear : 'all') : String(params.year);
@@ -32,62 +44,90 @@ export default async function LawsPage({ searchParams }) {
 
   return (
     <>
-      <div className="page-head">
+      <header className="labx-hero">
         <div className="wrap">
-          <span className="eyebrow">معمل الشهاب</span>
-          <h1>مراجعة القوانين</h1>
-          <p>
-            كل قانون في المنهج: القانون نفسه، معنى رموزه، امتى تستخدمه، ومثال محلول تشوف بيه الطريقة.
-            اختار سنتك عشان تشوف قوانين منهجك بس.
-          </p>
+          <div className="labx-hero-inner" style={{ gridTemplateColumns: '1fr', paddingBottom: 26 }}>
+            <div>
+              <span className="labx-eyebrow">معمل الشهاب · مراجعة</span>
+              <h1>القوانين <em>مرتبة على منهجك</em></h1>
+              <p>
+                كل قانون في المنهج: الصيغة، معنى كل رمز، امتى تستخدمه، ومثال محلول. اختار سنتك وشوف
+                قوانين منهجك بس — والقانون اللي بيتدرس في أكتر من سنة بيظهر في كل واحدة منهم.
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <section className="section section-tight">
-        <div className="wrap">
-          <div className="rx-types" style={{ marginBottom: 16 }}>
+      <section className="wrap labx-section" style={{ paddingTop: 26 }}>
+        <div className="labx-section-head" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          <nav className="labx-segment" aria-label="فلتر السنة الدراسية">
             {tabs.map((tab) => (
               <Link
                 key={tab.value}
                 href={tab.value === 'all' ? '/lab/laws?year=all' : `/lab/laws?year=${tab.value}`}
-                className={`chip${year === tab.value ? ' is-on' : ''}`}
+                className={year === tab.value ? 'is-on' : ''}
+                aria-current={year === tab.value ? 'page' : undefined}
               >
-                {tab.label} ({countFor(tab.value)})
+                {tab.label}
+                <b>{countFor(tab.value)}</b>
               </Link>
             ))}
-          </div>
-
-          {year !== 'all' ? (
-            <p className="small muted" style={{ marginBottom: 18 }}>
-              بتشوف قوانين {yearLabel(year)} بس. <Link href="/lab/laws?year=all">شوف كل القوانين</Link>
-            </p>
-          ) : null}
-
-          {!groups.length ? (
-            <p className="small muted">مفيش قوانين متسجلة على السنة دي لسه.</p>
-          ) : null}
-
-          {groups.map((group) => (
-            <div key={group.key} style={{ marginBottom: 26 }}>
-              <h2 style={{ fontSize: 19, marginBottom: 12 }}>{group.label}</h2>
-              <div className="law-grid">
-                {group.laws.map((law) => (
-                  <article className="law-card" key={law.id}>
-                    <b>{law.name}</b>
-                    <div className="law-formula" dir="ltr">{law.formula}</div>
-                    <p className="law-line"><span className="rx-key">الرموز</span> {law.vars}</p>
-                    <p className="law-line"><span className="rx-key">امتى</span> {law.use}</p>
-                    <p className="law-line"><span className="rx-key">مثال</span> {law.example}</p>
-                    <p className="law-line">
-                      <span className="rx-key">السنة</span>{' '}
-                      {resolveYears(law, overrides).map((value) => yearLabel(value)).join(' · ')}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          ))}
+          </nav>
+          <span className="small muted">
+            {year === 'all' ? 'بتشوف كل القوانين' : `بتشوف قوانين ${yearLabel(year)}`}
+            {year === 'all' ? '' : ' · '}
+            {year === 'all' ? null : <Link href="/lab/laws?year=all">شوف الكل</Link>}
+          </span>
         </div>
+
+        {!groups.length ? (
+          <p className="small muted">مفيش قوانين متسجلة على السنة دي لسه.</p>
+        ) : null}
+
+        {groups.map((group, groupIndex) => (
+          <div className="labx-group" key={group.key}>
+            <div className="labx-group-head">
+              <span className="count">{String(groupIndex + 1).padStart(2, '0')}</span>
+              <h2>{group.label}</h2>
+              <span className="rule" />
+              <span className="count">{group.laws.length}</span>
+            </div>
+
+            <div className="lawx-grid">
+              {group.laws.map((law) => {
+                const chips = varChips(law.vars);
+                const years = resolveYears(law, overrides);
+                return (
+                  <article className="lawx-card" key={law.id}>
+                    <div className="lawx-top">
+                      <div className="lawx-name">{law.name}</div>
+                      <div className="lawx-formula" dir="ltr">{law.formula}</div>
+                    </div>
+                    <div className="lawx-body">
+                      <div className="lawx-vars">
+                        {chips.map((chip) => (
+                          <span className="lawx-var" key={`${law.id}-${chip.symbol}`}>
+                            <b>{chip.symbol}</b> {chip.meaning}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="lawx-use">{isolateMath(law.use)}</p>
+                      <p className="lawx-example">{isolateMath(law.example)}</p>
+                      <div className="lawx-foot">
+                        <span className="lawx-years">
+                          {years.map((value) => (
+                            <span className="lawx-year" key={value}>{yearLabel(value)}</span>
+                          ))}
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </section>
     </>
   );
