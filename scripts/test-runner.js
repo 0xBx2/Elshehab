@@ -32,6 +32,7 @@ const DEFAULT_TESTS = [
   'scripts/report-file-tests.js',
   'scripts/report-tests.js',
   'scripts/backup-tests.js',
+  'scripts/students-import-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
@@ -144,8 +145,10 @@ async function waitForServer(url, timeoutMs = 60000) {
       const result = spawnSync(process.execPath, [file], { cwd: ROOT, env: { ...env, NODE_ENV: 'test' }, encoding: 'utf8' });
       const output = `${result.stdout || ''}${result.stderr || ''}`.trim();
       const lines = output.split('\n');
-      const failures = lines.filter((line) => line.startsWith('✘'));
-      console.log((failures.length ? failures.concat(lines.slice(-2)) : lines.slice(-3)).join('\n'));
+      const failed = lines.filter((line) => line.startsWith('✘'));
+      // اختبار واحد بالطلب: بنطبع كل سطوره عشان تبقى دليل كامل في التقرير.
+      const verbose = requested.length === 1;
+      console.log((verbose ? lines : failed.length ? failed.concat(lines.slice(-2)) : lines.slice(-3)).join('\n'));
       if (result.status !== 0) failures += 1;
     }
   } finally {

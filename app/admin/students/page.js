@@ -81,6 +81,7 @@ export default async function AdminStudentsPage({ searchParams }) {
         </div>
         <div className="row" style={{ gap: 8 }}>
           <a className="btn btn-quiet btn-sm" href="/api/admin/students">تصدير CSV</a>
+          <a className="btn btn-quiet btn-sm" href="/admin/students/import">استيراد CSV</a>
         </div>
       </div>
 
