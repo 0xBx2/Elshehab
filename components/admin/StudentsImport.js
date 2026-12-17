@@ -1,29 +1,44 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { commitStudentsImport, previewStudentsImport } from '@/lib/actions/students-import';
 
 /** استيراد طلاب من CSV على خطوتين: مراجعة الأول، وبعدين تنفيذ. */
+/** مثال في الخانة: إنجليزي بالكامل — العربي جوه خانة LTR بيتقلب مهما عزلناه. */
+const PLACEHOLDER = 'name,phone,grade\nAhmed Mahmoud,01012345678,2';
+
 export default function StudentsImport() {
   const [preview, previewAction, previewPending] = useActionState(previewStudentsImport, null);
   const [result, commitAction, commitPending] = useActionState(commitStudentsImport, null);
+  const [fileName, setFileName] = useState('');
 
   return (
     <div className="stack-14">
       <form action={previewAction} className="panel">
         <div className="panel-head"><h2>١. الملف</h2></div>
         <div className="panel-body stack-12">
-          <label className="field">
+          <div className="field">
             <span className="label">ملف CSV</span>
-            <input className="input" type="file" name="file" accept=".csv,text/csv" />
+            <label className="file-pick">
+              <input
+                className="file-pick-input"
+                type="file"
+                name="file"
+                accept=".csv,text/csv"
+                onChange={(event) => setFileName(event.target.files && event.target.files[0] ? event.target.files[0].name : '')}
+              />
+              <span className="btn btn-quiet btn-sm">اختار ملف CSV</span>
+              <span className="small muted">{fileName || 'مفيش ملف مختار — أو الصق المحتوى تحت'}</span>
+            </label>
             <span className="small muted">
-              الأعمدة: الاسم، الموبايل، ولي الأمر (اختياري)، الصف (اختياري)، البريد (اختياري). كل الحسابات
+              الأعمدة: الاسم، الموبايل، ولي الأمر (اختياري)، الصف (اختياري)، البريد (اختياري) — أو
+              بالإنجليزي <span dir="ltr" className="mono">name, phone, guardian, grade, email</span>. كل الحسابات
               بتتعمل طلاب — مفيش عمود بيعمل أدمن. الملف الكبير بياخد وقت على قد حجمه (حوالي ٢٠٠ طالب = ١٥ ثانية).
             </span>
-          </label>
+          </div>
           <label className="field">
             <span className="label">أو الصق المحتوى</span>
-            <textarea className="input" name="csv" rows={6} placeholder={'الاسم,الموبايل,الصف\nأحمد محمود,01012345678,2'} dir="ltr" />
+            <textarea className="input" name="csv" rows={6} placeholder={PLACEHOLDER} dir="ltr" />
           </label>
           {preview?.error ? <p className="form-err">{preview.error}</p> : null}
           <div className="form-actions">

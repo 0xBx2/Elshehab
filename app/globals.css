@@ -3840,3 +3840,29 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .labx-segment { width: 100%; justify-content: space-between; }
   .labx-segment a { padding: 8px 10px; font-size: 12px; }
 }
+
+/* استيراد الطلاب: اختيار الملف بشكل من التصميم بدل زرار المتصفح الافتراضي */
+.file-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--band);
+  cursor: pointer;
+}
+.file-pick:hover,
+.file-pick:focus-within { border-color: var(--gold); }
+.file-pick-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
