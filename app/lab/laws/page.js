@@ -51,8 +51,8 @@ export default async function LawsPage({ searchParams }) {
               <span className="labx-eyebrow">معمل الشهاب · مراجعة</span>
               <h1>القوانين <em>مرتبة على منهجك</em></h1>
               <p>
-                كل قانون في المنهج: الصيغة، معنى كل رمز، امتى تستخدمه، ومثال محلول. اختار سنتك وشوف
-                قوانين منهجك بس — والقانون اللي بيتدرس في أكتر من سنة بيظهر في كل واحدة منهم.
+                كل قانون بصيغته، ومعنى كل رمز فيه، وامتى تستخدمه، ومثال محلول على الطريقة. اختار
+                سنتك فوق وشوف قوانينها بس — والقانون اللي بيتدرس في أكتر من سنة بيظهر في كل واحدة منها.
               </p>
             </div>
           </div>
@@ -112,8 +112,8 @@ export default async function LawsPage({ searchParams }) {
                           </span>
                         ))}
                       </div>
-                      <p className="lawx-use">{isolateMath(law.use)}</p>
-                      <p className="lawx-example">{isolateMath(law.example)}</p>
+                      <p className="lawx-use"><span className="lawx-label">امتى تستخدمه</span>{isolateMath(law.use)}</p>
+                      <p className="lawx-example"><span className="lawx-label">مثال محلول</span>{isolateMath(law.example)}</p>
                       <div className="lawx-foot">
                         <span className="lawx-years">
                           {years.map((value) => (

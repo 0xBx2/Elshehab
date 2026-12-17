@@ -3819,6 +3819,7 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   background: var(--band);
 }
 .lawx-var b { font-family: var(--font-mono-stack); color: var(--ink); font-weight: 700; }
+.lawx-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); opacity: 0.9; margin-bottom: 3px; }
 .lawx-use { font-size: 13px; color: var(--muted); line-height: 1.85; margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--gold); }
 .lawx-example { font-size: 12.5px; color: var(--muted); margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--band); line-height: 1.85; }
 .lawx-foot { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 6px; }
