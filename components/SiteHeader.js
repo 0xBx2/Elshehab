@@ -54,6 +54,9 @@ export default function SiteHeader({ settings, user, unread = 0 }) {
                   <a className="btn btn-ghost btn-sm" href="/homework">
                     واجباتي
                   </a>
+                  <a className="btn btn-ghost btn-sm" href="/account/password">
+                    كلمة السر
+                  </a>
                   <a className="icon-btn" href="/notifications" title="الإشعارات" aria-label="الإشعارات">
                     <Bell width={18} height={18} />
                     {unread ? <span className="notif-badge">{unread > 9 ? '9+' : unread}</span> : null}

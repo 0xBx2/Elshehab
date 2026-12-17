@@ -33,6 +33,7 @@ const DEFAULT_TESTS = [
   'scripts/report-tests.js',
   'scripts/backup-tests.js',
   'scripts/students-import-tests.js',
+  'scripts/account-password-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
