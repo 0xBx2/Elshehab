@@ -13,11 +13,8 @@ export default function FlashFromQuery() {
 
   useEffect(() => {
     setMessage({ ok, err });
-    if (!ok && !err) return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete('ok');
-    url.searchParams.delete('err');
-    window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
+    // مابنضفش ?ok/?err من الرابط: Next بيعيد تحميل الصفحة بعد replaceState،
+    // فالرسالة كانت بتختفي في نفس اللحظة اللي المفروض تظهر فيها.
   }, [ok, err]);
 
   return <Flash ok={message.ok} err={message.err} />;

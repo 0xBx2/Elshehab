@@ -102,6 +102,13 @@ async function submitPasswordForm(page, { current, password, confirm }) {
     const pageText = await bodyText(page);
     check('صفحة كلمة السر بتفتح للطالب', /كلمة سر جديدة/.test(pageText), pageText.slice(0, 200));
     check('الصفحة بتعرض بيانات الحساب', pageText.includes(student.name));
+
+    const header = await page.evaluate(() => ({
+      links: [...document.querySelectorAll('.head-actions a, .site-nav a')].map((node) => `${node.innerText.trim()}→${node.getAttribute('href')}`),
+      body: document.body.innerText,
+    }));
+    check('هيدر الطالب فيه «كلمة السر»', header.links.some((link) => link.includes('كلمة السر')), header.links.join(' | '));
+    check('هيدر الطالب مفيهوش روابط إدارة', !header.links.some((link) => /\/admin/.test(link)), header.links.join(' | '));
     await page.screenshot({ path: '/downloads/account-password.png', fullPage: true });
 
     let text = await submitPasswordForm(page, { current: 'wrong-pass-1', password: newPass, confirm: newPass });
