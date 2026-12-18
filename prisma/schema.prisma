@@ -54,6 +54,7 @@ model User {
   bookmarks   LessonBookmark[]
   lessonNotes LessonNote[]
   lessonAnswers LessonQuestionAnswer[]
+  planItems   StudyPlanItem[]
   childLinks  ParentLink[] @relation("StudentSide")
   wallet      WalletEntry[]
   topups      TopupRequest[]
@@ -196,6 +197,7 @@ model Lesson {
   assignments Assignment[]
   bookmarks LessonBookmark[]
   notes     LessonNote[]
+  planItems StudyPlanItem[]
   chapters  LessonChapter[]
   questions LessonQuestion[]
 
@@ -524,4 +526,20 @@ model LessonQuestionAnswer {
 
   @@unique([questionId, userId])
   @@index([userId])
+}
+
+// مخطط المذاكرة: بند لكل يوم (حصة أو مهمة حرة)
+model StudyPlanItem {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  lessonId        String?
+  lesson          Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  planDate        DateTime // بداية اليوم بتوقيت القاهرة
+  durationMinutes Int       @default(30)
+  doneAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([userId, planDate])
 }

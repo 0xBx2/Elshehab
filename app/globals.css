@@ -3897,3 +3897,11 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .video-chapters { margin-top: 12px; }
 .chapter-row { display: flex; gap: 10px; align-items: center; width: 100%; text-align: start; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: var(--band); color: inherit; font: inherit; cursor: pointer; }
 .chapter-row.is-on { border-color: var(--gold); }
+
+/* مخطط المذاكرة */
+.planner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.planner-day.is-today { border-color: var(--gold); }
+.plan-item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--band); }
+.plan-item.is-done .plan-body b { text-decoration: line-through; opacity: 0.7; }
+.plan-check { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--card); color: var(--gold); font-weight: 700; cursor: pointer; }
+.plan-body { display: grid; gap: 2px; }
