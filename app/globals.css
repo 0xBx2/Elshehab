@@ -3885,3 +3885,15 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 /* ملاحظات الطالب */
 .note-card { background: var(--band); border-radius: 12px; padding: 12px 14px; }
 .note-editor textarea { min-height: 120px; }
+
+/* سؤال داخل الفيديو + فصول الحصة */
+.video-quiz { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 12, 24, 0.72); padding: 16px; z-index: 5; }
+.resume-player { position: relative; }
+.video-quiz-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: min(460px, 100%); display: grid; gap: 6px; }
+.video-quiz-opt { text-align: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--band); font: inherit; color: inherit; cursor: pointer; }
+.video-quiz-opt.is-picked { border-color: var(--gold); }
+.video-quiz-opt.is-right { border-color: #2fbf71; background: rgba(47, 191, 113, 0.12); }
+.video-quiz-opt.is-wrong { border-color: #e0575b; background: rgba(224, 87, 91, 0.12); }
+.video-chapters { margin-top: 12px; }
+.chapter-row { display: flex; gap: 10px; align-items: center; width: 100%; text-align: start; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: var(--band); color: inherit; font: inherit; cursor: pointer; }
+.chapter-row.is-on { border-color: var(--gold); }

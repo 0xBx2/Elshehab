@@ -22,6 +22,22 @@ export default async function LessonPage({ params }) {
   const { id, lessonId } = await params;
   const user = await getCurrentUser();
 
+  const [chapters, questions, answers] = await Promise.all([
+    prisma.lessonChapter.findMany({ where: { lessonId }, orderBy: [{ startSeconds: 'asc' }, { sortOrder: 'asc' }] }),
+    prisma.lessonQuestion.findMany({ where: { lessonId, isActive: true }, orderBy: { atSeconds: 'asc' } }),
+    user
+      ? prisma.lessonQuestionAnswer.findMany({ where: { userId: user.id, question: { lessonId } }, select: { questionId: true } })
+      : [],
+  ]);
+  const answeredIds = new Set(answers.map((row) => row.questionId));
+  const playerQuestions = questions.map((question) => ({
+    id: question.id,
+    atSeconds: question.atSeconds,
+    text: question.text,
+    options: JSON.parse(question.options || '[]'),
+    answered: answeredIds.has(question.id),
+  }));
+
   const [bookmark, note] = user
     ? await Promise.all([
       prisma.lessonBookmark.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } }, select: { id: true } }),
@@ -169,16 +185,39 @@ export default async function LessonPage({ params }) {
             resumeAt={resumeAt}
             finished={videoFinished}
             noteHostId="resume-note-host"
+            chapters={chapters}
+            questions={playerQuestions}
           />
         ) : embed && isDirect ? (
-          <ResumePlayer src={embed} resumeAt={resumeAt} finished={videoFinished} noteHostId="resume-note-host" />
+          <ResumePlayer src={embed} resumeAt={resumeAt} finished={videoFinished} noteHostId="resume-note-host" chapters={chapters} questions={playerQuestions} />
         ) : embed ? (
+          <>
           <iframe
             src={embed}
             title={lesson.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
+          {chapters.length ? (
+            <div className="video-chapters">
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+                <b className="small">فصول الحصة</b>
+                <span className="small muted">{chapters.length}</span>
+              </div>
+              <div className="stack-6">
+                {chapters.map((chapter) => (
+                  <div className="chapter-row" key={chapter.id}>
+                    <span className="mono small">{Math.floor(chapter.startSeconds / 60)}:{String(chapter.startSeconds % 60).padStart(2, '0')}</span>
+                    <span>{chapter.title}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="small muted" style={{ marginTop: 6 }}>
+                الفيديو ده لينك خارجي، فالفصول للعرض بس — القفز والأسئلة داخل الفيديو بيشتغلوا على الفيديوهات المرفوعة على المنصة.
+              </p>
+            </div>
+          ) : null}
+          </>
         ) : (
           <div className="player-empty">
             <div>

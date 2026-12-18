@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { examCreate, lessonDelete, lessonUpdate, materialCreateLink, materialDelete } from '@/lib/actions/admin-content';
+import { chapterCreate, chapterDelete, lessonQuestionCreate, lessonQuestionDelete } from '@/lib/actions/lesson-interactive';
 import { fmtMinutes, fileSize, videoEmbed } from '@/lib/format';
 import { ArrowLeft, Clipboard, FileText, Plus, Trash, Upload, Video } from '@/components/icons';
 
@@ -27,6 +28,11 @@ export default async function AdminLessonPage({ params, searchParams }) {
 
   const back = `/admin/courses/${lesson.courseId}/lessons/${lesson.id}`;
   const siblings = await prisma.lesson.count({ where: { courseId: lesson.courseId } });
+
+  const [chapters, questions] = await Promise.all([
+    prisma.lessonChapter.findMany({ where: { lessonId: lesson.id }, orderBy: [{ startSeconds: 'asc' }, { sortOrder: 'asc' }] }),
+    prisma.lessonQuestion.findMany({ where: { lessonId: lesson.id }, orderBy: { atSeconds: 'asc' } }),
+  ]);
 
   return (
     <>
@@ -288,6 +294,103 @@ export default async function AdminLessonPage({ params, searchParams }) {
               </form>
             </div>
           </div>
+        </div>
+      </div>
+      <div className="grid-2" style={{ marginTop: 18 }}>
+        <div className="form-card">
+          <h2>فصول الحصة</h2>
+          <p className="small muted">الفصول بتظهر تحت الفيديو، والطالب بيضغط عليها يروح للوقت بتاعها.</p>
+          {chapters.length ? (
+            <div className="stack-8" style={{ marginBottom: 12 }}>
+              {chapters.map((chapter) => (
+                <div className="row" key={chapter.id} style={{ justifyContent: 'space-between', gap: 8 }}>
+                  <span>
+                    <span className="mono small">{fmtMinutes(chapter.startSeconds / 60)}</span> — {chapter.title}
+                  </span>
+                  <form action={chapterDelete}>
+                    <input type="hidden" name="id" value={chapter.id} />
+                    <input type="hidden" name="back" value={`/admin/courses/${id}/lessons/${lesson.id}`} />
+                    <button className="btn btn-quiet btn-sm" type="submit">شيل</button>
+                  </form>
+                </div>
+              ))}
+            </div>
+          ) : <p className="small muted">مفيش فصول لسه.</p>}
+          <form action={chapterCreate} className="stack-8">
+            <input type="hidden" name="lessonId" value={lesson.id} />
+            <input type="hidden" name="courseId" value={id} />
+            <label className="field">
+              <span className="label">عنوان الفصل</span>
+              <input className="input" name="title" required placeholder="مثال: مقدمة وقوانين" />
+            </label>
+            <label className="field">
+              <span className="label">وقت البداية بالثواني</span>
+              <input className="input" name="startSeconds" type="number" min="0" defaultValue="0" dir="ltr" required />
+            </label>
+            <button className="btn btn-ghost btn-block" type="submit">
+              <Plus width={15} height={15} />
+              ضيف فصل
+            </button>
+          </form>
+        </div>
+
+        <div className="form-card">
+          <h2>أسئلة داخل الفيديو</h2>
+          <p className="small muted">السؤال بيوقف الفيديو عند الثانية دي، وبيظهر للطالب مرة واحدة — بعد ما يجاوب مابيشوفهوش تاني.</p>
+          {questions.length ? (
+            <div className="stack-8" style={{ marginBottom: 12 }}>
+              {questions.map((question) => (
+                <div className="row" key={question.id} style={{ justifyContent: 'space-between', gap: 8 }}>
+                  <span>
+                    <span className="mono small">{fmtMinutes(question.atSeconds / 60)}</span> — {question.text}
+                  </span>
+                  <form action={lessonQuestionDelete}>
+                    <input type="hidden" name="id" value={question.id} />
+                    <input type="hidden" name="back" value={`/admin/courses/${id}/lessons/${lesson.id}`} />
+                    <button className="btn btn-quiet btn-sm" type="submit">شيل</button>
+                  </form>
+                </div>
+              ))}
+            </div>
+          ) : <p className="small muted">مفيش أسئلة لسه.</p>}
+          <form action={lessonQuestionCreate} className="stack-8">
+            <input type="hidden" name="lessonId" value={lesson.id} />
+            <input type="hidden" name="courseId" value={id} />
+            <label className="field">
+              <span className="label">نص السؤال</span>
+              <input className="input" name="text" required />
+            </label>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              {[1, 2, 3, 4].map((n) => (
+                <label className="field" key={n} style={{ flex: '1 1 120px' }}>
+                  <span className="label">اختيار {n}</span>
+                  <input className="input" name={`opt${n}`} required={n <= 2} />
+                </label>
+              ))}
+            </div>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <label className="field" style={{ flex: '0 1 140px' }}>
+                <span className="label">الإجابة الصح</span>
+                <select className="select" name="correctIndex" defaultValue="0">
+                  {[1, 2, 3, 4].map((n) => (
+                    <option key={n} value={n - 1}>اختيار {n}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="field" style={{ flex: '0 1 160px' }}>
+                <span className="label">تظهر عند ثانية</span>
+                <input className="input" name="atSeconds" type="number" min="0" defaultValue="30" dir="ltr" required />
+              </label>
+            </div>
+            <label className="field">
+              <span className="label">شرح الإجابة (اختياري)</span>
+              <input className="input" name="explanation" />
+            </label>
+            <button className="btn btn-ghost btn-block" type="submit">
+              <Plus width={15} height={15} />
+              ضيف سؤال
+            </button>
+          </form>
         </div>
       </div>
     </>

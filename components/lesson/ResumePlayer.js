@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Play } from '@/components/icons';
+import { answerLessonQuestion } from '@/lib/actions/lesson-interactive';
 
 const NEAR_START = 12; // ثواني: أقرب من كده يعتبر من الأول
 const NEAR_END = 15; // ثواني: أقرب من كده يعتبر خلّص
@@ -18,11 +19,80 @@ function clock(seconds) {
  * مشغل الفيديو مع استكمال من مكان الوقوف.
  * بيسأل الطالب قبل ما يكمل: يكمل من المكان اللي وقف عنده ولا من الأول.
  */
-export default function ResumePlayer({ src, resumeAt = 0, finished = false, noteHostId = '' }) {
+export default function ResumePlayer({
+  src,
+  resumeAt = 0,
+  finished = false,
+  noteHostId = '',
+  chapters = [],
+  questions = [],
+}) {
   const videoRef = useRef(null);
   const decided = useRef(false);
   const [prompt, setPrompt] = useState(null);
   const [host, setHost] = useState(null);
+  const [answered, setAnswered] = useState(() => new Set(questions.filter((q) => q.answered).map((q) => q.id)));
+  const [active, setActive] = useState(null);
+  const [result, setResult] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [now, setNow] = useState(0);
+
+  /** سؤال مستني إجابة عند الوقت الحالي؟ */
+  const due = (seconds) => questions.find((q) => !answered.has(q.id) && seconds >= q.atSeconds && seconds < q.atSeconds + 3);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const onTime = () => {
+      const seconds = video.currentTime || 0;
+      setNow(seconds);
+      if (active) return;
+      const question = due(seconds);
+      if (!question) return;
+      video.pause();
+      setActive(question);
+      setResult(null);
+    };
+    video.addEventListener('timeupdate', onTime);
+    return () => video.removeEventListener('timeupdate', onTime);
+  }, [questions, answered, active]);
+
+  const pick = async (index) => {
+    if (!active || saving) return;
+    setSaving(true);
+    const response = await answerLessonQuestion(active.id, index);
+    setSaving(false);
+    if (response?.error) {
+      setResult({ error: response.error });
+      return;
+    }
+    setAnswered((current) => new Set(current).add(active.id));
+    setResult({
+      correct: response.correct,
+      correctIndex: response.correctIndex,
+      explanation: response.explanation,
+      picked: index,
+    });
+  };
+
+  const resume = () => {
+    setActive(null);
+    setResult(null);
+    videoRef.current?.play?.().catch(() => {});
+  };
+
+  const seekTo = (seconds) => {
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      video.currentTime = Math.max(0, seconds);
+    } catch {
+      /* مش مشكلة */
+    }
+    video.play?.().catch(() => {});
+  };
+
+  const currentChapter = chapters.reduce((found, chapter) => (now + 0.5 >= chapter.startSeconds ? chapter : found), null);
 
   useEffect(() => {
     if (!noteHostId) return undefined;
@@ -111,6 +181,64 @@ export default function ResumePlayer({ src, resumeAt = 0, finished = false, note
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video ref={videoRef} controls controlsList="nodownload" preload="metadata" src={src} />
       {note && host ? createPortal(note, host) : note}
+
+      {active ? (
+        <div className="video-quiz" role="dialog" aria-modal="true" aria-label="سؤال على الفيديو">
+          <div className="video-quiz-card">
+            <span className="small muted">سؤال عند {clock(active.atSeconds)}</span>
+            <b>{active.text}</b>
+            <div className="stack-8" style={{ marginTop: 8 }}>
+              {active.options.map((option, index) => {
+                const picked = result?.picked === index;
+                const isRight = result && index === result.correctIndex;
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`video-quiz-opt${picked ? ' is-picked' : ''}${isRight ? ' is-right' : ''}${result && picked && !result.correct ? ' is-wrong' : ''}`}
+                    onClick={() => pick(index)}
+                    disabled={Boolean(result) || saving}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+            {result?.error ? <p className="form-err">{result.error}</p> : null}
+            {result && !result.error ? (
+              <>
+                <p className={result.correct ? 'form-ok' : 'form-err'} style={{ marginTop: 10 }}>
+                  {result.correct ? 'إجابة صح' : 'الإجابة مش صح'}
+                  {result.explanation ? ` — ${result.explanation}` : ''}
+                </p>
+                <button className="btn btn-primary btn-sm" type="button" onClick={resume}>كمّل الفيديو</button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {chapters.length ? (
+        <div className="video-chapters">
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+            <b className="small">فصول الحصة</b>
+            <span className="small muted">{chapters.length}</span>
+          </div>
+          <div className="stack-6">
+            {chapters.map((chapter) => (
+              <button
+                key={chapter.id}
+                type="button"
+                className={`chapter-row${currentChapter && currentChapter.id === chapter.id ? ' is-on' : ''}`}
+                onClick={() => seekTo(chapter.startSeconds)}
+              >
+                <span className="mono small">{clock(chapter.startSeconds)}</span>
+                <span>{chapter.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

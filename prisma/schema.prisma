@@ -53,6 +53,7 @@ model User {
   parentLinks ParentLink[] @relation("ParentSide")
   bookmarks   LessonBookmark[]
   lessonNotes LessonNote[]
+  lessonAnswers LessonQuestionAnswer[]
   childLinks  ParentLink[] @relation("StudentSide")
   wallet      WalletEntry[]
   topups      TopupRequest[]
@@ -195,6 +196,8 @@ model Lesson {
   assignments Assignment[]
   bookmarks LessonBookmark[]
   notes     LessonNote[]
+  chapters  LessonChapter[]
+  questions LessonQuestion[]
 
   @@index([courseId])
 }
@@ -475,5 +478,50 @@ model LessonNote {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+// فصول داخل فيديو الحصة: عنوان + وقت البداية بالثواني
+model LessonChapter {
+  id           String   @id @default(cuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title        String
+  startSeconds Int
+  sortOrder    Int      @default(0)
+
+  @@index([lessonId, startSeconds])
+}
+
+// سؤال بيظهر للطالب وهو بيتفرج عند ثانية معيّنة
+model LessonQuestion {
+  id           String   @id @default(cuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  atSeconds    Int
+  text         String
+  options      String // JSON array
+  correctIndex Int
+  explanation  String?
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+
+  answers LessonQuestionAnswer[]
+
+  @@index([lessonId, atSeconds])
+}
+
+// إجابة الطالب: واحدة لكل سؤال — بعد ما يجاوب السؤال مابيظهرلوش تاني
+model LessonQuestionAnswer {
+  id          String   @id @default(cuid())
+  questionId  String
+  question    LessonQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pickedIndex Int
+  isCorrect   Boolean
+  answeredAt  DateTime @default(now())
+
+  @@unique([questionId, userId])
   @@index([userId])
 }
