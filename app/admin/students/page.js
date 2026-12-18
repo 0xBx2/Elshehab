@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { audit } from '@/lib/audit';
-import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate, studentVerify } from '@/lib/actions/admin-people';
+import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate, studentVerify, studentsBulk } from '@/lib/actions/admin-people';
+import BulkBar, { BulkCheckbox } from '@/components/admin/BulkStudents';
 import { verifyState } from '@/lib/verify-gate';
 import { GRADES, fmtDate, fmtDateTime, fmtPhone, gradeLabel, num } from '@/lib/format';
 import { Check, Search, Trash } from '@/components/icons';
@@ -116,9 +117,11 @@ export default async function AdminStudentsPage({ searchParams }) {
         ) : null}
       </form>
 
-      <div className="stack-12">
-        {students.length ? (
-          students.map((student) => (
+      {students.length ? (
+        <form action={studentsBulk}>
+          <BulkBar courses={courses} />
+          <div className="stack-12">
+        {students.map((student) => (
             <details className="panel" key={student.id}>
               <summary
                 style={{
@@ -130,6 +133,7 @@ export default async function AdminStudentsPage({ searchParams }) {
                   flexWrap: 'wrap',
                 }}
               >
+                <BulkCheckbox id={student.id} />
                 <b style={{ fontSize: 14.5 }}>{student.name}</b>
                 <span className="mono small muted">{fmtPhone(student.phone)}</span>
                 {student.guardianPhone ? (
@@ -326,11 +330,12 @@ export default async function AdminStudentsPage({ searchParams }) {
                 </div>
               </div>
             </details>
-          ))
-        ) : (
-          <div className="empty">مفيش طلاب مطابقين للبحث.</div>
-        )}
-      </div>
+          ))}
+          </div>
+        </form>
+      ) : (
+        <div className="empty">مفيش طلاب مطابقين للبحث.</div>
+      )}
     </>
   );
 }

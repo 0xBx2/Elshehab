@@ -3905,3 +3905,8 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .plan-item.is-done .plan-body b { text-decoration: line-through; opacity: 0.7; }
 .plan-check { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--card); color: var(--gold); font-weight: 700; cursor: pointer; }
 .plan-body { display: grid; gap: 2px; }
+
+/* العمليات الجماعية على الطلاب */
+.bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--band); margin-bottom: 12px; }
+.bulk-check { display: inline-flex; align-items: center; }
+.bulk-check input { width: 18px; height: 18px; accent-color: var(--gold); }
