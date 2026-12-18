@@ -102,6 +102,18 @@ export default async function AdminLessonPage({ params, searchParams }) {
                   <span>حصة مجاني — مفتوح للجميع بدون اشتراك (معاينة)</span>
                 </label>
 
+                <label className="field">
+                  <span className="label">نشر مجدول (اختياري)</span>
+                  <input
+                    className="input"
+                    type="datetime-local"
+                    name="publishAt"
+                    dir="ltr"
+                    defaultValue={lesson.publishAt ? new Date(lesson.publishAt).toISOString().slice(0, 16) : ''}
+                  />
+                  <span className="small muted">الحصة مش هتظهر للطلاب قبل الوقت ده.</span>
+                </label>
+
                 {lesson.videoFile ? (
                   <label className="check">
                     <input type="checkbox" name="removeVideo" />

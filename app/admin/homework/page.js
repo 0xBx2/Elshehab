@@ -68,6 +68,7 @@ export default async function AdminHomeworkPage({ searchParams }) {
             <input name="maxScore" type="number" min="1" max="100" defaultValue="10" />
           </label>
           <DateTimeField name="dueAt" label="آخر ميعاد للتسليم" />
+          <DateTimeField name="publishAt" label="نشر مجدول (اختياري)" />
           <label className="span-2">
             المطلوب
             <textarea name="description" rows={3} maxLength={2000} />

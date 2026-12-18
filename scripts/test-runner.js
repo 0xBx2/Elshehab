@@ -44,6 +44,7 @@ const DEFAULT_TESTS = [
   'scripts/planner-tests.js',
   'scripts/search-tests.js',
   'scripts/bulk-students-tests.js',
+  'scripts/scheduled-publish-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));

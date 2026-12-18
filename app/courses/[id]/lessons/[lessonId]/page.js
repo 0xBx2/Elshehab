@@ -5,6 +5,7 @@ import { completedLessonIds, lessonAccess } from '@/lib/access';
 import { fmtMinutes, fmtPhone, isDirectVideo, num, videoEmbed } from '@/lib/format';
 import { markLessonComplete } from '@/lib/actions/progress';
 import { saveLessonNote, toggleBookmark } from '@/lib/actions/student-notes';
+import { isLive } from '@/lib/publish-window';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
 import VideoWatermark from '@/components/lesson/VideoWatermark';
 import ResumePlayer from '@/components/lesson/ResumePlayer';
@@ -66,6 +67,8 @@ export default async function LessonPage({ params }) {
 
   if (!lesson || lesson.courseId !== id) notFound();
   if (!lesson.course.isPublished && !isAdmin(user)) notFound();
+  // حصة مجدولة للنشر: الطالب مايشوفهاش قبل وقتها
+  if (!isAdmin(user) && !isLive({ isPublished: true, publishAt: lesson.publishAt })) notFound();
 
   const access = await lessonAccess(user, lesson);
 

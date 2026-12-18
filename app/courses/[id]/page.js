@@ -4,6 +4,7 @@ import { BeakerMark, EmptyLessonsArt, FlaskMark } from '@/components/chem/Illust
 import { scopeGrade } from '@/lib/grade-scope';
 import { prisma } from '@/lib/db';
 import { liveExamWhere } from '@/lib/exam-window';
+import { liveLessonWhere } from '@/lib/publish-window';
 import { activeEnrollments, completedLessonIds, courseAccess } from '@/lib/access';
 import { getSettings } from '@/lib/settings';
 import { fmtDate, fmtMinutes, intlPhone, money, num, videoEmbed } from '@/lib/format';
@@ -37,6 +38,7 @@ export default async function CoursePage({ params }) {
     where: { id },
     include: {
       lessons: {
+        where: liveLessonWhere(),
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
         include: { materials: { orderBy: { sortOrder: 'asc' } } },
       },

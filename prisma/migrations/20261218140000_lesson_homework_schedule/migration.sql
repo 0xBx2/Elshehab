@@ -1,0 +1,2 @@
+ALTER TABLE "Lesson" ADD COLUMN "publishAt" DATETIME;
+ALTER TABLE "Assignment" ADD COLUMN "publishAt" DATETIME;

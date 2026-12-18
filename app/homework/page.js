@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { liveAssignmentWhere } from '@/lib/publish-window';
 import { requireUser } from '@/lib/auth';
 import { activeEnrollments } from '@/lib/access';
 import { submissionCreate } from '@/lib/actions/homework';
@@ -18,7 +19,7 @@ export default async function HomeworkPage({ searchParams }) {
   const courseIds = enrollments.map((row) => row.courseId);
 
   const assignments = await prisma.assignment.findMany({
-    where: { isPublished: true, courseId: { in: courseIds } },
+    where: { ...liveAssignmentWhere(), courseId: { in: courseIds } },
     orderBy: [{ dueAt: 'asc' }, { createdAt: 'desc' }],
     include: {
       course: { select: { title: true } },

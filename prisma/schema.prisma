@@ -185,6 +185,7 @@ model Lesson {
   videoFile   String? // اسم الملف المرفوع في مجلد الرفع
   duration    Int? // بالدقايق
   isFree      Boolean  @default(false) // درس مفتوح للجميع كمعاينة
+  publishAt   DateTime? // نشر مجدول: الحصة بتظهر للطلاب من الوقت ده
   maxOpens    Int      @default(3) // عدد مرات فتح الفيديو لكل طالب
   price       Int      @default(0) // سعر الدرس لو بيتباع لوحده من رصيد الطالب
   sortOrder   Int      @default(0)
@@ -376,6 +377,7 @@ model Assignment {
   dueAt       DateTime?
   maxScore    Int      @default(10)
   isPublished Boolean  @default(true)
+  publishAt   DateTime? // نشر مجدول للواجب
   createdAt   DateTime @default(now())
 
   submissions Submission[]
