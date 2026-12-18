@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { completedLessonIds, lessonAccess } from '@/lib/access';
 import { fmtMinutes, fmtPhone, isDirectVideo, num, videoEmbed } from '@/lib/format';
 import { markLessonComplete } from '@/lib/actions/progress';
+import { saveLessonNote, toggleBookmark } from '@/lib/actions/student-notes';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
 import VideoWatermark from '@/components/lesson/VideoWatermark';
 import ResumePlayer from '@/components/lesson/ResumePlayer';
@@ -20,6 +21,14 @@ export async function generateMetadata({ params }) {
 export default async function LessonPage({ params }) {
   const { id, lessonId } = await params;
   const user = await getCurrentUser();
+
+  const [bookmark, note] = user
+    ? await Promise.all([
+      prisma.lessonBookmark.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } }, select: { id: true } }),
+      prisma.lessonNote.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } }, select: { body: true } }),
+    ])
+    : [null, null];
+  const bookmarked = Boolean(bookmark);
 
   const lesson = await prisma.lesson.findUnique({
     where: { id: lessonId },
@@ -251,6 +260,41 @@ export default async function LessonPage({ params }) {
             <p className="small muted" style={{ marginTop: 8 }}>
               {num(done.size)} من {num(lesson.course.lessons.length)} حصة مكتمل
             </p>
+          </div>
+
+          <div className="card card-pad" style={{ marginTop: 16 }}>
+            <div className="row" style={{ justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              <b>المفضلة</b>
+              <form action={toggleBookmark}>
+                <input type="hidden" name="lessonId" value={lesson.id} />
+                <input type="hidden" name="back" value={`/courses/${lesson.courseId}/lessons/${lesson.id}`} />
+                <button className="btn btn-quiet btn-sm" type="submit">
+                  {bookmarked ? 'شيلها من المفضلة' : 'ضيفها للمفضلة'}
+                </button>
+              </form>
+            </div>
+            <a className="small muted" href="/favorites" style={{ display: 'inline-block', marginTop: 8 }}>
+              كل المفضلة وملاحظاتي
+            </a>
+          </div>
+
+          <div className="card card-pad note-editor" style={{ marginTop: 16 }}>
+            <b>ملاحظاتي على الدرس</b>
+            <form action={saveLessonNote} style={{ marginTop: 8 }}>
+              <input type="hidden" name="lessonId" value={lesson.id} />
+              <input type="hidden" name="back" value={`/courses/${lesson.courseId}/lessons/${lesson.id}`} />
+              <textarea
+                className="input"
+                name="body"
+                rows={5}
+                defaultValue={note?.body || ''}
+                placeholder="اكتب اللي عايز تفتكره من الحصة…"
+              />
+              <div className="form-actions" style={{ marginTop: 8 }}>
+                <button className="btn btn-sm" type="submit">احفظ الملاحظة</button>
+                <span className="small muted">سيبة فاضي واحفظ لو عايز تمسحها.</span>
+              </div>
+            </form>
           </div>
         </aside>
       </div>

@@ -51,6 +51,8 @@ model User {
   lessonViews LessonView[]
   redemptions Redemption[]
   parentLinks ParentLink[] @relation("ParentSide")
+  bookmarks   LessonBookmark[]
+  lessonNotes LessonNote[]
   childLinks  ParentLink[] @relation("StudentSide")
   wallet      WalletEntry[]
   topups      TopupRequest[]
@@ -191,6 +193,8 @@ model Lesson {
   exams     Exam[]
   views     LessonView[]
   assignments Assignment[]
+  bookmarks LessonBookmark[]
+  notes     LessonNote[]
 
   @@index([courseId])
 }
@@ -444,4 +448,32 @@ model LabItem {
 
   @@unique([section, itemId])
   @@index([section, sortOrder])
+}
+
+// المفضلة: دروس محفوظة عند الطالب
+model LessonBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+// ملاحظات الطالب على الدرس (واحدة لكل درس)
+model LessonNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId])
 }
