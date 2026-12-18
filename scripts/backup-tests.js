@@ -36,10 +36,28 @@ const check = (name, ok, extra = '') => {
   }
 };
 
-const liveUrl = path.resolve(process.cwd(), 'elshehab-data/elshehab.db');
+// قاعدة الاختبار نفسها (مش قاعدة المشروع): السكربت ده بيكتب ويسترجع،
+// فلازم يشتغل على القاعدة المؤقتة اللي الـrunner جهزها.
+const liveUrl = process.env.DATABASE_URL
+  ? process.env.DATABASE_URL.replace(/^file:/, '')
+  : path.resolve(process.cwd(), 'elshehab-data/elshehab.db');
 
 (async () => {
   try {
+    // صفوف معروفة عشان المسح والاسترجاع يبقى لهم معنى (سجل تدقيق وجلسة)
+    const anyUser = await prisma.user.findFirst({ select: { id: true } });
+    if (anyUser) {
+      await prisma.auditLog.createMany({
+        data: [
+          { actorId: anyUser.id, actorName: 'اختبار النسخ', action: 'test.backup_1', targetType: 'test' },
+          { actorId: anyUser.id, actorName: 'اختبار النسخ', action: 'test.backup_2', targetType: 'test' },
+        ],
+      });
+      await prisma.session.create({
+        data: { token: `test-${Date.now()}`, userId: anyUser.id, expiresAt: new Date(Date.now() + 3600_000) },
+      });
+    }
+
     const liveCounts = JSON.parse(run(['counts'], liveUrl)).counts;
     const total = Object.values(liveCounts).reduce((sum, value) => sum + value, 0);
     check('قاعدة البيانات فيها بيانات', total > 0, JSON.stringify(liveCounts));
