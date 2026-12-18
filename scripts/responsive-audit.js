@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const puppeteer = require('puppeteer-core');
 require('dotenv').config();
 
-const BASE = process.env.E2E_BASE || 'http://127.0.0.1:3111';
+const BASE = process.env.BASE_URL || process.env.E2E_BASE || 'http://127.0.0.1:3111';
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const OUT = process.env.SHOT_DIR || '/downloads/responsive';
 const WIDTHS = (process.env.WIDTHS || '320,360,390,430,768,1024,1280,1440').split(',').map(Number);

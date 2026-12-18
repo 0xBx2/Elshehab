@@ -3,7 +3,7 @@ const puppeteer = require('puppeteer-core');
 require('dotenv').config();
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 
-const BASE = process.env.E2E_BASE || 'http://127.0.0.1:3111';
+const BASE = process.env.BASE_URL || process.env.E2E_BASE || 'http://127.0.0.1:3111';
 const PAGES = [
   ['/', 'الرئيسية'],
   ['/courses', 'الكورسات'],

@@ -11,7 +11,7 @@ const { PrismaClient } = require('@prisma/client');
 require('dotenv').config();
 
 const prisma = new PrismaClient();
-const BASE = process.env.E2E_BASE || 'http://127.0.0.1:3111';
+const BASE = process.env.BASE_URL || process.env.E2E_BASE || 'http://127.0.0.1:3111';
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${n}`); } else { fail += 1; console.log(`✘ ${n} ${extra}`); } };

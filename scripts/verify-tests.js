@@ -11,7 +11,7 @@ const { PrismaClient } = require('@prisma/client');
 
 require('dotenv').config();
 const prisma = new PrismaClient();
-const BASE = process.env.E2E_BASE || 'http://127.0.0.1:3111';
+const BASE = process.env.BASE_URL || process.env.E2E_BASE || 'http://127.0.0.1:3111';
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const ADMIN_PHONE = process.env.E2E_ADMIN_PHONE || '01000000001';
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'admin12345';

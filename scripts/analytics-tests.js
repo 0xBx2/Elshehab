@@ -151,6 +151,39 @@ async function login(page, identifier, password) {
     // السجل
     check('السجل فيه الامتحان والحصة', /آخر النشاط[\s\S]{0,600}امتحان/.test(text) && /آخر النشاط[\s\S]{0,600}حصة/.test(text), text.slice(-600));
 
+    // ── نفس المحاولة لازم تظهر بنفس التاريخ في الجدول وفي السجل
+    const pinned = new Date('2026-12-18T01:30:00+02:00');
+    await prisma.attempt.create({
+      data: {
+        examId: exam.id,
+        userId: student.id,
+        status: 'submitted',
+        submittedAt: pinned,
+        score: 1,
+        total: 6,
+        answers: JSON.stringify(secondAnswers),
+      },
+    });
+    await page.goto(`${BASE}/admin/students/${student.id}`, { waitUntil: 'networkidle2' });
+    await s(900);
+    const dates = await page.evaluate(() => {
+      const cell = (tr) => [...tr.children].map((td) => td.innerText.replace(/\s+/g, ' ').trim());
+      const row = [...document.querySelectorAll('table.table tbody tr')]
+        .map(cell)
+        .find((cells) => cells.some((value) => value.includes('1/6')));
+      const entry = [...document.querySelectorAll('.timeline li')]
+        .map((li) => [...li.children].map((node) => node.innerText.replace(/\s+/g, ' ').trim()))
+        .find((cells) => cells.some((value) => value.includes('1/6')));
+      return {
+        rowDate: row ? row[row.length - 2] : null,
+        timelineDate: entry ? entry[entry.length - 1] : null,
+      };
+    });
+    const expected = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(pinned);
+    check('جدول الامتحانات بيعرض تاريخ المحاولة', dates.rowDate === expected, `${JSON.stringify(dates.rowDate)} ≠ ${JSON.stringify(expected)}`);
+    check('السجل بيعرض نفس التاريخ بالظبط', dates.timelineDate === expected, `${JSON.stringify(dates.timelineDate)} ≠ ${JSON.stringify(expected)}`);
+    check('الجدول والسجل متفقين على نفس اليوم', Boolean(dates.rowDate) && dates.rowDate === dates.timelineDate, `${JSON.stringify(dates.rowDate)} vs ${JSON.stringify(dates.timelineDate)}`);
+
     await page.screenshot({ path: '/downloads/admin-student-analytics.png', fullPage: true });
 
     // لينك التحليل من صفحة الطلاب
