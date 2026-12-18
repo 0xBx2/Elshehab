@@ -280,6 +280,7 @@ model Exam {
   passScore         Int      @default(50) // نسبة النجاح ٪
   maxAttempts       Int      @default(3)
   isPublished       Boolean  @default(true)
+  publishAt         DateTime? // نشر مجدول: الامتحان بيظهر للطلاب من الوقت ده
   shuffleQuestions  Boolean  @default(true)
   createdAt         DateTime @default(now())
 
@@ -295,6 +296,7 @@ model Question {
   examId       String
   exam         Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
   topic        String? // موضوع السؤال (من QUESTION_TOPICS) — أساس كشف نقاط الضعف
+  difficulty   String? // easy | medium | hard
   text         String
   options      String // JSON array من الاختيارات
   correctIndex Int

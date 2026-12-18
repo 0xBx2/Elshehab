@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { isExamLive } from '@/lib/exam-window';
 import { courseAccess } from '@/lib/access';
 import { startAttempt } from '@/lib/actions/exams';
 import { fmtDateTime, num } from '@/lib/format';
@@ -27,7 +28,7 @@ export default async function ExamPage({ params, searchParams }) {
     },
   });
 
-  if (!exam || !exam.isPublished) notFound();
+  if (!exam || !isExamLive(exam)) notFound();
 
   const access = await courseAccess(user, exam.courseId);
   if (!access.allowed) redirect(`/courses/${exam.courseId}`);

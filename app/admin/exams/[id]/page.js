@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { examDelete, examUpdate, questionCreate, questionDelete, questionUpdate } from '@/lib/actions/admin-content';
+import { importExamQuestions } from '@/lib/actions/exams';
 import { num } from '@/lib/format';
 import { ArrowLeft, Plus, Trash } from '@/components/icons';
-import { QUESTION_TOPICS } from '@/lib/lab/question-bank';
+import { DIFFICULTIES, QUESTION_TOPICS } from '@/lib/lab/question-bank';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,16 @@ function QuestionForm({ examId, question }) {
         <label className="field">
           <span className="label">الدرجة</span>
           <input className="input" name="points" type="number" min="1" defaultValue={question?.points ?? 1} dir="ltr" />
+        </label>
+
+        <label className="field">
+          <span className="label">الصعوبة</span>
+          <select className="select" name="difficulty" defaultValue={question?.difficulty || ''}>
+            <option value="">بدون</option>
+            {Object.entries(DIFFICULTIES).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
         </label>
 
         <label className="field">
@@ -184,6 +195,32 @@ export default async function AdminExamPage({ params, searchParams }) {
             <p>4 اختيارات، وحدد الإجابة الصح.</p>
             <QuestionForm examId={exam.id} />
           </div>
+
+          <div className="form-card" style={{ marginTop: 18 }}>
+            <h2>استيراد أسئلة جملة واحدة</h2>
+            <p className="small muted">
+              كل سطر سؤال، والخانات بينها <code>|</code>:
+              <br />
+              <span dir="ltr" className="mono">
+                نص السؤال | اختيار1 | اختيار2 | اختيار3 | اختيار4 | رقم الصح (1-4) | الموضوع | الصعوبة | الشرح
+              </span>
+              <br />
+              آخر ٣ خانات اختيارية. المواضيع: {Object.keys(QUESTION_TOPICS).join(' · ')} — والصعوبة: easy · medium · hard.
+            </p>
+            <form action={importExamQuestions}>
+              <input type="hidden" name="examId" value={exam.id} />
+              <textarea
+                className="input mono"
+                name="questions"
+                rows={6}
+                dir="ltr"
+                placeholder="رمز الصوديوم؟ | Na | So | Sd | N | 1 | symbols | easy | من الاسم اللاتيني Natrium"
+              />
+              <div className="form-actions">
+                <button className="btn" type="submit">استورد الأسئلة</button>
+              </div>
+            </form>
+          </div>
         </div>
 
         <div>
@@ -225,6 +262,20 @@ export default async function AdminExamPage({ params, searchParams }) {
                 <label className="check">
                   <input type="checkbox" name="shuffleQuestions" defaultChecked={exam.shuffleQuestions} />
                   <span>ترتيب الأسئلة عشوائي</span>
+                </label>
+
+                <label className="field">
+                  <span className="label">نشر مجدول (اختياري)</span>
+                  <input
+                    className="input"
+                    type="datetime-local"
+                    name="publishAt"
+                    dir="ltr"
+                    defaultValue={exam.publishAt ? new Date(exam.publishAt).toISOString().slice(0, 16) : ''}
+                  />
+                  <span className="small muted">
+                    لو حددت وقت، الامتحان مش هيظهر للطلاب قبل الوقت ده حتى لو «منشور» متعلّم.
+                  </span>
                 </label>
               </div>
 

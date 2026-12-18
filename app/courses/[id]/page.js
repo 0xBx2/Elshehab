@@ -3,6 +3,7 @@ import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { BeakerMark, EmptyLessonsArt, FlaskMark } from '@/components/chem/Illustrations';
 import { scopeGrade } from '@/lib/grade-scope';
 import { prisma } from '@/lib/db';
+import { liveExamWhere } from '@/lib/exam-window';
 import { activeEnrollments, completedLessonIds, courseAccess } from '@/lib/access';
 import { getSettings } from '@/lib/settings';
 import { fmtDate, fmtMinutes, intlPhone, money, num, videoEmbed } from '@/lib/format';
@@ -41,7 +42,7 @@ export default async function CoursePage({ params }) {
       },
       materials: { where: { lessonId: null }, orderBy: { sortOrder: 'asc' } },
       exams: {
-        where: { isPublished: true },
+        where: liveExamWhere(),
         orderBy: { createdAt: 'asc' },
         include: { _count: { select: { questions: true } } },
       },

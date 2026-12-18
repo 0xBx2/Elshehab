@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
-import { addBankQuestions } from '@/lib/actions/exams';
-import { QUESTION_BANK, QUESTION_TOPICS } from '@/lib/lab/question-bank';
+import { addBankQuestions, drawBankQuestions } from '@/lib/actions/exams';
+import { DIFFICULTIES, QUESTION_BANK, QUESTION_TOPICS } from '@/lib/lab/question-bank';
 import { num } from '@/lib/format';
 import FormulaText from '@/components/lab/FormulaText';
 
@@ -49,6 +49,42 @@ export default async function QuestionBankPage({ searchParams }) {
       </form>
 
       {exams.length ? (
+        <>
+        <form action={drawBankQuestions} className="row" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+          <label className="field" style={{ flex: '1 1 200px' }}>
+            <span className="label">سحب عشوائي لامتحان</span>
+            <select className="input" name="examId" required defaultValue="">
+              <option value="" disabled>اختار الامتحان</option>
+              {exams.map((exam) => (
+                <option key={exam.id} value={exam.id}>{exam.title}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ flex: '0 1 160px' }}>
+            <span className="label">الموضوع</span>
+            <select className="input" name="topic" defaultValue="all">
+              <option value="all">كل المواضيع</option>
+              {Object.entries(QUESTION_TOPICS).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ flex: '0 1 140px' }}>
+            <span className="label">الصعوبة</span>
+            <select className="input" name="difficulty" defaultValue="all">
+              <option value="all">كل المستويات</option>
+              {Object.entries(DIFFICULTIES).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ flex: '0 1 100px' }}>
+            <span className="label">العدد</span>
+            <input className="input" type="number" name="count" min="1" max="30" defaultValue="5" dir="ltr" />
+          </label>
+          <button className="btn btn-primary" type="submit">اسحب</button>
+        </form>
+
         <form action={addBankQuestions}>
           <div className="card card-pad" style={{ marginBottom: 16 }}>
             <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -85,6 +121,7 @@ export default async function QuestionBankPage({ searchParams }) {
                   </span>
                   <span className="bank-meta">
                     <span className="chip chip-teal">{QUESTION_TOPICS[question.topic]}</span>
+                    <span className="chip">{DIFFICULTIES[question.difficulty] || 'بدون صعوبة'}</span>
                     <span className="small muted"><FormulaText text={question.explanation} /></span>
                   </span>
                 </span>
@@ -92,6 +129,7 @@ export default async function QuestionBankPage({ searchParams }) {
             ))}
           </div>
         </form>
+        </>
       ) : (
         <p className="small muted">مفيش امتحانات لسه — اعمل امتحان الأول من صفحة الامتحانات.</p>
       )}
