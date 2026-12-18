@@ -26,6 +26,8 @@ const GROUPS = [
     title: 'الطلاب',
     items: [
       { href: '/admin/students', label: 'الطلاب والاشتراكات', icon: Cap },
+      { href: '/admin/parents', label: 'أولياء الأمور', icon: Shield },
+      { href: '/admin/activity', label: 'سجل النشاط', icon: Chart },
       { href: '/admin/codes', label: 'أكواد الاشتراك', icon: Ticket },
       { href: '/admin/admins', label: 'حسابات الإدارة', icon: Shield },
       { href: '/admin/wallet', label: 'المحفظة', icon: BuretteMark },

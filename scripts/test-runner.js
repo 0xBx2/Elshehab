@@ -38,6 +38,7 @@ const DEFAULT_TESTS = [
   'scripts/lab-content-tests.js',
   'scripts/analytics-tests.js',
   'scripts/exam-improvements-tests.js',
+  'scripts/parents-activity-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
