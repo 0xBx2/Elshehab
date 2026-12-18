@@ -223,6 +223,10 @@ export default async function AdminStudentsPage({ searchParams }) {
                       </div>
                     </form>
 
+                    <div className="row" style={{ gap: 8, marginTop: 14 }}>
+                      <a className="btn btn-quiet btn-sm" href={`/admin/students/${student.id}`}>تحليل الأداء</a>
+                    </div>
+
                     <h3 style={{ fontSize: 14, margin: '18px 0 10px' }}>تغيير كلمة السر</h3>
                     <form action={studentResetPassword} className="row">
                       <input type="hidden" name="id" value={student.id} />

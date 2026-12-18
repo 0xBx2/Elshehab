@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { examDelete, examUpdate, questionCreate, questionDelete, questionUpdate } from '@/lib/actions/admin-content';
 import { num } from '@/lib/format';
 import { ArrowLeft, Plus, Trash } from '@/components/icons';
+import { QUESTION_TOPICS } from '@/lib/lab/question-bank';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +54,16 @@ function QuestionForm({ examId, question }) {
         <label className="field">
           <span className="label">الدرجة</span>
           <input className="input" name="points" type="number" min="1" defaultValue={question?.points ?? 1} dir="ltr" />
+        </label>
+
+        <label className="field">
+          <span className="label">الموضوع</span>
+          <select className="select" name="topic" defaultValue={question?.topic || ''}>
+            <option value="">بدون</option>
+            {Object.entries(QUESTION_TOPICS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
         </label>
 
         <label className="field full">

@@ -294,6 +294,7 @@ model Question {
   id           String  @id @default(cuid())
   examId       String
   exam         Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topic        String? // موضوع السؤال (من QUESTION_TOPICS) — أساس كشف نقاط الضعف
   text         String
   options      String // JSON array من الاختيارات
   correctIndex Int

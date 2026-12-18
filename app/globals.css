@@ -3869,3 +3869,15 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 
 /* تفضيلات الإشعارات: الأنواع في شبكة صغيرة بدل عمود طويل */
 .notif-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 14px; }
+
+/* تحليل أداء الطالب: شرائط الموضوعات والسجل الزمني */
+.topic-row { display: grid; grid-template-columns: 140px 1fr auto; align-items: center; gap: 10px; }
+.topic-name { font-size: 13px; font-weight: 600; }
+.topic-bar { display: block; height: 8px; border-radius: 999px; background: var(--band); overflow: hidden; }
+.topic-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--teal, #22d3ee)); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.timeline li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--band); }
+@media (max-width: 640px) {
+  .topic-row { grid-template-columns: 1fr; }
+  .timeline li { grid-template-columns: auto 1fr; }
+}
