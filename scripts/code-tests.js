@@ -38,6 +38,10 @@ async function makeStudent(grade, tag) {
       passwordHash: await bcrypt.hash('student12345', 10),
       role: 'student',
       grade,
+      // بوابة التحقق: الحساب لازم يكون متأكد عشان يشوف الحصص ويصرف كود
+      phoneVerified: true,
+      emailVerified: true,
+      isActive: true,
       parentCode: `CD${phone.slice(-7)}`,
     },
   });
@@ -45,6 +49,7 @@ async function makeStudent(grade, tag) {
 
 (async () => {
   const users = [];
+  let paidLesson = null;
   const codes = [];
   const browser = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
   const page = await browser.newPage();
@@ -81,6 +86,22 @@ async function makeStudent(grade, tag) {
     check('المحاولة الفاشلة متسجلة', Boolean(failedLog));
 
     // 3) طالب سنة 2: يشوف الحصص ويختار واحدة
+    // القايمة بتعرض الحصص المدفوعة بس (isFree: false و price > 0)،
+    // وكورس الديمو فيه حصة مجانية واحدة — فبنعمل حصة مدفوعة للاختبار.
+    const demoCourse = await prisma.course.findFirst({ where: { grade: '2', isPublished: true }, select: { id: true } });
+    if (!demoCourse) throw new Error('مفيش كورس منشور لسنة 2 في قاعدة الاختبار');
+    paidLesson = await prisma.lesson.create({
+      data: {
+        courseId: demoCourse.id,
+        title: 'حصة مدفوعة للاختبار',
+        summary: 'اختبار صرف الكود',
+        videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: 10,
+        price: 150,
+        isFree: false,
+        sortOrder: 90,
+      },
+    });
     const rightYear = await makeStudent('2', 'سنة صح'); users.push(rightYear.id);
     await login(page, rightYear.phone, 'student12345');
     await page.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
@@ -128,6 +149,7 @@ async function makeStudent(grade, tag) {
     check('الكود القديم لسه بيفتح الدرس كامل', Boolean(enrolled));
   } finally {
     await browser.close();
+    if (paidLesson) await prisma.lesson.deleteMany({ where: { id: paidLesson.id } });
     if (codes.length) await prisma.code.deleteMany({ where: { id: { in: codes } } });
     if (users.length) {
       await prisma.lessonPurchase.deleteMany({ where: { userId: { in: users } } });
