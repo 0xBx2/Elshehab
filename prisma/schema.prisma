@@ -408,11 +408,12 @@ model Notification {
 
 // تفضيلات الإشعارات: أنواع مكتومة للطالب (فاضية = بيوصله كل حاجة)
 model NotificationPref {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  muted     String   @default("") // "lesson,exam"
-  updatedAt DateTime @updatedAt
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  muted       String    @default("") // "lesson,exam"
+  pausedUntil DateTime? // إيقاف كل الإشعارات لحد التاريخ ده (فاضي = مفيش إيقاف)
+  updatedAt   DateTime  @updatedAt
 }
 
 // سنة دراسية لقانون من قوانين المعمل.

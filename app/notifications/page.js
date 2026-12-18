@@ -16,9 +16,15 @@ export default async function NotificationsPage({ searchParams }) {
   const [items, unread, pref] = await Promise.all([
     prisma.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' }, take: 60 }),
     unreadCount(user.id),
-    prisma.notificationPref.findUnique({ where: { userId: user.id }, select: { muted: true } }),
+    prisma.notificationPref.findUnique({ where: { userId: user.id }, select: { muted: true, pausedUntil: true } }),
   ]);
   const muted = new Set(String(pref?.muted || '').split(',').map((part) => part.trim()).filter(Boolean));
+  const pauseUntil = pref?.pausedUntil || null;
+  const pauseLeft = Boolean(pauseUntil && pauseUntil.getTime() > Date.now());
+  const pauseDays = pauseLeft
+    ? Math.max(1, Math.min(30, Math.ceil((pauseUntil.getTime() - Date.now()) / (24 * 60 * 60 * 1000))))
+    : 0;
+  const pausedLabel = pauseLeft ? `موقوف لحد ${when(pauseUntil)}` : 'كل الأنواع شغالة';
 
   return (
     <div className="wrap section-tight" style={{ paddingTop: 24, paddingBottom: 48 }}>
@@ -37,15 +43,40 @@ export default async function NotificationsPage({ searchParams }) {
       {params?.ok ? <p className="form-ok">{params.ok}</p> : null}
 
       <details className="notif-prefs">
-        <summary>تفضيلات الإشعارات</summary>
+        <summary>
+          تفضيلات الإشعارات
+          <span className="small muted" style={{ marginInlineStart: 8 }}>
+            {muted.size ? `مكتوم: ${muted.size}` : 'مفيش نوع مكتوم'} · {pausedLabel}
+          </span>
+        </summary>
         <form action={saveNotificationPrefs} className="notif-prefs-body">
           <p className="small muted">علّم على أي نوع مش عايز يوصلك — الباقي هيوصلك عادي.</p>
-          {Object.entries(NOTIFICATION_TYPES).map(([type, label]) => (
-            <label className="check" key={type}>
-              <input type="checkbox" name="muted" value={type} defaultChecked={muted.has(type)} />
-              <span>{label}</span>
-            </label>
-          ))}
+          <div className="notif-types">
+            {Object.entries(NOTIFICATION_TYPES).map(([type, label]) => (
+              <label className="check" key={type}>
+                <input type="checkbox" name="muted" value={type} defaultChecked={muted.has(type)} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+
+          <label className="field" style={{ marginTop: 10, maxWidth: 320 }}>
+            <span className="label">إيقاف كل الإشعارات مؤقتًا</span>
+            <select className="select" name="pauseDays" defaultValue={pauseLeft ? String(pauseDays) : '0'}>
+              <option value="0">مفيش إيقاف</option>
+              <option value="1">يوم واحد</option>
+              <option value="3">3 أيام</option>
+              <option value="7">أسبوع</option>
+              <option value="14">أسبوعين</option>
+              <option value="30">شهر</option>
+            </select>
+            <span className="small muted">
+              {pauseLeft
+                ? `الإشعارات موقوفة دلوقتي لحد ${when(pauseUntil)}.`
+                : 'لو موقف الإشعارات، مفيش أي تذكير هيوصلك لحد ما المدة تخلص.'}
+            </span>
+          </label>
+
           <button className="btn btn-sm" type="submit">حفظ التفضيلات</button>
         </form>
       </details>

@@ -3866,3 +3866,6 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   white-space: nowrap;
   border: 0;
 }
+
+/* تفضيلات الإشعارات: الأنواع في شبكة صغيرة بدل عمود طويل */
+.notif-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 14px; }
