@@ -42,6 +42,7 @@ const DEFAULT_TESTS = [
   'scripts/favorites-notes-tests.js',
   'scripts/lesson-video-tests.js',
   'scripts/planner-tests.js',
+  'scripts/search-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
