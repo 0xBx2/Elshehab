@@ -51,6 +51,7 @@ export default async function WalletPage() {
                       <span className={`score-pill ${entry.amount >= 0 ? 'pass' : 'fail'}`} style={{ direction: 'ltr' }}>
                         {entry.amount > 0 ? '+' : ''}{num(entry.amount)}
                       </span>
+                      <a className="btn btn-quiet btn-sm" href={`/wallet/receipt/${entry.id}`}>إيصال</a>
                     </div>
                   ))
                 ) : (

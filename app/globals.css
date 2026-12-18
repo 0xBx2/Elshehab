@@ -3910,3 +3910,15 @@ a.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--band); margin-bottom: 12px; }
 .bulk-check { display: inline-flex; align-items: center; }
 .bulk-check input { width: 18px; height: 18px; accent-color: var(--gold); }
+
+/* إيصال المحفظة */
+.receipt { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.receipt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.receipt-amount { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--band); margin-bottom: 16px; }
+.receipt-amount b { font-size: 26px; }
+.receipt-actions { margin-top: 16px; display: flex; gap: 8px; }
+@media print {
+  .site-head, .site-foot, .mobile-nav, .no-print, .theme-toggle { display: none !important; }
+  .receipt { border: 0; padding: 0; }
+  body { background: #fff; color: #000; }
+}
