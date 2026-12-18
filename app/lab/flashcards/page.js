@@ -1,12 +1,17 @@
-import { CARD_TOPICS, FLASHCARDS } from '@/lib/lab/flashcards';
+import { CARD_TOPICS } from '@/lib/lab/flashcards';
+import { loadLabSection } from '@/lib/lab/content';
 import Flashcards from '@/components/lab/Flashcards';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'الكروت التعليمية — معمل الشهاب',
   description: 'مراجعة سريعة للرموز والتكافؤ واختبارات الغازات والألوان والقوانين قبل الامتحان.',
 };
 
-export default function FlashcardsPage() {
+export default async function FlashcardsPage() {
+  const FLASHCARDS = await loadLabSection('flashcards');
   return (
     <>
       <div className="page-head">

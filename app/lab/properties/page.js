@@ -1,5 +1,9 @@
 import FormulaText from '@/components/lab/FormulaText';
-import { PROPERTY_CATEGORIES, SUBSTANCES, molarMass } from '@/lib/lab/properties';
+import { PROPERTY_CATEGORIES, molarMass } from '@/lib/lab/properties';
+import { loadLabSection } from '@/lib/lab/content';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'مستكشف الخواص — معمل الشهاب',
@@ -32,6 +36,7 @@ export default async function PropertiesPage({ searchParams }) {
   const sort = SORTS[params?.sort] ? String(params.sort) : 'name';
   const view = params?.view === 'table' ? 'table' : 'cards';
 
+  const SUBSTANCES = await loadLabSection('properties');
   const rows = SUBSTANCES.map((item) => ({ ...item, mass: molarMass(item.formula) })).filter((item) => {
     if (category !== 'all' && item.category !== category) return false;
     if (!query) return true;

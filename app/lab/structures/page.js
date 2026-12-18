@@ -1,6 +1,10 @@
 import FormulaText from '@/components/lab/FormulaText';
 import MoleculeViewer from '@/components/lab/MoleculeViewer';
-import { MOLECULES, GEOMETRIES } from '@/lib/lab/molecules';
+import { GEOMETRIES } from '@/lib/lab/molecules';
+import { loadLabSection } from '@/lib/lab/content';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'بنية الجزيئات — معمل الشهاب',
@@ -9,6 +13,7 @@ export const metadata = {
 
 export default async function StructuresPage({ searchParams }) {
   const params = await searchParams;
+  const MOLECULES = await loadLabSection('structures');
   const selected = MOLECULES.find((item) => item.id === params?.m) || MOLECULES.find((item) => item.id === 'h2o') || MOLECULES[0];
   const showLone = params?.lone === '1';
 

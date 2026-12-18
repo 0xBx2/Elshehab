@@ -425,3 +425,20 @@ model LawYear {
   updatedAt DateTime @updatedAt
   updatedBy String? // id الأدمن اللي عدّل
 }
+
+// محتوى المعمل: كل عنصر/تفاعل/كارت/مصطلح/جزيء/رسم/مادة كصف مستقل،
+// عشان الأستاذ يعدّله من اللوحة من غير ما نلمس الكود. data = JSON بنفس شكل
+// العنصر في lib/lab/*.js، والـ itemId هو المعرّف الثابت اللي جاي من الكود.
+model LabItem {
+  id        String   @id @default(cuid())
+  section   String // elements | reactions | flashcards | dictionary | structures | diagrams | properties
+  itemId    String
+  data      String
+  sortOrder Int      @default(0)
+  isHidden  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@unique([section, itemId])
+  @@index([section, sortOrder])
+}

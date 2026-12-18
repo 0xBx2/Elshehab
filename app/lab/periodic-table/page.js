@@ -1,11 +1,16 @@
 import PeriodicTable from '@/components/lab/PeriodicTable';
+import { loadLabSection } from '@/lib/lab/content';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'الجدول الدوري — معمل الشهاب',
   description: 'الجدول الدوري الكامل: 118 عنصر بالأسماء العربية والإنجليزية، الكتلة الذرية، التوزيع الإلكتروني والاستخدامات.',
 };
 
-export default function PeriodicTablePage() {
+export default async function PeriodicTablePage() {
+  const elements = await loadLabSection('elements');
   return (
     <>
       <div className="page-head">
@@ -18,7 +23,7 @@ export default function PeriodicTablePage() {
 
       <section className="section section-tight">
         <div className="wrap">
-          <PeriodicTable />
+          <PeriodicTable elements={elements} />
         </div>
       </section>
     </>

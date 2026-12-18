@@ -1,4 +1,8 @@
-import { DICTIONARY, DICTIONARY_GROUPS } from '@/lib/lab/dictionary';
+import { DICTIONARY_GROUPS } from '@/lib/lab/dictionary';
+import { loadLabSection } from '@/lib/lab/content';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'قاموس الكيمياء — معمل الشهاب',
@@ -10,6 +14,7 @@ export default async function DictionaryPage({ searchParams }) {
   const query = String(params?.q || '').trim().toLowerCase();
   const group = String(params?.group || 'all');
 
+  const DICTIONARY = await loadLabSection('dictionary');
   const terms = DICTIONARY.filter((term) => {
     if (group !== 'all' && term.group !== group) return false;
     if (!query) return true;

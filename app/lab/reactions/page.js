@@ -1,13 +1,18 @@
 import { balanceEquation } from '@/lib/lab/balance';
-import { REACTIONS, REACTION_TYPES } from '@/lib/lab/reactions';
+import { REACTION_TYPES } from '@/lib/lab/reactions';
+import { loadLabSection } from '@/lib/lab/content';
 import ReactionsBrowser from '@/components/lab/ReactionsBrowser';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'التفاعلات الكيميائية — معمل الشهاب',
   description: 'مكتبة تفاعلات المنهج موزونة بالخطوات: الشروط، والملاحظة اللي بتشوفها في المعمل.',
 };
 
-export default function ReactionsPage() {
+export default async function ReactionsPage() {
+  const REACTIONS = await loadLabSection('reactions');
   // كل تفاعل بيتوازن هنا بمحرك الموازنة نفسه — مفيش معادلة مكتوبة بالإيد
   const reactions = REACTIONS.map((reaction) => {
     const result = balanceEquation(reaction.eq);

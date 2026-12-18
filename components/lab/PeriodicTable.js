@@ -7,14 +7,14 @@ import { Search } from '@/components/icons';
 const ORDER = ['alkali', 'alkaline', 'transition', 'post', 'metalloid', 'nonmetal', 'halogen', 'noble', 'lanthanide', 'actinide'];
 
 /** الجدول الدوري: شبكة كاملة على الديسكتوب، وبحث وقائمة مقروءة على الموبايل. */
-export default function PeriodicTable() {
-  const [selected, setSelected] = useState(() => ELEMENTS[0]);
+export default function PeriodicTable({ elements = ELEMENTS }) {
+  const [selected, setSelected] = useState(() => elements[0]);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('');
 
   const list = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return ELEMENTS.filter((el) => {
+    return elements.filter((el) => {
       if (filter && el.category !== filter) return false;
       if (!term) return true;
       return (
@@ -58,7 +58,7 @@ export default function PeriodicTable() {
 
       <div className="pt-body">
         <div className="pt-grid" role="grid" aria-label="الجدول الدوري">
-          {ELEMENTS.map((el) => (
+          {elements.map((el) => (
             <button
               key={el.z}
               type="button"

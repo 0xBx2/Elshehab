@@ -1,5 +1,8 @@
 import DiagramScene from '@/components/lab/DiagramScene';
-import { DIAGRAMS } from '@/lib/lab/diagrams';
+import { loadLabSection } from '@/lib/lab/content';
+
+// المحتوى بقى من القاعدة، فالصفحة لازم تتقرا في كل طلب
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'الرسومات التوضيحية — معمل الشهاب',
@@ -8,6 +11,7 @@ export const metadata = {
 
 export default async function DiagramsPage({ searchParams }) {
   const params = await searchParams;
+  const DIAGRAMS = await loadLabSection('diagrams');
   const diagram = DIAGRAMS.find((item) => item.id === params?.d) || DIAGRAMS[0];
   const stepIndex = Math.min(Math.max(Number(params?.step) || 0, 0), diagram.steps.length - 1);
   const step = diagram.steps[stepIndex];
