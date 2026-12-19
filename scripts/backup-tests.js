@@ -101,10 +101,19 @@ const liveUrl = process.env.DATABASE_URL
     let refused = false;
     try {
       run(['verify', tampered], liveUrl);
-    } catch (error) {
+  } catch (error) {
       refused = /بصمة الملف مش مطابقة/.test(String(error.stdout || error.message));
     }
     check('الملف المتلاعب بيه بيترفض', refused);
+
+    // الجرد لازم يغطي كل جدول في الـschema، وإلا الاسترجاع بيضيّع الجدول بصمت
+    const schemaText = fs.readFileSync(path.join(__dirname, '..', 'prisma', 'schema.prisma'), 'utf8');
+    const schemaModels = [...schemaText.matchAll(/^model\s+(\w+)/gm)].map((m) => m[1].toLowerCase());
+    const backupSource = fs.readFileSync(path.join(__dirname, 'backup.js'), 'utf8');
+    const modelsBlock = backupSource.match(/const MODELS = \[([\s\S]*?)\];/)[1];
+    const backupModels = [...modelsBlock.matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1].toLowerCase());
+    const missingTables = schemaModels.filter((name) => !backupModels.includes(name));
+    check('كل جداول الـschema داخلة في النسخ الاحتياطي', missingTables.length === 0, `ناقص: ${missingTables.join(', ')}`);
 
     // 7) الاسترجاع من غير --yes بيترفض من غير ما يمسح حاجة
     let guarded = false;

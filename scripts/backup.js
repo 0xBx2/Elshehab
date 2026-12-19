@@ -22,7 +22,8 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 const FORMAT = 'elshehab-backup';
-const VERSION = 1;
+const VERSION = 2;
+const SUPPORTED_VERSIONS = [1, 2];
 
 // ترتيب الجداول مهم: الأب قبل الابن في التصدير والاسترجاع، والعكس في المسح
 const MODELS = [
@@ -49,6 +50,15 @@ const MODELS = [
   'session',
   'auditLog',
   'lawYear',
+  // اتضافوا بعد ما الجداول دي دخلت المنصة — لو مش موجودين هنا، الاسترجاع بيضيّعهم
+  'labItem',
+  'lessonChapter',
+  'lessonQuestion',
+  'lessonQuestionAnswer',
+  'lessonBookmark',
+  'lessonNote',
+  'studyPlanItem',
+  'notificationPref',
 ];
 
 const TABLE_NAMES = {
@@ -75,6 +85,14 @@ const TABLE_NAMES = {
   session: 'Session',
   auditLog: 'AuditLog',
   lawYear: 'LawYear',
+  labItem: 'LabItem',
+  lessonChapter: 'LessonChapter',
+  lessonQuestion: 'LessonQuestion',
+  lessonQuestionAnswer: 'LessonQuestionAnswer',
+  lessonBookmark: 'LessonBookmark',
+  lessonNote: 'LessonNote',
+  studyPlanItem: 'StudyPlanItem',
+  notificationPref: 'NotificationPref',
 };
 
 // عينة ثابتة للتحقق: أول صف من الجداول المهمة (بمعرّف مرتب) لازم يبقى زي ما هو
@@ -125,9 +143,22 @@ function readBackup(file) {
   const text = zlib.gunzipSync(raw).toString('utf8');
   const data = JSON.parse(text);
   if (data.format !== FORMAT) throw new Error(`مش ملف نسخة احتياطية من المنصة: ${data.format}`);
-  if (data.version !== VERSION) throw new Error(`نسخة الملف ${data.version} مش مدعومة (المتوقع ${VERSION})`);
+  if (!SUPPORTED_VERSIONS.includes(data.version)) {
+    throw new Error(`نسخة الملف ${data.version} مش مدعومة (المتوقع ${SUPPORTED_VERSIONS.join(' أو ')})`);
+  }
+  // البصمة بتتحسب على المحتوى زي ما هو في الملف، قبل أي تكملة
   const digest = sha256(JSON.stringify({ tables: data.tables, counts: data.counts }));
   if (digest !== data.checksum) throw new Error('بصمة الملف مش مطابقة — الملف اتغيّر أو اتلف');
+
+  // النسخ القديمة (version 1) اتعملت قبل ما جداول المفضلة والملاحظات والفصول تدخل،
+  // فبنعتبر الجداول الناقصة فيها فاضية بدل ما نرفض الملف
+  if (data.version === 1) {
+    for (const model of MODELS) {
+      const name = TABLE_NAMES[model];
+      if (!Array.isArray(data.tables[name])) data.tables[name] = [];
+      if (typeof data.counts?.[name] !== 'number') data.counts = { ...(data.counts || {}), [name]: 0 };
+    }
+  }
   return { data, digest };
 }
 
