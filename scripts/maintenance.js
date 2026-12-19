@@ -27,19 +27,42 @@ function logDir() {
   return path.resolve(process.env.LOG_DIR || 'elshehab-data/logs');
 }
 
+/**
+ * جرد كل حتة في قاعدة البيانات بتخزّن اسم ملف مرفوع في مجلد الرفع.
+ * لازم تتطابق مع كل كاتب للمجلد، وإلا المسح ممكن يشيل ملف شغال:
+ *   app/api/admin/upload/route.js  → Lesson.videoFile · Material.fileName
+ *   lib/actions/wallet.js          → TopupRequest.screenshot
+ * (Submission.imageUrl موجود في الـschema بس مفيش كود بيكتبه دلوقتي، وبنحميه برضه.)
+ */
+const FILE_SOURCES = [
+  { model: 'Lesson', field: 'videoFile', writtenBy: 'app/api/admin/upload/route.js (نوع video)' },
+  { model: 'Material', field: 'fileName', writtenBy: 'app/api/admin/upload/route.js (نوع material)' },
+  { model: 'TopupRequest', field: 'screenshot', writtenBy: 'lib/actions/wallet.js (إثبات التحويل)' },
+  { model: 'Submission', field: 'imageUrl', writtenBy: 'مفيش كاتب حاليًا — محمي احتياطي' },
+];
+
 /** أسماء الملفات المرفوعة اللي قاعدة البيانات بتشاور عليها. */
 async function referencedFiles() {
-  const [lessons, materials] = await Promise.all([
-    prisma.lesson.findMany({ select: { videoFile: true } }),
-    prisma.material.findMany({ select: { fileName: true } }),
-  ]);
   const names = new Set();
-  for (const lesson of lessons) {
-    if (lesson.videoFile) names.add(path.basename(lesson.videoFile));
-  }
-  for (const material of materials) {
-    if (material.fileName) names.add(path.basename(material.fileName));
-  }
+  const add = (value) => {
+    const text = String(value || '').trim();
+    if (!text) return;
+    if (/^https?:\/\//i.test(text)) return; // لينك خارجي مش ملف على القرص
+    names.add(path.basename(text));
+  };
+
+  const lessons = await prisma.lesson.findMany({ select: { videoFile: true } });
+  for (const row of lessons) add(row.videoFile);
+
+  const materials = await prisma.material.findMany({ select: { fileName: true } });
+  for (const row of materials) add(row.fileName);
+
+  const topups = await prisma.topupRequest.findMany({ select: { screenshot: true } });
+  for (const row of topups) add(row.screenshot);
+
+  const submissions = await prisma.submission.findMany({ select: { imageUrl: true } });
+  for (const row of submissions) add(row.imageUrl);
+
   return names;
 }
 
@@ -49,7 +72,11 @@ function human(bytes) {
   return `${bytes} بايت`;
 }
 
-async function scan({ apply = false, minAgeHours = 24 } = {}) {
+async function scan({ apply = false, minAgeHours = 24, backupConfirmed = false } = {}) {
+  if (apply && !backupConfirmed) {
+    // المسح على بيانات حقيقية ممنوع من غير تأكيد إن فيه نسخة احتياطية اتاخدت
+    throw new Error('المسح محتاج --i-have-a-backup مع نسخة احتياطية متأخد قبل كده، وشوف العرض الأول.');
+  }
   const dir = uploadDir();
   const refs = await referencedFiles();
   if (!fs.existsSync(dir)) {
@@ -110,7 +137,13 @@ async function logs({ apply = false, keepLines = 400 } = {}) {
 }
 
 function parseArgs(argv) {
-  const out = { command: argv[0] || 'scan', apply: argv.includes('--apply'), minAgeHours: 24, keepLines: 400 };
+  const out = {
+    command: argv[0] || 'scan',
+    apply: argv.includes('--apply'),
+    backupConfirmed: argv.includes('--i-have-a-backup'),
+    minAgeHours: 24,
+    keepLines: 400,
+  };
   const ageIndex = argv.indexOf('--min-age-hours');
   if (ageIndex > -1 && argv[ageIndex + 1]) out.minAgeHours = Number(argv[ageIndex + 1]);
   const keepIndex = argv.indexOf('--keep-lines');
@@ -123,10 +156,12 @@ async function main() {
   if (args.command === 'scan') {
     const result = await scan(args);
     console.log(`مجلد الرفع: ${result.dir}`);
+    console.log('بيتحمي من الجرد ده:');
+    for (const src of FILE_SOURCES) console.log(`  - ${src.model}.${src.field} ← ${src.writtenBy}`);
     console.log(`ملفات: ${result.total} · يتيمة: ${result.orphans.length} · حجمها: ${human(result.freed)} · مسيبة (أحدث من ${args.minAgeHours} ساعة): ${result.kept}`);
     for (const item of result.orphans.slice(0, 50)) console.log(`  - ${item.name} (${human(item.size)})`);
     if (args.apply) console.log(`اتمسح: ${result.deleted} ملف · اتحرر: ${human(result.freed)}`);
-    else if (result.orphans.length) console.log('دي عرض بس. عشان تمسح: --apply');
+    else if (result.orphans.length) console.log('دي عرض بس. عشان تمسح: --apply --i-have-a-backup');
     return;
   }
   if (args.command === 'logs') {
@@ -149,4 +184,4 @@ if (require.main === module) {
     .finally(() => prisma.$disconnect());
 }
 
-module.exports = { scan, logs, referencedFiles };
+module.exports = { scan, logs, referencedFiles, FILE_SOURCES };
