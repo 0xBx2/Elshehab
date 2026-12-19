@@ -144,6 +144,13 @@ export async function POST(request) {
 
     return Response.redirect(new URL(`${back}?ok=${encodeURIComponent('تم رفع الملف')}`, url.origin), 303);
   } catch (error) {
+    // بنفضّي باقي جسم الطلب قبل ما نرد، وإلا الاتصال بيتقطع والمتصفح بيقول
+    // «فشل الاتصال» بدل رسالة الخطأ
+    try {
+      await request.body?.cancel();
+    } catch {
+      /* الجسم خلص خلاص */
+    }
     return Response.redirect(new URL(`${back}?err=${encodeURIComponent(error.message || 'فشل رفع الملف')}`, url.origin), 303);
   }
   } catch (error) {
