@@ -13,7 +13,7 @@ const path = require('node:path');
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
-const { scan, logs, FILE_SOURCES } = require('./maintenance.js');
+const { scan, logs, inventory } = require('./maintenance.js');
 
 let pass = 0;
 let fail = 0;
@@ -83,6 +83,7 @@ const check = (name, ok, extra = '') => {
     check('المسح ساب الملف المربوط', fs.existsSync(linked));
     check('المسح ساب الملف الجديد', fs.existsSync(fresh));
     check('صورة إثبات التحويل اتحمت', fs.existsSync(shot), 'topup-proof.png اتمسح');
+    const { FILE_SOURCES } = await inventory();
     check('جرد الملفات بيغطي كل كتابة', FILE_SOURCES.length === 4 && FILE_SOURCES.some((f) => f.field === 'screenshot'), JSON.stringify(FILE_SOURCES.map((f) => f.field)));
     check('عدد الممسوح اتسجل', applied.deleted === 1, `deleted=${applied.deleted}`);
 

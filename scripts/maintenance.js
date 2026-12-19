@@ -15,9 +15,19 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
+
+// نفس الجرد اللي صفحة /admin/maintenance بتستخدمه — مصدر واحد للحقيقة
+let shared = null;
+async function inventory() {
+  if (!shared) {
+    shared = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'upload-inventory.mjs')).href);
+  }
+  return shared;
+}
 
 function uploadDir() {
   return path.resolve(process.env.UPLOAD_DIR || path.join('..', 'elshehab-data', 'uploads'));
@@ -27,50 +37,7 @@ function logDir() {
   return path.resolve(process.env.LOG_DIR || 'elshehab-data/logs');
 }
 
-/**
- * جرد كل حتة في قاعدة البيانات بتخزّن اسم ملف مرفوع في مجلد الرفع.
- * لازم تتطابق مع كل كاتب للمجلد، وإلا المسح ممكن يشيل ملف شغال:
- *   app/api/admin/upload/route.js  → Lesson.videoFile · Material.fileName
- *   lib/actions/wallet.js          → TopupRequest.screenshot
- * (Submission.imageUrl موجود في الـschema بس مفيش كود بيكتبه دلوقتي، وبنحميه برضه.)
- */
-const FILE_SOURCES = [
-  { model: 'Lesson', field: 'videoFile', writtenBy: 'app/api/admin/upload/route.js (نوع video)' },
-  { model: 'Material', field: 'fileName', writtenBy: 'app/api/admin/upload/route.js (نوع material)' },
-  { model: 'TopupRequest', field: 'screenshot', writtenBy: 'lib/actions/wallet.js (إثبات التحويل)' },
-  { model: 'Submission', field: 'imageUrl', writtenBy: 'مفيش كاتب حاليًا — محمي احتياطي' },
-];
 
-/** أسماء الملفات المرفوعة اللي قاعدة البيانات بتشاور عليها. */
-async function referencedFiles() {
-  const names = new Set();
-  const add = (value) => {
-    const text = String(value || '').trim();
-    if (!text) return;
-    if (/^https?:\/\//i.test(text)) return; // لينك خارجي مش ملف على القرص
-    names.add(path.basename(text));
-  };
-
-  const lessons = await prisma.lesson.findMany({ select: { videoFile: true } });
-  for (const row of lessons) add(row.videoFile);
-
-  const materials = await prisma.material.findMany({ select: { fileName: true } });
-  for (const row of materials) add(row.fileName);
-
-  const topups = await prisma.topupRequest.findMany({ select: { screenshot: true } });
-  for (const row of topups) add(row.screenshot);
-
-  const submissions = await prisma.submission.findMany({ select: { imageUrl: true } });
-  for (const row of submissions) add(row.imageUrl);
-
-  return names;
-}
-
-function human(bytes) {
-  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} م.ب`;
-  if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} ك.ب`;
-  return `${bytes} بايت`;
-}
 
 async function scan({ apply = false, minAgeHours = 24, backupConfirmed = false } = {}) {
   if (apply && !backupConfirmed) {
@@ -78,7 +45,8 @@ async function scan({ apply = false, minAgeHours = 24, backupConfirmed = false }
     throw new Error('المسح محتاج --i-have-a-backup مع نسخة احتياطية متأخد قبل كده، وشوف العرض الأول.');
   }
   const dir = uploadDir();
-  const refs = await referencedFiles();
+  const { referencedFiles, humanBytes } = await inventory();
+  const refs = await referencedFiles(prisma);
   if (!fs.existsSync(dir)) {
     return { dir, total: 0, orphans: [], freed: 0, deleted: 0, kept: 0 };
   }
@@ -154,20 +122,22 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.command === 'scan') {
+    const { FILE_SOURCES, humanBytes } = await inventory();
     const result = await scan(args);
     console.log(`مجلد الرفع: ${result.dir}`);
     console.log('بيتحمي من الجرد ده:');
     for (const src of FILE_SOURCES) console.log(`  - ${src.model}.${src.field} ← ${src.writtenBy}`);
-    console.log(`ملفات: ${result.total} · يتيمة: ${result.orphans.length} · حجمها: ${human(result.freed)} · مسيبة (أحدث من ${args.minAgeHours} ساعة): ${result.kept}`);
-    for (const item of result.orphans.slice(0, 50)) console.log(`  - ${item.name} (${human(item.size)})`);
-    if (args.apply) console.log(`اتمسح: ${result.deleted} ملف · اتحرر: ${human(result.freed)}`);
+    console.log(`ملفات: ${result.total} · يتيمة: ${result.orphans.length} · حجمها: ${humanBytes(result.freed)} · مسيبة (أحدث من ${args.minAgeHours} ساعة): ${result.kept}`);
+    for (const item of result.orphans.slice(0, 50)) console.log(`  - ${item.name} (${humanBytes(item.size)})`);
+    if (args.apply) console.log(`اتمسح: ${result.deleted} ملف · اتحرر: ${humanBytes(result.freed)}`);
     else if (result.orphans.length) console.log('دي عرض بس. عشان تمسح: --apply --i-have-a-backup');
     return;
   }
   if (args.command === 'logs') {
+    const { humanBytes } = await inventory();
     const result = await logs(args);
     console.log(`مجلد السجلات: ${result.dir}`);
-    for (const file of result.files) console.log(`  - ${file.name}: ${human(file.size)} · ${file.lines} سطر`);
+    for (const file of result.files) console.log(`  - ${file.name}: ${humanBytes(file.size)} · ${file.lines} سطر`);
     if (args.apply) console.log(`اتقلّم: ${result.trimmed} ملف`);
     return;
   }
@@ -184,4 +154,4 @@ if (require.main === module) {
     .finally(() => prisma.$disconnect());
 }
 
-module.exports = { scan, logs, referencedFiles, FILE_SOURCES };
+module.exports = { scan, logs, inventory };
