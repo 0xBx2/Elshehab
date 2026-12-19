@@ -15,7 +15,14 @@ export function About({ settings, waLink }) {
         <div className="portrait">
           {(settings.teacherPhoto || '/img/teacher.png') ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={settings.teacherPhoto || '/img/teacher.png'} alt={settings.teacherName} />
+            settings.teacherPhoto ? (
+              <img src={settings.teacherPhoto} alt={settings.teacherName} width={451} height={888} loading="lazy" decoding="async" />
+            ) : (
+              <picture>
+                <source srcSet="/img/teacher.webp" type="image/webp" />
+                <img src="/img/teacher.png" alt={settings.teacherName} width={451} height={888} loading="lazy" decoding="async" />
+              </picture>
+            )
           ) : (
             <>
               <svg className="portrait-orbit" viewBox="0 0 400 500" fill="none" aria-hidden="true">

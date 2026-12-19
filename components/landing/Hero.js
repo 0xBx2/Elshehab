@@ -70,7 +70,16 @@ export default function Hero({ settings }) {
           <LabDecor />
           <div className="hero-portrait">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt={settings.teacherName} width={451} height={888} />
+            {photo === '/img/teacher.png' ? (
+              // الصورة الافتراضية: نسخة WebP أخف بكتير، والـPNG احتياطي للمتصفحات القديمة.
+              // دي أكبر حاجة بتظهر في أول شاشة، فأولوية تحميلها عالية.
+              <picture>
+                <source srcSet="/img/teacher.webp" type="image/webp" />
+                <img src={photo} alt={settings.teacherName} width={451} height={888} fetchPriority="high" decoding="async" />
+              </picture>
+            ) : (
+              <img src={photo} alt={settings.teacherName} width={451} height={888} fetchPriority="high" decoding="async" />
+            )}
           </div>
 
           <div className="hero-chip">
