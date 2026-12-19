@@ -37,7 +37,12 @@
     "test:admin-bootstrap": "node scripts/admin-bootstrap-tests.js",
     "test:logs": "node scripts/log-tests.js",
     "report:weekly": "node scripts/report.js weekly",
-    "test:report-file": "node scripts/report-file-tests.js"
+    "test:report-file": "node scripts/report-file-tests.js",
+    "backup:pair": "node scripts/uploads-archive.js pair",
+    "uploads:archive": "node scripts/uploads-archive.js create",
+    "uploads:verify": "node scripts/uploads-archive.js verify",
+    "uploads:extract": "node scripts/uploads-archive.js extract",
+    "test:uploads-archive": "node scripts/test-runner.js scripts/uploads-archive-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
