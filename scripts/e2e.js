@@ -193,6 +193,7 @@ async function main() {
         role: 'student',
         grade: String(course.grade || '2'),
         passwordHash: await bcrypt.hash('other12345', 10),
+        emailVerified: true, // بوابة البريد: الحساب ده بيتختبر على إعادة استخدام الكود مش على البوابة
         parentCode: 'E2E' + Math.floor(1000 + Math.random() * 8999),
       },
     });
