@@ -242,6 +242,7 @@ model Material {
   fileName    String? // ملف مرفوع (PDF) في مجلد الرفع
   fileSize    Int?
   externalUrl String? // أو لينك خارجي
+  downloadPolicy String? // null أو 'view' = قراءة بس | 'download' = تحميل مسموح
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 

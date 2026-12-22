@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
-import { examCreate, lessonDelete, lessonUpdate, materialCreateLink, materialDelete } from '@/lib/actions/admin-content';
+import { examCreate, lessonDelete, lessonUpdate, materialCreateLink, materialDelete, materialDownloadPolicy } from '@/lib/actions/admin-content';
 import { chapterCreate, chapterDelete, lessonQuestionCreate, lessonQuestionDelete } from '@/lib/actions/lesson-interactive';
 import { fmtMinutes, fileSize, videoEmbed } from '@/lib/format';
 import { ArrowLeft, Clipboard, FileText, Plus, Trash, Upload, Video } from '@/components/icons';
@@ -253,8 +253,20 @@ export default async function AdminLessonPage({ params, searchParams }) {
                     <FileText width={18} height={18} />
                     <span className="meta">
                       <b>{material.title}</b>
-                      <span>{material.fileName ? `PDF · ${fileSize(material.fileSize)}` : material.externalUrl}</span>
+                      <span>
+                        {material.fileName ? `PDF · ${fileSize(material.fileSize)}` : material.externalUrl}
+                        {' · '}
+                        {material.downloadPolicy === 'download' ? 'التحميل مسموح' : 'قراءة بس'}
+                      </span>
                     </span>
+                    <form action={materialDownloadPolicy}>
+                      <input type="hidden" name="id" value={material.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <input type="hidden" name="policy" value={material.downloadPolicy === 'download' ? 'view' : 'download'} />
+                      <button className="btn btn-quiet btn-sm" type="submit">
+                        {material.downloadPolicy === 'download' ? 'اقفل التحميل' : 'اسمح بالتحميل'}
+                      </button>
+                    </form>
                     <form action={materialDelete}>
                       <input type="hidden" name="id" value={material.id} />
                       <input type="hidden" name="back" value={back} />

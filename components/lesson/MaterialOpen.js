@@ -6,7 +6,8 @@ import PdfReader from '@/components/lesson/PdfReader';
 
 /**
  * فتح المذكرة جوه المنصة بدل ما تتحمّل على الموبايل وتفتح في تطبيق تاني.
- * بيفضل فيه زرار تحميل عادي لو الطالب عايز يحتفظ بالملف.
+ * زرار التحميل بيظهر بس لما الأستاذ يسمح بيه للمذكرة دي؛ والقرار الحقيقي
+ * في السيرفر (المسار بيرفض ?dl=1 لو المذكرة «قراءة بس»).
  */
 export default function MaterialOpen({ material }) {
   const [open, setOpen] = useState(false);
@@ -41,16 +42,18 @@ export default function MaterialOpen({ material }) {
             اقرأ
           </button>
         ) : null}
-        <a
-          className="btn btn-ghost btn-sm"
-          href={url || '#'}
-          download={material.fileName ? material.title : undefined}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="تحميل"
-        >
-          تحميل
-        </a>
+        {material.allowDownload || !material.fileName ? (
+          <a
+            className="btn btn-ghost btn-sm"
+            href={material.fileName ? `${url}?dl=1` : url || '#'}
+            download={material.fileName ? material.title : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="تحميل"
+          >
+            تحميل
+          </a>
+        ) : null}
       </div>
 
       {open ? (

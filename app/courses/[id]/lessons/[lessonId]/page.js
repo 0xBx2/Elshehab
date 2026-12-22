@@ -284,7 +284,17 @@ export default async function LessonPage({ params }) {
             <div className="panel-body">
               {lesson.materials.length ? (
                 lesson.materials.map((material) => (
-                  <MaterialOpen key={material.id} material={{ id: material.id, title: material.title, fileName: material.fileName, externalUrl: material.externalUrl }} />
+                  <MaterialOpen
+                    key={material.id}
+                    material={{
+                      id: material.id,
+                      title: material.title,
+                      fileName: material.fileName,
+                      externalUrl: material.externalUrl,
+                      // الأدمن بيشوف زرار التحميل دايمًا؛ الطالب حسب سياسة المذكرة
+                      allowDownload: material.downloadPolicy === 'download' || isAdmin(user),
+                    }}
+                  />
                 ))
               ) : (
                 <p className="small muted">مفيش مذكرات على الحصة ده.</p>

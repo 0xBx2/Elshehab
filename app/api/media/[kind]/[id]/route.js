@@ -35,7 +35,7 @@ function forbidden() {
 /**
  * بيرجّع الملف على أجزاء (Range) عشان الفيديو يتقدّم ويتأخر بسهولة.
  */
-function streamFile(filePath, contentType, displayName, rangeHeader) {
+function streamFile(filePath, contentType, displayName, rangeHeader, disposition = 'inline') {
   const stat = fs.statSync(filePath);
   const size = stat.size;
   const safeName = encodeURIComponent(displayName || path.basename(filePath));
@@ -43,8 +43,8 @@ function streamFile(filePath, contentType, displayName, rangeHeader) {
   const headers = {
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'private, max-age=0, must-revalidate',
-    'Content-Disposition': `inline; filename*=UTF-8''${safeName}`,
+    'Cache-Control': disposition === 'attachment' ? 'private, no-store' : 'private, max-age=0, must-revalidate',
+    'Content-Disposition': `${disposition}; filename*=UTF-8''${safeName}`,
   };
 
   if (rangeHeader) {
@@ -94,6 +94,9 @@ export async function GET(request, { params }) {
 
   let fileName = null;
   let displayName = '';
+  // التحميل قرار سيرفر، مش زرار مخفي: ?dl=1 بيترفض للمذكرة المحددة «قراءة بس»
+  // التحميل مسموح للمذكرات بس؛ الفيديو وإيصال الشحن inline دايمًا
+  let wantsDownload = kind === 'material' && new URL(request.url).searchParams.get('dl') === '1';
 
   // حساب مش متأكد بريده مايشوفش أي ملف مدفوع
   if (user && kind !== 'topup') {
@@ -138,6 +141,7 @@ export async function GET(request, { params }) {
         title: true,
         courseId: true,
         lessonId: true,
+        downloadPolicy: true,
         lesson: { select: { isFree: true, publishAt: true, id: true, courseId: true } },
         course: { select: { isPublished: true } },
       },
@@ -155,6 +159,10 @@ export async function GET(request, { params }) {
       : await courseAccess(user, material.courseId);
     if (!access.allowed) return forbidden();
 
+    // «قراءة بس» معناها إن مسار التحميل نفسه مقفول — مش إن الزرار مخفي
+    if (wantsDownload && user?.role !== 'admin' && material.downloadPolicy !== 'download') {
+      return new Response('المذكرة دي للقراءة جوه المنصة بس. التحميل مش متاح.', { status: 403 });
+    }
     fileName = material.fileName;
     displayName = material.title;
   } else {
@@ -174,5 +182,5 @@ export async function GET(request, { params }) {
   const contentType = MIME[ext] || 'application/octet-stream';
   const name = displayName.toLowerCase().endsWith(ext) ? displayName : `${displayName}${ext}`;
 
-  return streamFile(filePath, contentType, name, request.headers.get('range'));
+  return streamFile(filePath, contentType, name, request.headers.get('range'), wantsDownload ? 'attachment' : 'inline');
 }
