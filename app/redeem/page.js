@@ -2,13 +2,27 @@ import { requireUser } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { intlPhone } from '@/lib/format';
 import RedeemForm from '@/components/RedeemForm';
+import { prisma } from '@/lib/db';
+import { num } from '@/lib/format';
 import { Check, Ticket, WhatsApp } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'تفعيل كود اشتراك', robots: { index: false, follow: false } };
 
-export default async function RedeemPage() {
+export default async function RedeemPage({ searchParams }) {
   const user = await requireUser('/redeem');
+  const params = (await searchParams) || {};
+  const initialCode = typeof params.code === 'string' ? params.code : '';
+
+  // أكواد الكوتة اللي لسه فيها حصص: الطالب يكمّل منها من غير ما يكتب الكود تاني
+  const quotaCodes = await prisma.code.findMany({
+    where: { scope: 'quota', usedByUserId: user.id, isActive: true },
+    select: { code: true, lessonQuota: true, quotaUsed: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  const openQuotas = quotaCodes
+    .map((row) => ({ ...row, remaining: Math.max(0, Number(row.lessonQuota || 0) - row.quotaUsed) }))
+    .filter((row) => row.remaining > 0);
   const settings = await getSettings();
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
@@ -28,7 +42,25 @@ export default async function RedeemPage() {
               اكتب الكود اللي وصلك من الأستاذ بعد التحويل. الدرس بيفتح على طول في حسابك.
             </p>
 
-            <RedeemForm />
+            {openQuotas.length ? (
+              <div className="panel" style={{ marginBottom: 18, background: 'var(--band)' }}>
+                <div className="panel-body">
+                  <h3 style={{ fontSize: 15, marginBottom: 8 }}>أكوادك اللي لسه فيها حصص</h3>
+                  {openQuotas.map((row) => (
+                    <div className="fact" key={row.code}>
+                      <span>
+                        كود بيفتح <b>{num(row.lessonQuota)}</b> حصص — فاضل لك <b>{num(row.remaining)}</b>
+                      </span>
+                      <a className="btn btn-quiet btn-sm" href={`/redeem?code=${encodeURIComponent(row.code)}`}>
+                        اختار حصة
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <RedeemForm initialCode={initialCode} />
 
             <hr className="divider" />
 

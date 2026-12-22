@@ -5,7 +5,7 @@ import { Alert, Ticket, Check } from '@/components/icons';
 import { checkCode, redeemForLesson } from '@/lib/actions/codes';
 
 /** كود الاشتراك: خطوة أولى يتحقق، وخطوة تانية الطالب يختار الحصة اللي يفتحها. */
-export default function RedeemForm({ compact = false }) {
+export default function RedeemForm({ compact = false, initialCode = '' }) {
   const [state, checkAction, checking] = useActionState(checkCode, {});
   const [redeemState, redeemAction, redeeming] = useActionState(redeemForLesson, {});
 
@@ -30,6 +30,7 @@ export default function RedeemForm({ compact = false }) {
             name="code"
             type="text"
             placeholder="XXXX-XXXX-XXXX"
+            defaultValue={initialCode}
             autoComplete="off"
             spellCheck="false"
             dir="ltr"

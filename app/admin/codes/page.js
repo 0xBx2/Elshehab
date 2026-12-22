@@ -72,7 +72,8 @@ export default async function AdminCodesPage({ searchParams }) {
             <tbody>
               {codes.length ? (
                 codes.map((code) => {
-                  const exhausted = code.uses >= code.maxUses;
+                  const quota = Number(code.lessonQuota || 0);
+                  const exhausted = quota ? code.quotaUsed >= quota : code.uses >= code.maxUses;
                   const expired = code.expiresAt && code.expiresAt.getTime() < Date.now();
                   return (
                     <tr key={code.id}>
@@ -83,7 +84,11 @@ export default async function AdminCodesPage({ searchParams }) {
                       <td className="small">
                         {code.year ? gradeLabel(code.year) : code.course?.grade ? gradeLabel(code.course.grade) : '—'}
                         <div className="muted">
-                          {code.scope === 'year' ? 'حصة من اختيار الطالب' : `درس كامل: ${code.course?.title || '—'}`}
+                          {code.scope === 'quota'
+                            ? `كوتة ${num(quota)} حصص — اتصرف ${num(code.quotaUsed)}`
+                            : code.scope === 'year'
+                              ? 'حصة من اختيار الطالب'
+                              : `درس كامل: ${code.course?.title || '—'}`}
                         </div>
                       </td>
                       <td className="small">
@@ -161,7 +166,13 @@ export default async function AdminCodesPage({ searchParams }) {
                     </option>
                   ))}
                 </select>
-                <span className="hint">الكود بيفتح حصة واحدة من اختيار الطالب، ومحدش من سنة تانية يقدر يستخدمه.</span>
+                <span className="hint">الكود بيفتح حصص من اختيار الطالب في السنة دي، ومحدش من سنة تانية يقدر يستخدمه.</span>
+              </label>
+
+              <label className="field">
+                <span className="label">عدد الحصص لكل كود</span>
+                <input className="input" name="lessons" type="number" min="1" max="20" defaultValue="1" dir="ltr" />
+                <span className="hint">1 = كود حصة واحدة. 4 = كود بيفتح 4 حصص للطالب، كل مرة يختار حصة لحد ما الكوتة تخلص.</span>
               </label>
 
               <label className="field">

@@ -242,6 +242,7 @@ model Code {
   code         String    @unique
   // scope = year: كود لسنة دراسية، الطالب بيختار الحصة اللي يفتحها
   // scope = course: الأكواد القديمة اللي اتباعت على درس كامل (لسه شغالة زي ما هي)
+  // scope = quota: كود بيفتح عدد حصص (lessonQuota) للطالب نفسه، حصة كل مرة
   scope        String    @default("course")
   year         String? // السنة الدراسية للكود الجديد
   courseId     String?
@@ -249,6 +250,8 @@ model Code {
   usedByUserId String? // الطالب اللي استخدم الكود
   usedOnLessonId String? // الحصة اللي اتفتحت بالكود
   usedAt       DateTime?
+  lessonQuota  Int?    // عدد الحصص اللي الكود بيفتحها (scope = quota). فاضي = كود حصة واحدة أو درس كامل
+  quotaUsed    Int     @default(0) // كام حصة اتصرفت من الكوتة
   durationDays Int? // مدة الاشتراك بالأيام (فاضي = مفتوح)
   maxUses      Int       @default(1)
   uses         Int       @default(0)
