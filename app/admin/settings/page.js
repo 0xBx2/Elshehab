@@ -2,7 +2,6 @@ import { getSettings } from '@/lib/settings';
 import { settingsSave } from '@/lib/actions/admin-people';
 import { Save } from '@/components/icons';
 import { isMailConfigured, mailConfig } from '@/lib/mailer';
-import { isWhatsAppOtpReady, whatsAppOtpStatus } from '@/lib/otp/provider';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +9,6 @@ export default async function AdminSettingsPage({ searchParams }) {
   const params = await searchParams;
   const settings = await getSettings();
   const mailReady = isMailConfigured();
-  const otpReady = isWhatsAppOtpReady();
-  const otpStatus = whatsAppOtpStatus();
   const mail = mailConfig();
 
   return (
@@ -151,54 +148,6 @@ export default async function AdminSettingsPage({ searchParams }) {
                   الحسابات بتتأكد يدويًا من صفحة «الطلاب» لحد ما تظبط SMTP.
                 </div>
               ) : null}
-            </div>
-
-            <div className="form-card" style={{ marginTop: 18 }}>
-              <h2>تحقق رقم الموبايل (واتساب)</h2>
-              <p>كود تحقق على واتساب عبر قالب معتمد. كل الإعدادات من متغيّرات البيئة.</p>
-
-              <div className={`alert ${otpReady ? 'alert-ok' : 'alert-info'}`} style={{ marginBottom: 16 }}>
-                {otpStatus}
-              </div>
-
-              <label className="check">
-                <input type="checkbox" name="requirePhoneVerification" value="1" defaultChecked={settings.requirePhoneVerification === '1'} />
-                <span>
-                  إلزام تأكيد رقم الموبايل
-                  <br />
-                  <span className="small muted">سيبها مقفولة لحد ما القناة تبقى جاهزة، وإلا الطلاب هيتقفلوا.</span>
-                </span>
-              </label>
-            </div>
-
-            <div className="form-card" style={{ marginTop: 18 }}>
-              <h2>عن الأستاذ</h2>
-              <div className="form-grid">
-                <label className="field full">
-                  <span className="label">نبذة</span>
-                  <textarea className="textarea" name="aboutText" defaultValue={settings.aboutText} style={{ minHeight: 150 }} />
-                </label>
-
-                <label className="field full">
-                  <span className="label">جملة مقتبسة</span>
-                  <input className="input" name="quote" defaultValue={settings.quote} />
-                </label>
-
-                <label className="field full">
-                  <span className="label">مسار صورة الأستاذ</span>
-                  <input className="input" name="teacherPhoto" defaultValue={settings.teacherPhoto} dir="ltr" placeholder="/img/teacher.png" />
-                  <span className="hint">
-                    الصورة الافتراضية في public/img/teacher.png. تقدر تحط صورة تانية في نفس المجلد وتكتب مسارها هنا.
-                  </span>
-                </label>
-              </div>
-
-              <div className="form-actions">
-                <button className="btn btn-primary" type="submit">
-                  <Save width={16} height={16} />
-                  حفظ الإعدادات
-                </button>
-              </div>
             </div>
           </div>
         </div>

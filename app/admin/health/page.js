@@ -70,7 +70,6 @@ export default async function HealthPage() {
                 <tr><td>النظام</td><td className="num">{health.app.platform}</td></tr>
                 <tr><td>رابط الموقع</td><td className="num">{health.app.baseUrl || '—'}</td></tr>
                 <tr><td>البريد (SMTP)</td><td>{health.app.emailConfigured ? <span className="chip chip-teal">متظبط</span> : <span className="chip">مش متظبط</span>}</td></tr>
-                <tr><td>واتساب OTP</td><td>{health.app.whatsappOtp ? <span className="chip chip-teal">مفتوح</span> : <span className="chip">مقفول</span>}</td></tr>
                 <tr><td>آخر عملية في سجل التدقيق</td><td>{health.lastAudit ? `${health.lastAudit.action} · ${fmtDateTime(health.lastAudit.createdAt)}` : '—'}</td></tr>
               </tbody>
             </table>

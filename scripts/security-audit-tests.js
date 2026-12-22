@@ -30,6 +30,7 @@ const imp = (file) => import(pathToFileURL(path.join(__dirname, '..', file)).hre
   const created = { students: [], courses: [], lessons: [], exams: [], attempts: [] };
   try {
     const { startAttemptTx, claimSubmission } = await imp('lib/exam-attempt.js');
+    const { rateLimit } = await imp('lib/ratelimit.js');
 
     const course = await prisma.course.create({ data: { title: 'كورس أمان', grade: '3', isPublished: true } });
     created.courses.push(course.id);
@@ -112,6 +113,19 @@ const imp = (file) => import(pathToFileURL(path.join(__dirname, '..', file)).hre
     check('التسليم بعد الوقت بيتم بدرجة صفر', late.status === 'late' && afterLate.score === 0, JSON.stringify(late));
     const twice = await claimSubmission(prisma, { attemptId: attempt.id, userId: other.id });
     check('التسليم التاني بيترفض', twice.status === 'already', JSON.stringify(twice));
+
+    // 5ب) محدد المحاولات: سقف لعدد المفاتيح (مفاتيح عشوائية كتير مش بتاكل الذاكرة)
+    const { buckets } = await imp('lib/ratelimit.js');
+    let capped = true;
+    for (let i = 0; i < 30000; i += 1) rateLimit(`random-${i}-${Math.random()}`, 1, 60000);
+    const size = buckets && typeof buckets.size === 'number' ? buckets.size : null;
+    check('محدد المحاولات عنده سقف للمفاتيح', size !== null && size <= 20000, `size=${size}`);
+
+    // 5ج) قيود المحفظة موجودة في قاعدة البيانات (تريجر + فهرس فريد)
+    const trigger = await prisma.$queryRawUnsafe("SELECT name FROM sqlite_master WHERE type='trigger' AND name='wallet_entry_no_negative'");
+    const refIndex = await prisma.$queryRawUnsafe("SELECT name FROM sqlite_master WHERE type='index' AND name='WalletEntry_ref_unique'");
+    check('تريجر منع الرصيد السالب موجود', trigger.length === 1, JSON.stringify(trigger));
+    check('فهرس مرجع الحركة الفريد موجود', refIndex.length === 1, JSON.stringify(refIndex));
 
     // 6) كوكي الجهاز: حساب مربوط بجهاز لازم يجيب الكوكي
     const deviceUser = await createTestStudent(prisma, { grade: '3' });

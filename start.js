@@ -163,6 +163,16 @@ function run(command, args, label) {
   }
 }
 
+/** هل الـschema أحدث من آخر توليد للعميل؟ */
+function schemaChanged() {
+  const schemaPath = path.join(ROOT, 'prisma', 'schema.prisma');
+  if (!fs.existsSync(schemaPath)) return false;
+  const schemaTime = fs.statSync(schemaPath).mtimeMs;
+  const clientPath = path.join(ROOT, 'node_modules', '.prisma', 'client', 'index.js');
+  if (!fs.existsSync(clientPath)) return true;
+  return schemaTime > fs.statSync(clientPath).mtimeMs;
+}
+
 function main() {
   console.log('');
   log(`Elshehab platform starting on port ${PORT} (from ${PORT_SOURCE})`);
@@ -180,6 +190,12 @@ function main() {
       [path.join(ROOT, 'prisma', 'seed.js')],
       'step 1b/3: seed admin account (idempotent, no demo content)'
     );
+  }
+
+  // العميل بيتولّد من جديد لو schema.prisma اتغيّر — migrate لوحدها مش بتحدّث العميل
+  if (schemaChanged()) {
+    log('step 1c/3: prisma generate (schema changed)');
+    run(process.execPath, [path.join(ROOT, 'node_modules', 'prisma', 'build', 'index.js'), 'generate'], 'step 1c/3: prisma generate');
   }
 
   const decision = needsBuild();

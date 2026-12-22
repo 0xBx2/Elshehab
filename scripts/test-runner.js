@@ -52,6 +52,11 @@ const DEFAULT_TESTS = [
   'scripts/uploads-archive-tests.js',
   'scripts/quota-code-tests.js',
   'scripts/totp-tests.js',
+  'scripts/code-tests.js',
+  'scripts/verify-tests.js',
+  'scripts/money-audit-tests.js',
+  'scripts/privacy-tests.js',
+  'scripts/contrast-audit.js',
   'scripts/security-audit-tests.js',
 ];
 

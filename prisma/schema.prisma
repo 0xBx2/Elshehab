@@ -151,6 +151,8 @@ model Session {
   expiresAt DateTime
 
   @@index([userId])
+
+  @@index([expiresAt])
 }
 
 model Course {
@@ -203,6 +205,8 @@ model Lesson {
   questions LessonQuestion[]
 
   @@index([courseId])
+
+  @@index([publishAt])
 }
 
 model Material {
@@ -302,6 +306,8 @@ model Exam {
 
   @@index([courseId])
   @@index([lessonId])
+
+  @@index([publishAt])
 }
 
 model Question {
@@ -387,6 +393,8 @@ model Assignment {
 
   @@index([courseId])
   @@index([lessonId])
+
+  @@index([publishAt])
 }
 
 model Submission {

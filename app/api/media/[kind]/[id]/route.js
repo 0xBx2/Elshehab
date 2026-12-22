@@ -111,7 +111,7 @@ export async function GET(request, { params }) {
     if (!access.allowed) return forbidden();
 
     fileName = lesson.videoFile;
-    displayName = `${lesson.title}.mp4`;
+    displayName = `${lesson.title}${path.extname(lesson.videoFile) || '.mp4'}`;
   } else if (kind === 'topup') {
     const request = await prisma.topupRequest.findUnique({
       where: { id },

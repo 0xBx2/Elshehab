@@ -118,8 +118,12 @@ export default async function AdminStudentsPage({ searchParams }) {
       </form>
 
       {students.length ? (
-        <form action={studentsBulk}>
-          <BulkBar courses={courses} />
+        <>
+          {/* فورم العمليات الجماعية لوحده: لو غلّفنا الصفوف، كل فورم جوه الصف بيتلغي
+              (form جوه form غير صالح في HTML) وأزرار الصف بتبقى بتعمل العملية الجماعية */}
+          <form id="students-bulk" action={studentsBulk}>
+            <BulkBar courses={courses} />
+          </form>
           <div className="stack-12">
         {students.map((student) => (
             <details className="panel" key={student.id}>
@@ -332,7 +336,7 @@ export default async function AdminStudentsPage({ searchParams }) {
             </details>
           ))}
           </div>
-        </form>
+        </>
       ) : (
         <div className="empty">مفيش طلاب مطابقين للبحث.</div>
       )}

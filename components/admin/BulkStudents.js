@@ -4,14 +4,15 @@
  * اختيار طلاب للعمليات الجماعية: الشيك بوكس جوه <summary>،
  * فلازم يوقف انتشار الضغطة عشان مايفتحش/يقفلش الكارت.
  */
-export function BulkCheckbox({ id }) {
+export function BulkCheckbox({ id, formId = 'students-bulk' }) {
   return (
     <label
       className="bulk-check"
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <input type="checkbox" name="ids" value={id} />
+      {/* form= عشان الفورم الأب مش بيغلّف الصفوف: الفورم جوه فورم ممنوع في HTML */}
+      <input type="checkbox" name="ids" value={id} form={formId} />
     </label>
   );
 }
