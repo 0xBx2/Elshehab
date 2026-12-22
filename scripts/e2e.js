@@ -102,7 +102,19 @@ async function main() {
     await page.goto(`${BASE}/admin`, { waitUntil: 'networkidle2' });
     check('الطالب ممنوع من لوحة التحكم', new URL(page.url()).pathname === '/dashboard', page.url());
 
-    // 4) تفعيل الكود
+    // 4) البوابة: حساب جديد لسه ما أكّدش بريده مابيفعّلش كود
+    await page.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
+    await page.type('input[name="code"]', code);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await page.evaluate(() => document.querySelector('input[name="code"]')?.closest('form')?.requestSubmit());
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const gateText = await page.evaluate(() => document.body.innerText);
+    check('حساب مش متأكد مابيفعّلش كود', gateText.includes('لازم تأكد بريدك'), gateText.slice(0, 160));
+
+    // بنأكد البريد زي ما الطالب بيعمل من اللينك، وبعدها التفعيل المفروض يشتغل
+    await prisma.user.updateMany({ where: { phone }, data: { emailVerified: true, verifyMethod: 'email', verifiedAt: new Date() } });
+
+    // 4ب) تفعيل الكود
     await page.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
     await page.type('input[name="code"]', code);
     // بنساب الصفحة تخلص هايدريشن، وبعدها نرسل الفورم (الضغط قبل الهايدريشن مش موثوق في الاختبار)

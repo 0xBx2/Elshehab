@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { prisma, uploadPath } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { courseAccess, hasLessonPurchase, lessonAccess } from '@/lib/access';
+import { emailGate } from '@/lib/verify-gate';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -93,6 +94,12 @@ export async function GET(request, { params }) {
 
   let fileName = null;
   let displayName = '';
+
+  // حساب مش متأكد بريده مايشوفش أي ملف مدفوع
+  if (user && kind !== 'topup') {
+    const blocked = await emailGate(user);
+    if (blocked) return forbidden();
+  }
 
   if (kind === 'video') {
     const lesson = await prisma.lesson.findUnique({

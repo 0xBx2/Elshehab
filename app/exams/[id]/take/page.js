@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { requireUser } from '@/lib/auth';
+import { requireVerified } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import ExamRunner from '@/components/ExamRunner';
 
@@ -33,7 +33,7 @@ export default async function TakeExamPage({ params, searchParams }) {
   const query = await searchParams;
   const attemptId = String(query?.attempt || '');
 
-  const user = await requireUser(`/exams/${id}`);
+  const user = await requireVerified(`/exams/${id}`);
   if (!attemptId) redirect(`/exams/${id}`);
 
   const attempt = await prisma.attempt.findUnique({

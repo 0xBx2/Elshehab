@@ -6,6 +6,7 @@ import { fmtMinutes, fmtPhone, isDirectVideo, num, videoEmbed } from '@/lib/form
 import { markLessonComplete } from '@/lib/actions/progress';
 import { saveLessonNote, toggleBookmark } from '@/lib/actions/student-notes';
 import { isLive } from '@/lib/publish-window';
+import { emailGate } from '@/lib/verify-gate';
 import { ArrowLeft, Check, ChevronLeft, Download, FileText, Lock, Play } from '@/components/icons';
 import VideoWatermark from '@/components/lesson/VideoWatermark';
 import ResumePlayer from '@/components/lesson/ResumePlayer';
@@ -22,6 +23,8 @@ export async function generateMetadata({ params }) {
 export default async function LessonPage({ params }) {
   const { id, lessonId } = await params;
   const user = await getCurrentUser();
+  const blocked = user ? await emailGate(user) : null;
+  if (blocked) redirect('/dashboard?verify=1');
 
   const [chapters, questions, answers] = await Promise.all([
     prisma.lessonChapter.findMany({ where: { lessonId }, orderBy: [{ startSeconds: 'asc' }, { sortOrder: 'asc' }] }),

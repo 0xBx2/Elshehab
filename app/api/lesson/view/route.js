@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { lessonAccess } from '@/lib/access';
+import { emailGate } from '@/lib/verify-gate';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,9 @@ export async function POST(request) {
   const duration = Math.max(0, Math.min(60 * 60 * 12, Number(body?.duration) || 0));
   const finished = Boolean(body?.finished);
   if (!lessonId) return NextResponse.json({ ok: false }, { status: 400 });
+
+  const blocked = await emailGate(user);
+  if (blocked) return NextResponse.json({ ok: false, error: blocked }, { status: 403 });
 
   const lesson = await prisma.lesson.findUnique({
     where: { id: lessonId },
