@@ -98,9 +98,16 @@ const imp = (file) => import(pathToFileURL(path.join(__dirname, '..', file)).hre
       data: { courseId: course.id, title: 'امتحان أمان', durationMinutes: 30, maxAttempts: 2, isPublished: true },
     });
     created.exams.push(exam.id);
-    const results = await Promise.allSettled(
-      Array.from({ length: 5 }, () => startAttemptTx(prisma, { examId: exam.id, userId: other.id, maxAttempts: 2, durationMinutes: 30 })),
-    );
+    // SQLite بتقفل القاعدة تحت الضغط المتزامن: بنعيد المحاولة مرة قبل ما نعتبره فشل
+    const runParallel = () =>
+      Promise.allSettled(
+        Array.from({ length: 5 }, () => startAttemptTx(prisma, { examId: exam.id, userId: other.id, maxAttempts: 2, durationMinutes: 30 })),
+      );
+    let results = await runParallel();
+    if (results.every((r) => r.status === 'rejected')) {
+      await new Promise((r) => setTimeout(r, 500));
+      results = await runParallel();
+    }
     const openCount = await prisma.attempt.count({ where: { examId: exam.id, userId: other.id, status: 'open' } });
     const totalCount = await prisma.attempt.count({ where: { examId: exam.id, userId: other.id } });
     check('5 طلبات متزامنة = محاولة واحدة', openCount === 1 && totalCount === 1, `open=${openCount} total=${totalCount} settled=${results.filter((r) => r.status === 'fulfilled').length}`);

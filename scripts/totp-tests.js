@@ -17,7 +17,7 @@ const check = (name, ok, extra = '') => {
 
 (async () => {
   const totp = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'totp.js')).href);
-  const { codeAt, verifyCode, generateSecret, base32Decode, otpauthUrl, generateRecoveryCodes, hashRecoveryCode } = totp;
+  const { codeAt, verifyCode, verifyCodeStep, generateSecret, base32Decode, otpauthUrl, generateRecoveryCodes, hashRecoveryCode } = totp;
 
   // سر RFC 6238: "12345678901234567890" بصيغة base32
   const secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
@@ -41,6 +41,12 @@ const check = (name, ok, extra = '') => {
   check('كود الخطوة اللي جاية بيعدي', verifyCode(secret, codeAt(secret, at, 1), { timestampSeconds: at }));
   check('كود خطوتين بعيد بيترفض', !verifyCode(secret, codeAt(secret, at, 3), { timestampSeconds: at }));
   check('كود ناقص رقم بيترفض', !verifyCode(secret, codeAt(secret, at).slice(1), { timestampSeconds: at }));
+  // حماية من إعادة الاستخدام: لازم نعرف الكود ده بتاع أنهي خطوة زمنية
+  const step = verifyCodeStep(secret, codeAt(secret, at), { timestampSeconds: at });
+  check('verifyCodeStep بيرجّع رقم الخطوة', step === Math.floor(at / 30));
+  check('verifyCodeStep بيرجّع null للكود الغلط', verifyCodeStep(secret, '000000', { timestampSeconds: at }) === null);
+  check('حروف وسط الأرقام بترفض الكود', verifyCodeStep(secret, codeAt(secret, at).slice(0, 3) + 'a' + codeAt(secret, at).slice(4), { timestampSeconds: at }) === null);
+  check('مسافات حوالين الكود مش بتكسره', verifyCode(secret, ` ${codeAt(secret, at)} `, { timestampSeconds: at }));
 
   const fresh = generateSecret();
   check('السر الجديد 32 حرف و20 بايت', fresh.length === 32 && base32Decode(fresh).length === 20);
