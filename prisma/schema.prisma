@@ -24,6 +24,16 @@ model User {
   verifiedBy   String? // الأدمن اللي أكّد الحساب يدويًا
   verifiedAt   DateTime?
   phoneVerified Boolean @default(false)
+  // التحقق بخطوتين للأدمن. الأعمدة كلها nullable عشان الإضافة تبقى ALTER TABLE
+  // عادي من غير إعادة بناء الجدول أو أي backfill.
+  totpSecret   String? // السر الحالي (نشط) — بيتخزن مشفّر بمفتاح البيئة
+  totpPendingSecret String? // سر التفعيل اللي لسه ما اتأكّدش
+  totpPendingAt DateTime?
+  totpEnabledAt DateTime? // موجود = التفعيل شغال
+  totpLastStep Int? // آخر خطوة زمنية اتستخدمت — بيمنع إعادة استخدام نفس الكود
+  totpRecovery String? // أكواد الاسترداد: مصفوفة JSON من الهاشات بس
+  totpFailCount Int?
+  totpLockedUntil DateTime?
   otpHash      String? // هاش كود التحقق (الكود نفسه مش بيتخزن)
   otpExpires   DateTime?
   otpAttempts  Int      @default(0)
