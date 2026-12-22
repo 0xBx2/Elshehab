@@ -40,9 +40,9 @@ export default function CourseCard({ course, enrolled = false, href }) {
           ) : null}
         </div>
 
-        <h3 className="course-title">
+        <h2 className="course-title">
           <a href={target}>{course.title}</a>
-        </h3>
+        </h2>
         <p className="course-desc">{course.subtitle || course.description || 'درس كامل بشرح ومذكرات وامتحانات.'}</p>
 
         {/* الأعداد تظهر للطالب المشترك بس — الزائر مش بيشوف بيانات الأستاذ */}

@@ -23,21 +23,21 @@ export default function SiteFooter({ settings }) {
         </div>
 
         <div className="foot-col">
-          <h4 className="foot-title">المنصة</h4>
+          <p className="foot-title">المنصة</p>
           <a href="/courses">الدروس</a>
           <a href="/about">عن الأستاذ</a>
           <a href="/contact">تواصل معانا</a>
         </div>
 
         <div className="foot-col">
-          <h4 className="foot-title">حسابك</h4>
+          <p className="foot-title">حسابك</p>
           <a href="/login">تسجيل الدخول</a>
           <a href="/signup">إنشاء حساب</a>
           <a href="/redeem">تفعيل كود اشتراك</a>
         </div>
 
         <div className="foot-col">
-          <h4 className="foot-title">الدفع</h4>
+          <p className="foot-title">الدفع</p>
           <span className="small" style={{ color: 'rgba(247,243,234,.55)' }}>
             فودافون كاش
             <br />
