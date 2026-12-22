@@ -51,6 +51,7 @@ const DEFAULT_TESTS = [
   'scripts/maintenance-panel-tests.js',
   'scripts/uploads-archive-tests.js',
   'scripts/quota-code-tests.js',
+  'scripts/totp-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
