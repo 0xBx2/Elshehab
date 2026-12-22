@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { courseAccess } from '@/lib/access';
+import { lessonAccess } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,13 +24,15 @@ export async function POST(request) {
   const finished = Boolean(body?.finished);
   if (!lessonId) return NextResponse.json({ ok: false }, { status: 400 });
 
-  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true, courseId: true } });
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    select: { id: true, courseId: true, isFree: true, publishAt: true, course: { select: { isPublished: true } } },
+  });
   if (!lesson) return NextResponse.json({ ok: false }, { status: 404 });
 
-  const access = await courseAccess(user, lesson.courseId);
-  if (!access.allowed && user.role !== 'admin') {
-    return NextResponse.json({ ok: false }, { status: 403 });
-  }
+  // نفس قاعدة الوصول الموحّدة: اشتراك أو حصة مجانية أو شراء فردي
+  const access = await lessonAccess(user, lesson);
+  if (!access.allowed) return NextResponse.json({ ok: false }, { status: 403 });
 
   await prisma.lessonView.upsert({
     where: { userId_lessonId: { userId: user.id, lessonId } },

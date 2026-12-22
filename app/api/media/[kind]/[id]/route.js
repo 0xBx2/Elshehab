@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { prisma, uploadPath } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { courseAccess, hasLessonPurchase } from '@/lib/access';
+import { courseAccess, hasLessonPurchase, lessonAccess } from '@/lib/access';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -97,13 +97,18 @@ export async function GET(request, { params }) {
   if (kind === 'video') {
     const lesson = await prisma.lesson.findUnique({
       where: { id },
-      select: { videoFile: true, title: true, isFree: true, courseId: true },
+      select: { id: true, videoFile: true, title: true, isFree: true, courseId: true, publishAt: true, course: { select: { isPublished: true } } },
     });
     if (!lesson || !lesson.videoFile) return notFound();
 
-    const access = await courseAccess(user, lesson.courseId);
-    const purchased = access.allowed ? false : await hasLessonPurchase(user?.id, lesson.id);
-    if (!access.allowed && !lesson.isFree && !purchased) return forbidden();
+    // موعد النشر بيتفرض هنا كمان، مش في الصفحة بس: الملف نفسه مايتسرّبش قبل معاده
+    if (user?.role !== 'admin') {
+      if (!lesson.course?.isPublished) return forbidden();
+      if (lesson.publishAt && lesson.publishAt.getTime() > Date.now()) return forbidden();
+    }
+
+    const access = await lessonAccess(user, lesson);
+    if (!access.allowed) return forbidden();
 
     fileName = lesson.videoFile;
     displayName = `${lesson.title}.mp4`;
@@ -125,13 +130,23 @@ export async function GET(request, { params }) {
         fileName: true,
         title: true,
         courseId: true,
-        lesson: { select: { isFree: true } },
+        lessonId: true,
+        lesson: { select: { isFree: true, publishAt: true, id: true, courseId: true } },
+        course: { select: { isPublished: true } },
       },
     });
     if (!material || !material.fileName) return notFound();
 
-    const access = await courseAccess(user, material.courseId);
-    if (!access.allowed && !material.lesson?.isFree) return forbidden();
+    if (user?.role !== 'admin') {
+      if (!material.course?.isPublished) return forbidden();
+      if (material.lesson?.publishAt && material.lesson.publishAt.getTime() > Date.now()) return forbidden();
+    }
+
+    // مذكرة مربوطة بحصة: نفس قاعدة وصول الحصة. مربوطة بالكورس بس: وصول الكورس
+    const access = material.lesson
+      ? await lessonAccess(user, { id: material.lesson.id, courseId: material.lesson.courseId, isFree: material.lesson.isFree })
+      : await courseAccess(user, material.courseId);
+    if (!access.allowed) return forbidden();
 
     fileName = material.fileName;
     displayName = material.title;

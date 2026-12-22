@@ -14,7 +14,7 @@
     "db:studio": "prisma studio",
     "seed": "node prisma/seed.js",
     "make-admin": "node prisma/make-admin.js",
-    "test": "node scripts/smoke-test.js",
+    "test": "node scripts/test-runner.js",
     "postinstall": "prisma generate",
     "e2e": "node scripts/e2e.js",
     "test:money": "node scripts/money-tests.js",
@@ -42,7 +42,8 @@
     "uploads:archive": "node scripts/uploads-archive.js create",
     "uploads:verify": "node scripts/uploads-archive.js verify",
     "uploads:extract": "node scripts/uploads-archive.js extract",
-    "test:uploads-archive": "node scripts/test-runner.js scripts/uploads-archive-tests.js"
+    "test:uploads-archive": "node scripts/test-runner.js scripts/uploads-archive-tests.js",
+    "test:totp": "node scripts/totp-tests.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -57,11 +58,11 @@
     "next": "^15.1.6",
     "nodemailer": "^10.6.7",
     "pdfjs-dist": "^4.10.38",
+    "prisma": "^6.2.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "prisma": "^6.2.1",
     "puppeteer-core": "^26.2.0"
   }
 }

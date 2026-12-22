@@ -15,7 +15,7 @@
 
 | الحقل | القيمة |
 |---|---|
-| Startup Command | `npm install --omit=dev` بعدين `node "/home/container/${MAIN_FILE}" ${NODE_ARGS}` |
+| Startup Command | `node "/home/container/${MAIN_FILE}" ${NODE_ARGS}` |
 | `MAIN_FILE` | `start.js` |
 | `NODE_PACKAGES` | (فاضي) |
 | `NODE_ARGS` | (فاضي) |
@@ -23,6 +23,16 @@
 
 ملحوظة: البانل بيشغّل `npm install` لو فيه `package.json`، وبعدها بيشغّل `start.js`.
 `start.js` هو اللي بيبني المشروع أول مرة (أو لما الكود يتغيّر) وبعدها بيشغّل السيرفر.
+
+**حزم التشغيل:** `prisma` (الـCLI) موجود في `dependencies` مش `devDependencies`، لأن
+`start.js` بيشغّله في كل تشغيل (`prisma migrate deploy`). كده `npm install --omit=dev`
+بينزّله برضه، ومش معتمدين على سلوك npm مع الـpeer dependencies. أي حزمة تانية محتاجة
+وقت التشغيل لازم تتحط في `dependencies` مش `devDependencies`.
+
+**عنوان الـIP:** حدود المحاولات وعمود IP في سجل التدقيق بيقروا `x-forwarded-for` بس لما
+`TRUST_PROXY=1` متظبط في متغيرات البيئة. ده صح لما فيه nginx قدام السيرفر (اللي بيحط الهيدر
+بنفسه). لو السيرفر مكشوف على النت مباشرة، سيب المتغيّر فاضي — ساعتها الهيدر مش موثوق،
+والحدود المبنية على الحساب بس هي اللي بتشتغل.
 
 ## 3) متغيّرات البيئة (Environment Variables)
 
