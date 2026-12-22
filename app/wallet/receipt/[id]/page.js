@@ -9,6 +9,7 @@ export const metadata = { title: 'إيصال حركة — المحفظة', robot
 const KINDS = {
   topup: 'شحن رصيد',
   admin_credit: 'إضافة من الأستاذ',
+  admin_debit: 'خصم من الأستاذ',
   purchase: 'شراء',
   refund: 'استرداد',
 };

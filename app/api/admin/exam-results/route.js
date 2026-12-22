@@ -18,6 +18,7 @@ export async function GET(request) {
   const attempts = await prisma.attempt.findMany({
     where: { examId, status: 'submitted' },
     orderBy: [{ score: 'desc' }, { submittedAt: 'asc' }],
+    take: 20000,
     select: { score: true, submittedAt: true, user: { select: { name: true, phone: true, grade: true } } },
   });
 

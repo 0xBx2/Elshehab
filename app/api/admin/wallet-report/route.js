@@ -17,6 +17,7 @@ export async function GET(request) {
   const entries = await prisma.walletEntry.findMany({
     where: { createdAt: { gte: period.start, lt: period.end } },
     orderBy: { createdAt: 'asc' },
+    take: 50000,
     include: { user: { select: { name: true, phone: true } } },
   });
 

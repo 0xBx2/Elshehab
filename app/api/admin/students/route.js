@@ -10,9 +10,11 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'admin') return new Response('غير مسموح', { status: 403 });
 
+  // حد أقصى للتصدير: ملف بحجم غير محدود بيقفل السيرفر
   const students = await prisma.user.findMany({
     where: { role: 'student' },
     orderBy: { createdAt: 'asc' },
+    take: 20000,
     select: {
       name: true,
       phone: true,
