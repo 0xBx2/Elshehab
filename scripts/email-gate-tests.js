@@ -79,13 +79,25 @@ async function sessionCookie(userId) {
     check('ملفات الحصة مقفولة على غير المتأكد', media.status === 403, `status=${media.status}`);
 
     // الأدمن مستثنى حتى لو بريده مش متأكد
-    const admin = await prisma.user.findFirst({ where: { role: 'admin' } });
+    // أدمن خاص بالاختبار: مش بنعتمد على أي أدمن موجود (ممكن يكون بحالة «غيّر الباسورد»)
+    const admin = await prisma.user.create({
+      data: {
+        name: 'أدمن بوابة',
+        phone: `0155${String(Date.now()).slice(-7)}`.slice(0, 11),
+        role: 'admin',
+        passwordHash: require('bcryptjs').hashSync('gate-admin-pass', 4),
+        mustChangePassword: false,
+        isActive: true,
+        emailVerified: false,
+      },
+    });
+    created.admins = [admin.id];
     if (admin) {
       await prisma.user.update({ where: { id: admin.id }, data: { emailVerified: false, verifyMethod: null } });
       const adminCookie = await sessionCookie(admin.id);
       const adminView = await fetch(`${BASE}/admin/students`, { headers: { cookie: adminCookie }, redirect: 'manual' });
-      check('الأدمن مابيتقفلش حتى لو بريده مش متأكد', adminView.status === 200, `status=${adminView.status}`);
-      await prisma.user.update({ where: { id: admin.id }, data: { emailVerified: true } });
+      check('الأدمن مابيتقفلش حتى لو بريده مش متأكد', adminView.status === 200, `status=${adminView.status} loc=${adminView.headers.get('location')}`);
+      /* الاختبار بيقفل حسابه في الآخر */
     }
 
     // التأكيد اليدوي من الأدمن بيفتح كل حاجة
@@ -100,6 +112,10 @@ async function sessionCookie(userId) {
     console.log(`✘ استثناء: ${error.message}`);
   } finally {
     for (const st of created.students) if (st) await removeTestStudent(prisma, st.id).catch(() => {});
+    for (const id of created.admins || []) {
+      await prisma.session.deleteMany({ where: { userId: id } }).catch(() => {});
+      await prisma.user.delete({ where: { id } }).catch(() => {});
+    }
     for (const id of created.lessons) await prisma.lesson.delete({ where: { id } }).catch(() => {});
     for (const id of created.courses) await prisma.course.delete({ where: { id } }).catch(() => {});
     await prisma.$disconnect();

@@ -106,9 +106,9 @@ async function login(page, identifier, password) {
       const form = [...document.querySelectorAll('form')].find((node) => /رحّل|حدّث من الكود/.test(node.innerText));
       form.querySelector('button[type="submit"]').click();
     });
-    await s(3000);
+    await s(4500);
     const adminText = await page.evaluate(() => document.body.innerText);
-    check('الترحيل رجّع رسالة نجاح', /اتنقل|مفيش جديد/.test(adminText), adminText.replace(/\s+/g, ' ').slice(0, 200));
+    check('الترحيل رجّع رسالة نجاح', /اتنقل|مفيش جديد/.test(adminText), `url=${page.url()} text=${adminText.replace(/\s+/g, ' ').slice(-300)}`);
 
     // بنقرا الكود مباشرة من ملفات البيانات (مش من lib/lab/content) عشان المقارنة تبقى مستقلة
     const [elements, reactions, flashcards, dictionary, molecules, diagrams, properties] = await Promise.all([

@@ -80,6 +80,7 @@ function receiveFile(request, kind) {
     let fileInfo = null;
     let tooBig = false;
     let tempPath = null;
+    let pendingWrite = null;
     let originalName = '';
 
     bb.on('file', (name, stream, info) => {
@@ -96,6 +97,7 @@ function receiveFile(request, kind) {
       tempPath = path.join(uploadDir(), `${stored}.part`);
       const target = path.join(uploadDir(), stored);
       const write = fs.createWriteStream(tempPath, { mode: 0o600 });
+      pendingWrite = write;
 
       let size = 0;
       stream.on('data', (chunk) => {
@@ -108,17 +110,23 @@ function receiveFile(request, kind) {
       stream.pipe(write);
 
       write.on('close', () => {
-        if (tooBig) {
+        try {
+          if (tooBig) {
+            fs.rmSync(tempPath, { force: true });
+            stream.resume();
+            reject(new Error('الملف أكبر من الحد المسموح'));
+            return;
+          }
+          fs.renameSync(tempPath, target);
+          fileInfo = { stored, size, originalName };
+        } catch (error) {
           try {
-            fs.unlinkSync(tempPath);
+            fs.rmSync(tempPath, { force: true });
           } catch {
             /* ignore */
           }
-          reject(new Error('الملف أكبر من الحد المسموح'));
-          return;
+          reject(new Error(`فشل حفظ الملف: ${error.code || error.message}`));
         }
-        fs.renameSync(tempPath, target);
-        fileInfo = { stored, size, originalName };
       });
 
       write.on('error', reject);
@@ -126,11 +134,16 @@ function receiveFile(request, kind) {
 
     bb.on('error', reject);
     bb.on('finish', () => {
-      if (!fileInfo) {
-        reject(new Error('مفيش ملف في الطلب'));
-        return;
-      }
-      resolve(fileInfo);
+      // لازم نستنى قفل ملف الكتابة فعلاً: finish معناها إن القراءة خلصت مش إن الملف اتقفل
+      const finishUp = () => {
+        if (!fileInfo) {
+          reject(new Error('مفيش ملف في الطلب'));
+          return;
+        }
+        resolve(fileInfo);
+      };
+      if (pendingWrite && !pendingWrite.closed) pendingWrite.once('close', finishUp);
+      else finishUp();
     });
 
     Readable.fromWeb(request.body).pipe(bb);
@@ -151,6 +164,21 @@ export async function POST(request) {
 
   let storedFile = null;
   try {
+    // فحص المعرّفات قبل استقبال الملف: مفيش فايدة نرفع 512 ميجا وبعدين نرفض
+    if (kind === 'video') {
+      if (!lessonId) throw new Error('الحصة مش محدد');
+      const exists = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
+      if (!exists) throw new Error('الحصة مش موجودة');
+    } else {
+      if (!courseId) throw new Error('الدرس مش محدد');
+      const courseExists = await prisma.course.findUnique({ where: { id: courseId }, select: { id: true } });
+      if (!courseExists) throw new Error('الدرس مش موجود');
+      if (lessonId) {
+        const lessonRow = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { courseId: true } });
+        if (!lessonRow || lessonRow.courseId !== courseId) throw new Error('الحصة مش تابعة للدرس المحدد');
+      }
+    }
+
     const file = await receiveFile(request, kind);
     storedFile = file.stored;
 
@@ -160,10 +188,7 @@ export async function POST(request) {
     }
 
     if (kind === 'video') {
-      if (!lessonId) return fail('الحصة مش محدد');
-
       const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { videoFile: true } });
-      if (!lesson) return fail('الحصة مش موجود', 404);
 
       await prisma.lesson.update({ where: { id: lessonId }, data: { videoFile: file.stored } });
 
@@ -175,26 +200,20 @@ export async function POST(request) {
         }
       }
     } else {
-      if (!courseId) return fail('الدرس مش محدد');
-
-      // الحصة لازم تكون تابعة للكورس اللي المذكرة هتتربط بيه
-      if (lessonId) {
-        const lessonRow = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { courseId: true } });
-        if (!lessonRow || lessonRow.courseId !== courseId) throw new Error('الحصة مش تابعة للدرس المحدد');
-      }
-
       await prisma.material.create({
         data: {
           courseId,
           lessonId: lessonId || null,
-          title: file.originalName.replace(/\.[^.]+$/, ''),
+          title: path.basename(file.originalName).replace(/\.[^.]+$/, '').replace(/[<>"]/g, '').slice(0, 120) || 'مذكرة',
           fileName: file.stored,
           fileSize: file.size,
         },
       });
     }
 
-    return Response.redirect(new URL(`${back}?ok=${encodeURIComponent('تم رفع الملف')}`, url.origin), 303);
+    const okUrl = new URL(back, url.origin);
+    okUrl.searchParams.set('ok', 'تم رفع الملف');
+    return Response.redirect(okUrl, 303);
   } catch (error) {
     // الملف اتكتب على القرص قبل الحفظ في القاعدة: لو أي خطوة بعدها فشلت، بيتشال
     if (storedFile) {
@@ -211,7 +230,9 @@ export async function POST(request) {
     } catch {
       /* الجسم خلص خلاص */
     }
-    return Response.redirect(new URL(`${back}?err=${encodeURIComponent(error.message || 'فشل رفع الملف')}`, url.origin), 303);
+    const errUrl = new URL(back, url.origin);
+    errUrl.searchParams.set('err', error.message || 'فشل رفع الملف');
+    return Response.redirect(errUrl, 303);
   }
   } catch (error) {
     logError({ scope: 'api/upload', message: error.message, detail: error.stack });

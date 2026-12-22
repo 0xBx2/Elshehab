@@ -59,6 +59,7 @@ const DEFAULT_TESTS = [
   'scripts/contrast-audit.js',
   'scripts/security-audit-tests.js',
   'scripts/email-gate-tests.js',
+  'scripts/security-units-tests.js',
 ];
 
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
