@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Shield, Ticket, Wallet } from '@/components/icons';
+import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Lock, Shield, Ticket, Wallet } from '@/components/icons';
 import { BuretteMark, FlaskMark, TubeMark } from '@/components/chem/Illustrations';
 import { TERMS } from '@/lib/labels';
 
@@ -30,6 +30,7 @@ const GROUPS = [
       { href: '/admin/activity', label: 'سجل النشاط', icon: Chart },
       { href: '/admin/codes', label: 'أكواد الاشتراك', icon: Ticket },
       { href: '/admin/admins', label: 'حسابات الإدارة', icon: Shield },
+      { href: '/admin/security', label: 'أمان الحساب', icon: Lock },
       { href: '/admin/wallet', label: 'المحفظة', icon: BuretteMark },
     ],
   },

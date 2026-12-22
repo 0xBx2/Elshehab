@@ -34,6 +34,8 @@ const DEFAULT_TESTS = [
   'scripts/backup-tests.js',
   'scripts/students-import-tests.js',
   'scripts/account-password-tests.js',
+  'scripts/two-factor-tests.js',
+  'scripts/two-factor-ui-tests.js',
   'scripts/reminder-prefs-tests.js',
   'scripts/lab-content-tests.js',
   'scripts/analytics-tests.js',

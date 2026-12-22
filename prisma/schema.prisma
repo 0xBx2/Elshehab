@@ -11,6 +11,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// تذكرة مؤقتة بين كلمة السر وكود التحقق بخطوتين. جدول جديد، مش تعديل على جدول قائم.
+model TwoFactorTicket {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -43,6 +55,7 @@ model User {
   resetTokenHash   String?
   resetExpires     DateTime?
   role         String   @default("student") // student | parent | admin
+  twoFactorTickets TwoFactorTicket[]
   submissions  Submission[]
   notifications Notification[]
   notificationPref NotificationPref?
