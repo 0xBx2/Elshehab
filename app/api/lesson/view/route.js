@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { lessonAccess } from '@/lib/access';
 import { emailGate } from '@/lib/verify-gate';
+import { rateLimit } from '@/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,10 +19,18 @@ export async function POST(request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
+  const limit = rateLimit(`lesson-view:${user.id}`, 240, 60 * 60 * 1000);
+  if (!limit.ok) return NextResponse.json({ ok: false }, { status: 429 });
+
+  const clampInt = (value) => {
+    const number = Math.floor(Number(value));
+    if (!Number.isFinite(number) || number < 0) return 0;
+    return Math.min(60 * 60 * 12, number);
+  };
   const lessonId = String(body?.lessonId || '');
-  const position = Math.max(0, Math.min(60 * 60 * 12, Number(body?.position) || 0));
-  const watched = Math.max(0, Math.min(60 * 60 * 12, Number(body?.watched) || 0));
-  const duration = Math.max(0, Math.min(60 * 60 * 12, Number(body?.duration) || 0));
+  const position = clampInt(body?.position);
+  const watched = clampInt(body?.watched);
+  const duration = clampInt(body?.duration);
   const finished = Boolean(body?.finished);
   if (!lessonId) return NextResponse.json({ ok: false }, { status: 400 });
 
@@ -38,6 +47,15 @@ export async function POST(request) {
   const access = await lessonAccess(user, lesson);
   if (!access.allowed) return NextResponse.json({ ok: false }, { status: 403 });
 
+  // وقت المشاهدة تراكمي: القيمة الجديدة بتتحسب على الأعلى، مش بتستبدله
+  const previous = await prisma.lessonView.findUnique({
+    where: { userId_lessonId: { userId: user.id, lessonId } },
+    select: { watchSeconds: true, finished: true },
+  });
+  const watchedTotal = Math.max(previous?.watchSeconds || 0, watched);
+  // «خلصت الحصة» بيتقبل بس لو اتشاف جزء معقول منها (أو كانت خلصت قبل كده)
+  const claimFinished = Boolean(previous?.finished) || (finished && watchedTotal >= 30);
+
   await prisma.lessonView.upsert({
     where: { userId_lessonId: { userId: user.id, lessonId } },
     create: {
@@ -45,16 +63,16 @@ export async function POST(request) {
       lessonId,
       opens: 0,
       lastPosition: position,
-      watchSeconds: watched,
+      watchSeconds: watchedTotal,
       durationSeconds: duration,
-      finished,
+      finished: claimFinished,
     },
     update: {
       lastPosition: position,
-      watchSeconds: watched,
+      watchSeconds: watchedTotal,
       lastAt: new Date(),
       ...(duration ? { durationSeconds: duration } : {}),
-      ...(finished ? { finished: true } : {}),
+      ...(claimFinished ? { finished: true } : {}),
     },
   });
 
