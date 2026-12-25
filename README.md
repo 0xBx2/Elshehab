@@ -113,7 +113,7 @@ public/             ملفات ثابتة
 
 ## الترخيص
 
-لا يوجد ملف ترخيص في المستودع.
+MIT — شوف [`LICENSE`](LICENSE). Copyright (c) 2026 0xBx2.
 
 ---
 
@@ -222,4 +222,4 @@ Small project under active development, running one live site. No API stability 
 
 ## License
 
-No license file in the repository.
+MIT — see [`LICENSE`](LICENSE). Copyright (c) 2026 0xBx2.
