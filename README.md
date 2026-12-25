@@ -1,156 +1,225 @@
-# أكاديمية الشهاب — منصة كورسات الكيمياء
+# أكاديمية الشهاب — منصة كورسات كيمياء
 
-منصة للأستاذ **محمد سامي شهاب**: صفحة تعريفية، كورسات فيها دروس فيديو ومذكرات PDF،
-امتحانات بتتصحح لوحدها، حسابات طلاب، وأكواد اشتراك بدل بوابة دفع، ولوحة تحكم كاملة للأستاذ.
+منصة تعليمية للأستاذ محمد سامي شهاب: دروس فيديو، مذكرات PDF، امتحانات تُصحَّح آليًا، حسابات طلاب وأولياء أمور، محفظة، وأكواد اشتراك بدل بوابة دفع، مع لوحة تحكم كاملة.
 
-- **Next.js (App Router)** — جافاسكريبت عادي، مش TypeScript.
-- **Prisma + SQLite** — قاعدة البيانات ملف واحد على السيرفر.
-- **بدون أي خدمة خارجية إجبارية (فيه تكامل اختياري للبريد)** — مفيش بوابة دفع ولا تخزين سحابي.
-- الواجهة عربية RTL، والألوان كلها في ملف واحد: `app/theme.css`.
+**الموقع:** <https://shehabc.duckdns.org>
+
+![الصفحة الرئيسية](docs/screenshots/home.png)
+
+![الجدول الدوري في معمل الشهاب](docs/screenshots/lab-periodic-table.png)
 
 ---
 
-## التشغيل على جهازك
+# العربية
 
-محتاج Node.js 18.18 أو أحدث للتشغيل. **الاختبارات** (`npm test`) محتاجة Node 22 أو أحدث — التفاصيل في قسم الاختبارات تحت.
+## نظرة عامة
+
+- **Next.js 15** — App Router، JavaScript (بدون TypeScript).
+- **Prisma + SQLite** — ملف قاعدة بيانات واحد.
+- **RTL عربي**، ثيم داكن افتراضي وفاتح اختياري. الألوان في `app/theme.css`.
+- بدون خدمات خارجية إلزامية: لا بوابة دفع، لا تخزين سحابي. البريد (SMTP) اختياري.
+- الملفات المرفوعة (فيديو، PDF) على قرص السيرفر خارج المستودع.
+
+## المميزات
+
+**للطلاب**
+- كورسات ودروس: فيديو، مذكرات PDF، أسئلة داخل الفيديو، ملاحظات ومفضلة.
+- امتحانات: وقت محدد، محاولات محدودة، تصحيح تلقائي، نتيجة وتفصيل الأسئلة.
+- واجبات، مخطط مذاكرة، إشعارات.
+- محفظة: طلب شحن بإثبات تحويل (فودافون كاش / إنستاباي)، شراء حصص، استرداد.
+- تفعيل أكواد اشتراك: سنة كاملة، كوتة حصص، أو كود درس.
+- تأكيد بريد إلكتروني إلزامي قبل الاستخدام.
+
+**لأولياء الأمور**
+- حساب مرتبط بكود الطالب، متابعة التقدم والدرجات والمصاريف وتقارير دورية.
+
+**معمل الشهاب** (متاح للزوار)
+- الجدول الدوري التفاعلي، موازنة المعادلات، التفاعلات، مستكشف الخواص، بنية الجزيئات، الرسومات، قاموس، كروت تعليمية، مراجعة القوانين، بحث موحّد.
+
+**للأستاذ (لوحة التحكم)**
+- الطلاب والاشتراكات، استيراد CSV، أكواد الاشتراك وطباعة شيتات.
+- المحتوى: كورسات، دروس، مذكرات، امتحانات، بنك أسئلة، واجبات، معمل، قوانين.
+- المحفظة: مراجعة طلبات الشحن، إيداع/خصم يدوي، تقرير وتسوية.
+- تقارير CSV، سجل تدقيق، صحة النظام، نسخ احتياطي.
+- تحقق بخطوتين (TOTP) لحساب الإدارة، وأكواد استرداد.
+
+## التشغيل محليًا
+
+يتطلب Node.js 18.18+ (الاختبارات تتطلب Node 22+).
 
 ```bash
 git clone https://github.com/0xBx2/Elshehab.git
 cd Elshehab
 npm install
 cp .env.example .env
+npx prisma migrate deploy
+node prisma/seed.js --demo
+npm run dev
 ```
 
-عدّل `.env`:
+`.env` — المتغيرات المقروءة فعليًا من الكود:
 
-```
-DATABASE_URL="file:../elshehab-data/elshehab.db"
-UPLOAD_DIR=../elshehab-data/uploads
-BASE_URL=http://localhost:3000
-ADMIN_PHONE=01xxxxxxxxx
-ADMIN_PASSWORD=كلمة-سر-قوية
-```
+| المتغير | الغرض |
+| --- | --- |
+| `DATABASE_URL` | مسار ملف SQLite |
+| `UPLOAD_DIR` | مجلد الملفات المرفوعة |
+| `MAX_UPLOAD_MB` | أقصى حجم للملف الواحد |
+| `BASE_URL` | رابط الموقع الكامل (روابط البريد والكوكيز) |
+| `TRUST_PROXY` | `1` خلف nginx فقط |
+| `ADMIN_NAME`, `ADMIN_PHONE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | حساب الأستاذ الأول (seed) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | البريد (اختياري) |
+| `MAIL_FROM_NAME`, `MAIL_FROM` | اسم المرسل وعنوانه |
+| `SUPPORT_WHATSAPP`, `VODAFONE_CASH_NUMBER`, `INSTAPAY_HANDLE` | بيانات التواصل والدفع الابتدائية |
 
-بعدين:
+## السكربتات
 
 ```bash
-npx prisma migrate deploy   # بينشئ ملف قاعدة البيانات
-node prisma/seed.js --demo  # حساب الأستاذ + محتوى تجريبي
-npm run dev                 # http://localhost:3000
+npm run dev            # تطوير
+npm run build          # prisma generate + next build
+npm start              # تشغيل الإنتاج (PORT من البيئة)
+npm run db:migrate     # prisma migrate deploy
+npm run seed           # بيانات أولية
+npm run make-admin     # ترقية حساب لأدمن
+npm test               # كل الاختبارات (قاعدة مؤقتة لكل ملف)
+npm run backup         # تصدير نسخة احتياطية
 ```
 
-الدخول للوحة التحكم: `/admin` بنفس رقم وكلمة السر اللي في `.env`.
+## النشر
 
-## أوامر مفيدة
+مستهدف Pterodactyl (egg Node.js). نقاط مهمة:
 
-| الأمر | بيعمل إيه |
-|---|---|
-| `npm run dev` | تشغيل التطوير |
-| `npm run build` | بناء للإنتاج |
-| `npm start` | تشغيل نسخة الإنتاج على `0.0.0.0:$PORT` |
-| `node start.js` | اللي البانل بيشغّله: بناء عند الحاجة + تشغيل |
-| `npm run seed -- --demo` | حساب الأستاذ + محتوى تجريبي |
-| `node prisma/make-admin.js 01xxxxxxxxx` | ترقية حساب لأدمن |
-| `npx prisma studio` | تصفح قاعدة البيانات |
-| `node scripts/e2e.js` | اختبار شامل على متصفح حقيقي (لازم السيرفر شغال) |
+- أمر التشغيل: `npm run db:migrate && npm run build && npm start`.
+- `BASE_URL` على `https://…` لتفعيل كوكيز `Secure` وHSTS.
+- `TRUST_PROXY=1` فقط عند وجود nginx أمام السيرفر.
+- التفاصيل الكاملة في `DEPLOY.md`.
 
-## الصفحات
-
-**للطلاب والزوار:** `/` الصفحة الرئيسية · `/courses` الكورسات (فلتر بالصف) ·
-`/courses/[id]` الكورس · درس بالفيديو + مذكرات · `/exams/[id]` امتحان ونتيجة ·
-`/signup` `/login` · `/dashboard` حساب الطالب · `/redeem` تفعيل الكود · `/about` `/contact`
-
-**للأستاذ:** `/admin` نظرة عامة · `/admin/courses` الكورسات والدروس والمذكرات ·
-`/admin/exams` الامتحانات والأسئلة · `/admin/students` الطلاب والاشتراكات ·
-`/admin/codes` أكواد الاشتراك · `/admin/settings` نصوص الموقع وأرقام التواصل
-
-## إزاي بتشتغل الأكواد
-
-1. الطالب بيحوّل على فودافون كاش أو إنستاباي (الأرقام بتتظبط من الإعدادات).
-2. الأستاذ بيعمل كود من `/admin/codes` (لكورس معيّن، بمدة ومستخدمين محدّدين).
-3. الطالب بيكتب الكود في `/redeem` — الكورس بيفتح على طول في حسابه.
-
-الكود بيتفعّل مرة واحدة على حساب واحد (إلا لو ظبطت «استخدامات كل كود» أكتر من 1)،
-وكل عملية تفعيل بتتسجل.
-
-## الملفات المهمة
+## بنية المشروع
 
 ```
-app/            الصفحات (App Router) + theme.css
-components/     مكوّنات الواجهة
-lib/            قاعدة البيانات، الجلسات، الإعدادات، الأدمن، الأكشنز
-prisma/         schema + migrations + seed
-public/         الخطوط والصور (صورة الأستاذ: public/img/teacher.png)
-start.js        اللي البانل بيشغّله (بناء عند الحاجة ثم تشغيل)
-DEPLOY.md       خطوات النشر على Pterodactyl
-scripts/e2e.js  اختبار شامل على متصفح حقيقي
+app/                صفحات ومسارات App Router
+app/admin/          لوحة التحكم
+app/lab/            معمل الكيمياء
+components/         مكونات الواجهة
+lib/                منطق الخادم: وصول، محفظة، أكواد، بريد، تدقيق
+lib/actions/        Server Actions
+prisma/             المخطط والترحيلات والبيانات الأولية
+scripts/            اختبارات، نسخ احتياطي، أدوات تشغيل
+public/             ملفات ثابتة
 ```
 
-## النشر على البانل (Pterodactyl)
+## حالة المشروع
 
-أمر التشغيل في البانل هو `node start.js` وبس. الملف بيعمل كل حاجة بالترتيب:
+مشروع صغير تحت التطوير، مستخدم في موقع واحد. لا يوجد ضمان استقرار للـAPI ولا أرقام استخدام.
 
-1. `prisma migrate deploy` — تحديث قاعدة البيانات.
-2. `prisma seed` — بس لو `ADMIN_PHONE` متظبط (تفاصيل تحت).
-3. `next build` — بس لو محتاج.
-4. `next start` على البورت.
+## الترخيص
 
-**البورت**: بيتقرأ من `PORT`، ولو مش موجود من `SERVER_PORT` (اللي إيج بيتروداكتيل بيبعته). لو الاتنين مش موجودين، السيرفر بيقف برسالة واضحة بتسمّي المتغيّرين — مفيش بورت مخفي.
+لا يوجد ملف ترخيص في المستودع.
 
-**رسائل الكونسول إنجليزي ASCII** عشان تبان صح في كونسول البانل الخام. العربي في واجهة الموقع بس.
+---
 
-### أول أدمن
+# English
 
-1. في متغيّرات البيئة على البانل ضيف:
-   - `ADMIN_PHONE` = رقم موبايل الأستاذ (مثال `01012345678`)
-   - `ADMIN_PASSWORD` = باسورد قوي من اختيارك
-   - `ADMIN_NAME` = اسمه (اختياري، الافتراضي «محمد سامي شهاب»)
-2. اعمل Restart من البانل. أول تشغيل هيعمل الحساب ويطبع في الكونسول:
-   `[seed] admin account: 01012345678 (created now)`
-3. ادخل على `/login` بالرقم والباسورد، وبعدها تقدر تغيّر الباسورد من داخل الموقع.
+## Overview
 
-**آمن على كل تشغيل**: لو الحساب موجود وأدمن بالفعل، الـ seed مش بيلمس الباسورد ولا بينشئ حساب تاني — بس بيتأكد إن الدور `admin` والحساب مفعّل. يعني كل Restart بعد كده مش بيعيد ضبط أي حاجة.
+- **Next.js 15** App Router, JavaScript (no TypeScript).
+- **Prisma + SQLite** — a single database file.
+- **Arabic RTL UI**, dark theme by default with an optional light theme. Colors live in `app/theme.css`.
+- No mandatory external services: no payment gateway, no cloud storage. Email (SMTP) is optional.
+- Uploaded files (video, PDF) stay on the server disk, outside the repository.
 
-**عايز ترجّع الباسورد من `ADMIN_PASSWORD`؟** شغّل مرة واحدة:
-```
-node prisma/seed.js --reset-password
-```
+Screenshots above: the home page and the periodic table in the lab.
 
-**المحتوى التجريبي** مش بيتعمل تلقائيًا أبدًا. لو عايزه (للمعاينة على قاعدة فاضية):
-```
+## Features
+
+**Students**
+- Courses and lessons: video, PDF notes, in-video questions, notes and favorites.
+- Exams: time limit, attempt limit, automatic grading, results with per-question breakdown.
+- Homework, study planner, notifications.
+- Wallet: top-up requests with a transfer receipt (Vodafone Cash / InstaPay), lesson purchases, refunds.
+- Subscription codes: full year, lesson quota, or single lesson.
+- Mandatory email confirmation before use.
+
+**Parents**
+- Account linked through the student's code, with progress, grades, spending and periodic reports.
+
+**Lab** (public)
+- Interactive periodic table, equation balancer, reactions, property explorer, molecular structures, diagrams, dictionary, flashcards, law review, unified search.
+
+**Teacher (admin panel)**
+- Students and enrollments, CSV import, subscription codes and printable sheets.
+- Content: courses, lessons, materials, exams, question bank, homework, lab content, laws.
+- Wallet: review top-ups, manual credit/debit, report and reconciliation.
+- CSV reports, audit log, health page, backups.
+- TOTP two-factor authentication for the admin account, with recovery codes.
+
+## Run locally
+
+Requires Node.js 18.18+ (tests require Node 22+).
+
+```bash
+git clone https://github.com/0xBx2/Elshehab.git
+cd Elshehab
+npm install
+cp .env.example .env
+npx prisma migrate deploy
 node prisma/seed.js --demo
-```
-و`start.js` بينادي الـ seed من غير `--demo` دايمًا.
-
-لو `ADMIN_PHONE` مش متظبط، الـ seed مش بيشتغل خالص والسيرفر بيكمّل عادي.
-
-## التطبيق على الموبايل (PWA)
-
-الموقع بيشتغل كتطبيق من الشاشة الرئيسية: `/manifest.webmanifest` + `public/sw.js` + صفحة `/offline`.
-عامل الخدمة بيخزّن الهيكل العام بس (الرئيسية وصفحة «مفيش اتصال» والأيقونات) — مفيش صفحات خاصة ولا فيديوهات ولا مذكرات بتتخزن. الأيقونات في `public/icons/` وبتتولد بـ `node scripts/make-icons.js`.
-
-## الاختبارات
-
-كل الاختبارات بتشتغل على Node 22 أو أحدث (لأن سكربتات الفلوس بتحمّل منطق المحفظة اللي مكتوب ESM،
-وNode 22 هو اللي بيكتشف ده تلقائيًا). على نسخة أقدم السكربت بيقف ويقول السبب بدل ما يفشل بغموض.
-
-```
-npm run test:money        # منطق المحفظة: صرف مزدوج، موافقة مكررة، رصيد سالب
-node scripts/money-audit-tests.js   # تدقيق الفلوس: 6 متجهات + ضمانات قاعدة البيانات
-node scripts/e2e.js       # المسارات الأساسية في متصفح حقيقي (محتاج سيرفر شغال)
-node scripts/verify-tests.js        # تأكيد الحساب يدويًا من الأدمن
-node scripts/grade-tests.js         # الصف الدراسي والفلترة
-node scripts/privacy-tests.js       # الأعداد مخفية عن الزائر + اختيار الصف الإجباري
-node scripts/watermark-tests.js     # العلامة المائية وحد الفتحات وجهاز واحد
-node scripts/code-sheet-test.js     # ورقة الأكواد PDF
+npm run dev
 ```
 
+`.env` — variables actually read by the code:
 
-## الأمان
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLite file path |
+| `UPLOAD_DIR` | Upload directory |
+| `MAX_UPLOAD_MB` | Maximum size per uploaded file |
+| `BASE_URL` | Full site URL (email links, cookies) |
+| `TRUST_PROXY` | `1` behind nginx only |
+| `ADMIN_NAME`, `ADMIN_PHONE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin account (seed) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Email (optional) |
+| `MAIL_FROM_NAME`, `MAIL_FROM` | Sender name and address |
+| `SUPPORT_WHATSAPP`, `VODAFONE_CASH_NUMBER`, `INSTAPAY_HANDLE` | Initial contact and payment details |
 
-- كلمة السر بتتخزن bcrypt، والجلسة في كوكي `httpOnly` بتوكن عشوائي
-  (بيتخزن في القاعدة كـ hash بس).
-- كل صفحات `/admin` محمية بدور `admin`، وكل ملف (فيديو/PDF) بيتقدّم من راوت
-  بيتأكد من الاشتراك الأول.
-- `.env` وقاعدة البيانات والملفات المرفوعة كلها برة الريبو (`elshehab-data/`).
-- رفع الملفات: الأنواع المسموحة بس، وحجم أقصى من `MAX_UPLOAD_MB`.
+## Scripts
+
+```bash
+npm run dev            # development
+npm run build          # prisma generate + next build
+npm start              # production server (PORT from env)
+npm run db:migrate     # prisma migrate deploy
+npm run seed           # seed data
+npm run make-admin     # promote an account to admin
+npm test               # full test suite (disposable DB per file)
+npm run backup         # export a backup
+```
+
+## Deployment
+
+Targets Pterodactyl (Node.js egg).
+
+- Start command: `npm run db:migrate && npm run build && npm start`.
+- `BASE_URL` must be `https://…` to enable `Secure` cookies and HSTS.
+- `TRUST_PROXY=1` only when nginx sits in front of the server.
+- Full details in `DEPLOY.md`.
+
+## Project layout
+
+```
+app/                App Router pages and routes
+app/admin/          Admin panel
+app/lab/            Chemistry lab
+components/         UI components
+lib/                Server logic: access, wallet, codes, email, audit
+lib/actions/        Server Actions
+prisma/             Schema, migrations, seed
+scripts/            Tests, backups, operational tools
+public/             Static assets
+```
+
+## Status
+
+Small project under active development, running one live site. No API stability guarantees, no usage numbers.
+
+## License
+
+No license file in the repository.
