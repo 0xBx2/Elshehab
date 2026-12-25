@@ -85,6 +85,10 @@ export async function generateMetadata() {
       statusBarStyle: 'black-translucent',
     },
     formatDetection: { telephone: false },
+    // تحقق Google Search Console بالوسم — شغال جنب ملف public/google8c8f52b22ee96a55.html
+    verification: {
+      google: 'dXtEtMo1_vLe-75ZaoXLib4R41HiBA_Jxrl74NEaLvA',
+    },
     openGraph: {
       type: 'website',
       locale: 'ar_EG',
