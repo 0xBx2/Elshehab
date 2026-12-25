@@ -1,5 +1,3 @@
-import { prisma } from '@/lib/db';
-import { EmptyCoursesArt } from '@/components/chem/Illustrations';
 import { getSettings } from '@/lib/settings';
 import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
@@ -7,9 +5,6 @@ import { intlPhone } from '@/lib/format';
 import Hero from '@/components/landing/Hero';
 import { HowItWorks, ExamShowcase, FeatureGrid } from '@/components/landing/Sections';
 import { About, Faq, CtaBand } from '@/components/landing/Story';
-import CourseCard, { publishedCourses } from '@/components/CourseCard';
-import { BookOpen } from '@/components/icons';
-import { TERMS } from '@/lib/labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,9 +14,6 @@ export default async function HomePage() {
   if (viewer?.role === 'admin') redirect('/admin');
 
   const settings = await getSettings();
-
-  // الزائر مش بيشوف أعداد — دي بيانات الأستاذ
-  const courses = await publishedCourses(6);
 
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
@@ -38,37 +30,6 @@ export default async function HomePage() {
 
       <Hero settings={settings} />
       <FeatureGrid />
-
-      <section className="section section-tight chem-bg" id="courses">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">{TERMS.course.theMany}</span>
-              <h2 className="section-title">اختار الدرس اللي محتاجه</h2>
-              <p className="section-sub">
-                كل درس فيه حصص فيديو مرتبة، مذكرة PDF مع كل حصة، وامتحانات على كل جزء.
-              </p>
-            </div>
-            <a className="btn btn-ghost" href="/courses">
-              <BookOpen width={17} height={17} />
-              كل الدروس
-            </a>
-          </div>
-
-          {courses.length ? (
-            <div className="course-grid">
-              {courses.map((course) => (
-                <CourseCard key={course.id} course={course} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty">
-              <EmptyCoursesArt />
-              <p>الدروس بتتنزل هنا أول ما الأستاذ ينشرها.</p>
-            </div>
-          )}
-        </div>
-      </section>
 
       <HowItWorks settings={settings} waLink={waLink} />
       <ExamShowcase />

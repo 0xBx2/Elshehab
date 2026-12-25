@@ -75,6 +75,9 @@ export default async function LessonPage({ params }) {
 
   const access = await lessonAccess(user, lesson);
 
+  // حصة من صف تاني: مفيش شراء ولا صفحة، نرجّعه لقائمة الدروس
+  if (!access.allowed && access.reason === 'grade') redirect('/courses');
+
   // الحصة مقفول: لو بيتباع لوحده ولسه مش متاح، بنعرضله الشراء من الرصيد
   if (!access.allowed) {
     if (!user) redirect(`/login?next=${encodeURIComponent(`/courses/${lesson.courseId}/lessons/${lesson.id}`)}`);

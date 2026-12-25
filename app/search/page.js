@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { searchPlatform } from '@/lib/platform-search';
+import { getCurrentUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'البحث — أكاديمية الشهاب',
@@ -9,7 +10,8 @@ export const metadata = {
 export default async function SearchPage({ searchParams }) {
   const params = await searchParams;
   const query = String(params?.q || '').trim();
-  const results = query ? await searchPlatform(query) : null;
+  const user = await getCurrentUser();
+  const results = query ? await searchPlatform(query, user) : null;
 
   return (
     <>
