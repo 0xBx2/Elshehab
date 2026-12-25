@@ -1,4 +1,4 @@
-import { getCurrentUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { fmtDate, num } from '@/lib/format';
 import { startTwoFactorAction } from '@/lib/actions/two-factor';
@@ -10,7 +10,8 @@ export const metadata = { title: 'أمان الحساب', robots: { index: false
 
 export default async function AdminSecurityPage({ searchParams }) {
   const params = await searchParams;
-  const me = await getCurrentUser();
+  // الصفحة دي بتترندر بالتوازي مع الـlayout، فمش مسموح تفترض وجود مستخدم
+  const me = await requireAdmin();
   const user = await prisma.user.findUnique({
     where: { id: me.id },
     select: { name: true, phone: true, email: true, totpEnabledAt: true, totpPendingSecret: true, totpPendingAt: true, totpRecovery: true, lastLoginAt: true },

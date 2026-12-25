@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate, studentVerify, studentsBulk } from '@/lib/actions/admin-people';
 import BulkBar, { BulkCheckbox } from '@/components/admin/BulkStudents';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminStudentsPage({ searchParams }) {
   const params = await searchParams;
   const term = String(params?.q || '').trim();
-  const viewer = await getCurrentUser();
+  const viewer = await requireAdmin();
 
   // فلاتر إضافية على البحث: الصف، حالة الحساب، وجود اشتراك ساري، والترتيب
   const grade = GRADES.some((row) => row.value === String(params?.grade || '')) ? String(params.grade) : '';

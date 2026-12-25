@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { adminAdjustBalance, approveTopup, rejectTopup } from '@/lib/actions/wallet';
 import { balanceOf } from '@/lib/actions/wallet';
 import { audit } from '@/lib/audit';
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminWalletPage({ searchParams }) {
   const params = await searchParams;
-  const viewer = await getCurrentUser();
+  const viewer = await requireAdmin();
 
   const [pending, recent, students] = await Promise.all([
     prisma.topupRequest.findMany({

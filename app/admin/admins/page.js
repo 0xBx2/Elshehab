@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth';
 import { adminCreate } from '@/lib/actions/admin-people';
 import { fmtDate, fmtDateTime, fmtPhone } from '@/lib/format';
 import { Plus, Shield } from '@/components/icons';
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminAdminsPage({ searchParams }) {
   const params = await searchParams;
-  const me = await getCurrentUser();
+  const me = await requireAdmin();
 
   const admins = await prisma.user.findMany({
     where: { role: { not: 'student' } },
