@@ -57,7 +57,7 @@ export default function SiteFooter({ settings }) {
           <span className="mono">© {year}</span> {settings.siteName} — جميع الحقوق محفوظة.
         </p>
         <p className="mono" style={{ fontSize: 11.5 }}>
-          BUILT BY 0xBx2
+          Dev By Haydra 
         </p>
       </div>
     </footer>
